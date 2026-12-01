@@ -48,12 +48,20 @@ endif()
 
 # add cross-platforms source files and header files 
 list(APPEND GAME_SOURCE
-     Classes/AppDelegate.cpp
+    Classes/AppDelegate.cpp
      Classes/HelloWorldScene.cpp
+     Classes/player/Player.cpp
+     Classes/world/KitchenLayout.cpp
+     Classes/scene/KitchenScene.cpp
      )
 list(APPEND GAME_HEADER
      Classes/AppDelegate.h
      Classes/HelloWorldScene.h
+     Classes/player/Player.h
+     Classes/world/KitchenLayout.h
+     Classes/scene/KitchenScene.h
+     Classes/common/KitchenContracts.h
+     Classes/common/KitchenBridge.h
      )
 
 if(ANDROID)
@@ -122,6 +130,25 @@ else()
 endif()
 
 target_link_libraries(${APP_NAME} cocos2d)
+
+if(MSVC)
+    target_compile_options(${APP_NAME} PRIVATE /utf-8)
+
+    foreach(game_cpp IN ITEMS
+            Classes/AppDelegate.cpp
+            Classes/HelloWorldScene.cpp
+            Classes/player/Player.cpp
+            Classes/world/KitchenLayout.cpp
+            Classes/scene/KitchenScene.cpp
+            proj.win32/main.cpp)
+
+        get_filename_component(game_cpp_name "${game_cpp}" NAME)
+
+        set_source_files_properties("${game_cpp}" PROPERTIES
+            VS_SETTINGS "ObjectFileName=$(IntDir)${game_cpp_name}.obj")
+    endforeach()
+endif()
+
 target_include_directories(${APP_NAME}
         PRIVATE Classes
         PRIVATE ${COCOS2DX_ROOT_PATH}/cocos/audio/include/

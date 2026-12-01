@@ -1,0 +1,186 @@
+新版厨房：工位对齐与三人接口 v2
+日期：2026-12-01
+
+状态说明
+本目录是 C 盘参考方案。没有向 G 盘工程写入本阶段任何改动。
+本版背景为 Resources/maps/japanese-kitchen-plates-v2.png，尺寸 1536×1024。
+用内置 imagegen 编辑工具将右上盘堆移动到其下方一格；右下盘堆保持原位。
+原图仍保留在 G 盘，本版新图只保存在 C 盘参考目录。提示词见 imagegen-plate-move-prompt.txt。
+图片来源及新旧哈希见 reference-metadata.json。
+按用户选择，只启用新图已有设施；不创建紫菜、鳗鱼取料口或两个煎锅。
+共有 9 个功能工位、17 个普通空台。普通空台只作为摆放物品的 emptyArea。
+台面顶点是初始人工标定；不是对所有阴影/倒角/桌缝逐像素拟合的遮罩。
+
+本版统一命名（区分大小写）
+普通空台：emptyArea
+垃圾桶：bin
+出餐口：servingArea
+三文鱼取材区：salmonArea
+米饭取材区：riceArea
+水槽：sinkArea
+砧板：cutArea
+盘子工位：plate
+煮锅：potArea（按用户手写图）
+这些拼写同时用于 JSON kind 和 C++ StationKind 枚举。
+单实例工位的 id 与 kind 相同，如 riceArea；多个实例必须有唯一 id：
+  emptyArea_01 ... emptyArea_17（kind 都为 emptyArea）
+  plate_01、plate_02（kind 都为 plate）
+B 根据 kind 判断用途，根据 id 存储每个实例的物品和加工进度。
+不要让所有空台共用同一个 id，否则状态会混在一起。
+本轮没有增加 pan 工位；用户没有为 pan 指定新名称，不自行添加别名。
+
+本轮已采用上一版的情况下，只需手动更新：
+  新增 Resources/maps/japanese-kitchen-plates-v2.png
+  替换 Resources/maps/japanese-kitchen-layout.json
+  替换 Classes/common/KitchenContracts.h、KitchenBridge.h
+  替换 Classes/scene/KitchenScene.cpp（背景改为加载新文件名）
+然后重新运行 CMake，让新图片纳入资源复制，再生成解决方案。
+如果 B 已写了上一版 switch/case，必须同时改用新枚举名。
+旧 id 与新 id 对照见 station-id-migration.json；只用于迁移，不再运行旧名称。
+
+一、目前错位的原因
+1. 当前 G 盘地图 JSON 仍是旧图位置。新图砧板在前方，锅在后方偏左，
+   米料和三文鱼在左侧，垃圾桶在前方偏右，旧坐标已经不适用。
+2. 原程序只画 drawRect，画不出斜俯视台面的梯形。
+3. 台面选框、脚底碰撞、台前交互点是不同的数据，不应该共用同一个框。
+
+二、你手动采用参考方案的顺序
+1. 保存并关闭当前 VS 解决方案，备份自己目前可用的代码。
+2. 在 G 盘工程 Classes 下手动建立 common 文件夹。
+3. 将本目录下的以下两个新头文件复制到工程对应位置：
+   Classes/common/KitchenContracts.h
+   Classes/common/KitchenBridge.h
+4. 用本目录参考文件的完整内容，替换工程中以下五个现有代码文件：
+   Classes/world/KitchenLayout.h
+   Classes/world/KitchenLayout.cpp
+   Classes/player/Player.h
+   Classes/scene/KitchenScene.h
+   Classes/scene/KitchenScene.cpp
+5. 替换资源配置：Resources/maps/japanese-kitchen-layout.json。
+   另复制 Resources/maps/japanese-kitchen-plates-v2.png 到工程对应目录。
+   原 japanese-kitchen.png 可以保留。参考版 KitchenScene.cpp 已加载新文件名。
+6. 所有 C++ 参考文件统一保存为 UTF-8；JSON 使用 UTF-8。
+7. CMakeLists.txt 的 GAME_HEADER 列表中增加：
+     Classes/common/KitchenContracts.h
+     Classes/common/KitchenBridge.h
+8. 保留原来的 /utf-8 编译配置和 ObjectFileName 冲突修复。
+   ObjectFileName 那个 foreach 的文件列表现在要包括全部六个游戏 .cpp：
+       Classes/AppDelegate.cpp
+       Classes/HelloWorldScene.cpp
+       Classes/player/Player.cpp
+       Classes/world/KitchenLayout.cpp
+       Classes/scene/KitchenScene.cpp
+       proj.win32/main.cpp
+   原来的 get_filename_component 和 set_source_files_properties 内容不变。
+   这样 Player/KitchenLayout 也不会再与同名头文件扫描产物冲突。
+9. 在工程根目录运行你原来的 CMake 配置命令，重新加载 build/KitchenGame.slnx。
+10. 选择 Debug、Win32，生成成功后 Ctrl+F5。没有接入 B 时，E/F 只显示
+    “已定位……尚未接入 B 的加工系统”，不会假装已经拿到食材或完成加工。
+
+三、坐标与选框
+JSON 的坐标全部基于原图左上角。x 向右增大，y 向下增大。
+outline 是台面轮廓顶点，沿轮廓顺时针或逆时针依次填写，保持凸多边形。
+bounds 是轮廓的外包矩形；正常选框改为使用 outline。
+相邻台面使用相同的公共端点，避免桌缝处两个选框的边线错开。
+如果用图示调整了共享顶点，记得将受影响的两个工位数据一起复制回 JSON。
+interaction 是台前玩家脚底的位置，必须位于可走地面内，并留够半径 18。
+facing 使用图片方向：[0,-1] 上、[0,1] 下、[-1,0] 左、[1,0] 右。
+floor 是可走地面范围。本图没有额外侵入地面的障碍，所以 obstacles 为空。
+选框描台面边缘，不包整个柜体正面；垃圾桶采用自身外轮廓的近似四边形。
+新图中的纸巾是装饰，不建立纸巾工位；左下调味瓶台归普通 emptyArea。
+plate_01 的台面轮廓为 [[1275,309],[1382,309],[1406,394],[1299,394]]，
+台前交互点为 [1243,427]，朝向 [1,0]（从左侧面对盘子）。
+旧的右后方盘子位置现在为 emptyArea_08；plate_02 保留原来的右下位置。
+修改 JSON 后，需要重新生成 KitchenGame，使资源复制到运行目录。
+
+四、给 B 和 C 的完整接口约定
+请共同使用 Classes/common/KitchenContracts.h，不要各自再定义一个 Item。
+KitchenBridge.h 将地图 id/kind/source_ingredient 转为 B 所需的 StationDefinition。
+地图位置由 A 修改，B 只处理稳定的 stationId 和工位类型。
+同一种工位允许多个实例：plate_01 和 plate_02 是不同 id，但 kind 都为 plate。
+
+Item：A 的 Player 只有一个 _heldItem。空手用 ItemKind::Empty。
+单个食材用 ItemKind::Ingredient；餐盘及其中内容整体用 ItemKind::Plate。
+餐盘里能有多种食材，但在玩家手里仍只占一个持物位置。
+A 不另存第二份“当前食材”；B 通过 interact 中的 Item& 修改同一份手持状态。
+本版米料口给 Rice/Raw，三文鱼口给 Salmon/Raw；煮熟、切配由 B 改变 state。
+
+E：PickOrPlace，拾取、放置、装盘、取空盘、提交或丢弃的具体规则由 B 判断。
+F：Process，在对应工位请求开始一次加工。长按重复事件不反复启动加工。
+A 选中工位后调用 B.interact(request, player.heldItem())。
+request 包含 stationId、action 和 C 提供的当前 GameFrame。
+
+ActionResult：success/failure/message。
+失败必须保证手持物和工位状态完全不变；B 先校验再提交修改。
+success=true 可以表示“成功开始加工”，不表示加工已经结束。
+加工进度/完成/烧焦通过 snapshot(stationId) 读取。
+显示提示不是物品状态；UI 只根据已提交的 Item/StationSnapshot 更新。
+
+DishResult：EmptyPlate / Incomplete / Complete / Invalid。
+只有 Complete 时 recipeId 非空；菜品编号由 B/C 在同一份菜谱表中约定。
+不是餐盘、含烧焦食材或不满足规则的组合返回 Invalid，并提供原因。
+识别函数是只读查询，不消费盘子，也不加分。
+
+出餐：A 仍调用 B.interact(servingArea, E)。
+B 先 inspectDish，然后调用由 C 注册的 SubmitDishHandler。
+C 在这一次调用里匹配订单并提交订单/分数变更，只返回是否接受和原因。
+接受后 B 清空玩家手中整个餐盘；拒绝时盘子、订单和分数保持原状。
+不能再由 A 或 B 额外加一次分，不能由 C 和 B 各自再清空一次物品。
+
+五、游戏时间与暂停
+GameFrame 由 C 统一维护：roundId、tick、elapsedSeconds、deltaSeconds、paused。
+C 使用 scheduleUpdateWithPriority(-100)，先于 A 的默认 scheduleUpdate 更新。
+C 的 update 每帧执行：
+  1. 推进一次 GameFrame；
+  2. 调用一次 B.update(frame)；
+  3. 使用同一份 frame 更新订单、关卡倒计时。
+随后 A 的 update 通过 setGameFrameProvider 注册的函数获取同一份快照移动角色。
+B 不再自己 scheduleUpdate 累加时间，不读 time()/clock()/steady_clock，
+不为锅或烧焦设置独立的 scheduleOnce/runAction 延迟回调。
+B 可存游戏时间截止点，例如 readyAt=frame.elapsedSeconds+duration。
+同一个 roundId/tick 不能重复推进加工。
+
+暂停时 C 同时做到：paused=true、deltaSeconds=0、elapsedSeconds 不变。
+C 立即调用 scene->setGameplayPaused(true) 关闭 A 的移动和 E/F 操作。
+B 即使收到错误的交互请求也应返回 Failure::Paused，不改变任何状态。
+恢复时从原游戏时间继续；如果恢复后的首帧包含后台停留时间，C 应丢弃该段 dt。
+只暂停 A 的角色，不能代表整个游戏已经暂停。
+失去窗口焦点是否暂停由 C 统一决定；如果选择暂停，也应走同一套暂停入口。
+
+六、重开
+C 先关闭输入，创建新 roundId，将 elapsedSeconds 清零并重置订单/分数。
+C 调用 B.reset(stationDefinitions, freshFrame)，清空所有工位物品、进度、截止时间。
+C 调用 A.resetRoundView()，清空唯一持物位置、按键状态，并将角色放回出生点。
+最后恢复输入。B 丢弃旧 roundId 的更新，避免旧锅状态带入新一局。
+当前 R 仍只是调试用的“角色归位”，不会代替上述整局重开。
+
+七、接线示意（B/C 的具体类还没有实现，下面是调用顺序）
+std::vector<kitchen::StationDefinition> definitions;
+std::string error;
+kitchen::makeStationDefinitions(scene->layout(), definitions, error);
+// 必须检查返回值，再执行 B.reset(definitions, C.currentFrame())。
+
+scene->setStationInteractionHandler(
+    [backend](const kitchen::InteractionRequest& request, kitchen::Item& hand) {
+        return backend->interact(request, hand);
+    });
+scene->setGameFrameProvider([roundController]() {
+    return roundController->currentFrame();
+});
+// C 再向 B 注册 SubmitDishHandler。后端生命周期由游戏场景/控制器共同管理，
+// 回调不要捕获可能已经销毁的裸对象，也不要形成 shared_ptr 循环引用。
+
+八、你们三人共同验收
+1. 空手从食材口取一件；再取时返回失败，手中原食材不消失。
+2. 手持餐盘及其中多个食材，仍不能同时再拿第二个物品。
+3. 向已经占用的普通台面放东西失败，双方状态保持原样。
+4. 烹饪进行到一半时暂停，等待后进度和烧焦剩余时间不变。
+5. 恢复后从原进度继续，而不是立即完成或烧焦。
+6. 空盘/未完成菜/错误菜提交失败时不丢盘、不改变分数。
+7. 完成菜只成功提交一次，盘子消费一次、订单和分数更新一次。
+8. 重开后手持物、所有工位、进度、旧截止时间和订单全部重置。
+
+本目录验证范围
+参考 C++ 已在 C 盘独立编译/链接；几何和地图数据检查见 tests/layout_tests.cpp。
+接口头文件及地图转接口的桥接代码参与编译。
+B 的加工实现和 C 的订单/时间实现尚未编写，因此没有宣称这些玩法已经完成。

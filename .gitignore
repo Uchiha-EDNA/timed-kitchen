@@ -1,9 +1,9 @@
-<<<<<<< HEAD
+
 ﻿/build/
 /.vs/
 *.user
 *.suo
-=======
+
 # Prerequisites
 *.d
 
@@ -72,4 +72,3 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
->>>>>>> origin/main
