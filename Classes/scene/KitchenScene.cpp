@@ -1,4 +1,4 @@
-#include "KitchenScene.h"
+ï»¿#include "KitchenScene.h"
 #include "player/Player.h"
 
 USING_NS_CC;
@@ -74,7 +74,7 @@ bool KitchenScene::init() {
   bar->setPosition(origin + Vec2(0, visible.height - 68));
   addChild(bar, 50);
   auto controls = Label::createWithSystemFont(
-      u8"WASD£ºÒÆ¶¯  E£ºÊ°È¡/·ÅÖÃ  F£º¼Ó¹¤  F1£º¸¨ÖúÏß  R£º½ÇÉ«¹éÎ»",
+      u8"WASDï¼šç§»åŠ¨  Eï¼šæ‹¾å–/æ”¾ç½®  Fï¼šåŠ å·¥  F1ï¼šè¾…åŠ©çº¿  Rï¼šè§’è‰²å½’ä½",
       "Microsoft YaHei", 18);
   controls->setAnchorPoint(Vec2(0, 1));
   controls->setPosition(origin + Vec2(14, visible.height - 8));
@@ -172,9 +172,9 @@ void KitchenScene::refreshTarget() {
   if (selected != _selected) {
     _selected = selected;
     _hint->setString(selected < 0
-                         ? u8"×ß½ü¹¤Î»²¢ÃæÏòËü£¬²é¿´½»»¥ÌáÊ¾¡£"
-                         : u8"ÒÑÑ¡ÖĞ£º" + _layout.stations[selected].label +
-                               u8"  |  °´ E / F ½»»¥");
+                         ? u8"èµ°è¿‘å·¥ä½å¹¶é¢å‘å®ƒï¼ŒæŸ¥çœ‹äº¤äº’æç¤ºã€‚"
+                         : u8"å·²é€‰ä¸­ï¼š" + _layout.stations[selected].label +
+                               u8"  |  æŒ‰ E / F äº¤äº’");
   }
 }
 
@@ -201,19 +201,19 @@ void KitchenScene::refreshDebug() {
 void KitchenScene::interact(kitchen::InteractionAction action) {
   refreshTarget();
   if (_selected < 0) {
-    _hint->setString(u8"ÃæÇ°Ã»ÓĞ¿É½»»¥µÄ¹¤Î»£¬Çë¿¿½ü²¢µ÷Õû³¯Ïò¡£");
+    _hint->setString(u8"é¢å‰æ²¡æœ‰å¯äº¤äº’çš„å·¥ä½ï¼Œè¯·é è¿‘å¹¶è°ƒæ•´æœå‘ã€‚");
     return;
   }
   const auto &station = _layout.stations[_selected];
   CCLOG("Station interaction: %s (%s)", station.id.c_str(),
         station.kind.c_str());
   if (!_interactionHandler) {
-    _hint->setString(u8"ÒÑ¶¨Î»¡¸" + station.label +
-                     u8"¡¹£»ÉĞÎ´½ÓÈë B µÄ¼Ó¹¤ÏµÍ³¡£");
+    _hint->setString(u8"å·²å®šä½ã€Œ" + station.label +
+                     u8"ã€ï¼›å°šæœªæ¥å…¥ B çš„åŠ å·¥ç³»ç»Ÿã€‚");
     return;
   }
   if (!_frameProvider) {
-    _hint->setString(u8"ÉĞÎ´Á¬½Ó C µÄÓÎÏ·Ê±¼ä£¬±¾´Î²Ù×÷Î´Ö´ĞĞ¡£");
+    _hint->setString(u8"å°šæœªè¿æ¥ C çš„æ¸¸æˆæ—¶é—´ï¼Œæœ¬æ¬¡æ“ä½œæœªæ‰§è¡Œã€‚");
     return;
   }
   kitchen::InteractionRequest request;
@@ -221,12 +221,12 @@ void KitchenScene::interact(kitchen::InteractionAction action) {
   request.action = action;
   request.frame = _frameProvider();
   if (request.frame.paused) {
-    _hint->setString(u8"ÓÎÏ·ÒÑÔİÍ££¬±¾´Î²Ù×÷Î´Ö´ĞĞ¡£");
+    _hint->setString(u8"æ¸¸æˆå·²æš‚åœï¼Œæœ¬æ¬¡æ“ä½œæœªæ‰§è¡Œã€‚");
     return;
   }
   const auto result = _interactionHandler(request, _player->heldItem());
   _hint->setString(result.message.empty()
-                       ? (result.success ? u8"²Ù×÷³É¹¦¡£" : u8"²Ù×÷Ê§°Ü¡£")
+                       ? (result.success ? u8"æ“ä½œæˆåŠŸã€‚" : u8"æ“ä½œå¤±è´¥ã€‚")
                        : result.message);
 }
 
