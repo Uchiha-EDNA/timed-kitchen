@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 
 #include "common/KitchenContracts.h"
 #include <string>
@@ -6,27 +6,27 @@
 
 namespace kitchen {
 
-    //Ò»ÖÖÊ³²ÄµÄÒªÇó
+    //ä¸€ç§é£Ÿæçš„è¦æ±‚
     struct IngredientRequest {
-        IngredientId id;          //Ê³²ÄÖÖÀà
-        IngredientState state;    //¼Ó¹¤×´Ì¬
-        int count;                //ÒªÇó·İÊı
+        IngredientId id;          //é£Ÿæç§ç±»
+        IngredientState state;    //åŠ å·¥çŠ¶æ€
+        int count;                //è¦æ±‚ä»½æ•°
     };
 
-    //Ò»µÀ²ËµÄ¶¨Òå
+    //ä¸€é“èœçš„å®šä¹‰
     struct RecipeDefinition {
-        std::string recipeId;                       //Î¨Ò»±àºÅ
-        std::string displayName;                    //ÏÔÊ¾Ãû³Æ
-        std::vector<IngredientRequest> ingredients; //ËùĞèÊ³²Ä
-        bool allowExtraIngredients;                 //ÊÇ·ñÔÊĞí¶àÓàÊ³²Ä
+        std::string recipeId;                       //å”¯ä¸€ç¼–å·
+        std::string displayName;                    //æ˜¾ç¤ºåç§°
+        std::vector<IngredientRequest> ingredients; //æ‰€éœ€é£Ÿæ
+        bool allowExtraIngredients;                 //æ˜¯å¦å…è®¸å¤šä½™é£Ÿæ
     };
 
-    //»ñÈ¡ÈÕ±¾¹ØµÄÈ«²¿²ËÆ×
+    //è·å–æ—¥æœ¬å…³çš„å…¨éƒ¨èœè°±
     inline const std::vector<RecipeDefinition>&getRecipeDefinition() {
         static const std::vector<RecipeDefinition> recipes = {
             {
                 "salmon",
-                "ÈıÎÄÓã",
+                "ä¸‰æ–‡é±¼",
                 {
                     {
                         IngredientId::Salmon,
@@ -38,7 +38,7 @@ namespace kitchen {
             },
             {
                 "salmon_sushi",
-                "ÈıÎÄÓãÊÙË¾",
+                "ä¸‰æ–‡é±¼å¯¿å¸",
                 {
                     {
                         IngredientId::Salmon,
@@ -58,7 +58,7 @@ namespace kitchen {
         return recipes;
     }
 
-    //¸ù¾İ²ËÆ·±àºÅ²éÕÒÅä·½£¬ÕÒ²»µ½Ê±·µ»Ø nullptr
+    //æ ¹æ®èœå“ç¼–å·æŸ¥æ‰¾é…æ–¹ï¼Œæ‰¾ä¸åˆ°æ—¶è¿”å› nullptr
     inline const RecipeDefinition* findRecipe(const std::string& recipeId) {
         for (const RecipeDefinition& recipe : getRecipeDefinition()) {
             if (recipe.recipeId == recipeId) {

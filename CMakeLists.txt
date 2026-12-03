@@ -1,6 +1,6 @@
-﻿# 此配置源自 Cocos2d-x 工程模板，原始版权及许可全文保存在 LICENSE.cocos-template.txt。
+# 此配置源自 Cocos2d-x 工程模板，原始版权及许可全文保存在 LICENSE.cocos-template.txt。
 # 复制或分发本配置时，请一并保留随附的原始许可文件。
-# 这是按 A 当前工程合并的配置，保留角色、地图、场景及编译修复，只新增共用菜谱头文件。
+# 合并 A 的角色、地图、场景及编译修复，并加入 B 的菜谱识别代码。
 
 # 模板声明的最低 CMake 版本；本机使用 CMake 4.x 时仍沿用之前的策略兼容参数。
 cmake_minimum_required(VERSION 3.6)
@@ -31,13 +31,14 @@ if(APPLE OR WINDOWS)
 endif()
 
 # 下面列出游戏代码；新增 .cpp 必须加入源文件列表，头文件列表方便在 VS 中查看。
-# 尚未收到 B 的 RecipeBook.h/.cpp，因此这里暂不列入缺失文件。
+# 同时编译 A 的场景功能与 B 的菜谱识别功能。
 list(APPEND GAME_SOURCE
     Classes/AppDelegate.cpp
      Classes/HelloWorldScene.cpp
      Classes/player/Player.cpp
      Classes/world/KitchenLayout.cpp
      Classes/scene/KitchenScene.cpp
+     Classes/cooking/RecipeBook.cpp
      )
 list(APPEND GAME_HEADER
      Classes/AppDelegate.h
@@ -48,6 +49,7 @@ list(APPEND GAME_HEADER
      Classes/common/KitchenContracts.h
      Classes/common/KitchenBridge.h
      Classes/common/RecipeDefinitions.h # 菜谱函数在头文件内定义，不需要对应的 .cpp。
+     Classes/cooking/RecipeBook.h
      )
 
 # 下面按目标平台补充程序入口和平台专用文件。
@@ -129,6 +131,7 @@ if(MSVC)
             Classes/player/Player.cpp
             Classes/world/KitchenLayout.cpp
             Classes/scene/KitchenScene.cpp
+            Classes/cooking/RecipeBook.cpp
             proj.win32/main.cpp)
 
         get_filename_component(game_cpp_name "${game_cpp}" NAME)

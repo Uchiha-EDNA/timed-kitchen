@@ -1,4 +1,4 @@
-#include "cooking/RecipeBook.h"
+ï»¿#include "cooking/RecipeBook.h"
 #include "common/RecipeDefinitions.h"
 
 #include <cstddef>
@@ -6,7 +6,7 @@
 
 namespace kitchen {
 	namespace {
-		//¶ÁÈ¡ÕâµÀ²ËÄ¿Ç°µÄ×´Ì¬£¬Ö»ÓĞcompleteÀÖ²Å·µ»ØrecipeId
+		//è¯»å–è¿™é“èœç›®å‰çš„çŠ¶æ€ï¼Œåªæœ‰completeä¹æ‰è¿”å›recipeId
 		DishResult makeDishResult(DishStatus status,
 			const std::string& message, const std::string& recipeId = "") {
 			DishResult result;
@@ -19,7 +19,7 @@ namespace kitchen {
 			return result;
 		}
 
-		//¶ÁÈ¡ĞĞÎª×´Ì¬
+		//è¯»å–è¡Œä¸ºçŠ¶æ€
 		ActionResult  makeActionResult(bool success, Failure failure,
 			const std::string& message) {
 			ActionResult result;
@@ -29,14 +29,14 @@ namespace kitchen {
 			return result;
 		}
 
-		//½«²ÍÅÌÄÚÈİÓÚÒ»µÀÅä·½½øĞĞ±È½Ï,¿´²ÍÅÌÖĞµÄ×´Ì¬ÊÇÊ²Ã´Ñù
+		//å°†é¤ç›˜å†…å®¹äºä¸€é“é…æ–¹è¿›è¡Œæ¯”è¾ƒ,çœ‹é¤ç›˜ä¸­çš„çŠ¶æ€æ˜¯ä»€ä¹ˆæ ·
 		DishStatus matchRecipe(const std::vector<Ingredient>& contents,
 			const RecipeDefinition& recipe) {
 
 			if (recipe.recipeId.empty() || recipe.ingredients.empty())
 				return DishStatus::Invalid;
 
-			std::vector<int> lack;//Ê³²Ä»¹È±Ê²Ã´¼°¶àÉÙ
+			std::vector<int> lack;//é£Ÿæè¿˜ç¼ºä»€ä¹ˆåŠå¤šå°‘
 
 			for (const IngredientRequest& requirement : recipe.ingredients) {
 				if(requirement.count<=0||
@@ -76,7 +76,7 @@ namespace kitchen {
 			return DishStatus::Complete;
 		}
 
-		//½ö¶ÔÒÑ¾­Í¨¹ıÅä·½Ğ£ÑéµÄÌõÄ¿µ÷ÓÃ
+		//ä»…å¯¹å·²ç»é€šè¿‡é…æ–¹æ ¡éªŒçš„æ¡ç›®è°ƒç”¨
 		std::size_t requiredCount(const RecipeDefinition& recipe) {
 			std::size_t count = 0;
 
@@ -90,30 +90,30 @@ namespace kitchen {
 
 	//
 	DishResult RecipeBook::inspect(const Item& item) const {
-		//¼ì²âÊÇ·ñÊÇÅÌ×Ó£¬ÊÇÅÌ×Ó²ÅÄÜ¼ÌĞø
+		//æ£€æµ‹æ˜¯å¦æ˜¯ç›˜å­ï¼Œæ˜¯ç›˜å­æ‰èƒ½ç»§ç»­
 		if (item.kind != ItemKind::Plate) {
-			return makeDishResult(DishStatus::Invalid, "¸ÃÎï¼ş²»ÊÇµú×Ó");
+			return makeDishResult(DishStatus::Invalid, "è¯¥ç‰©ä»¶ä¸æ˜¯ç¢Ÿå­");
 		}
 
-		//ÅĞ¶ÏÊÇ·ñÊÇÔàÅÌ×Ó
+		//åˆ¤æ–­æ˜¯å¦æ˜¯è„ç›˜å­
 		if (item.dirtyPlate) {
-			return makeDishResult(DishStatus::Invalid, "ÕâÊÇÔàµú×Ó£¬ĞèÒªÇåÏ´");
+			return makeDishResult(DishStatus::Invalid, "è¿™æ˜¯è„ç¢Ÿå­ï¼Œéœ€è¦æ¸…æ´—");
 		}
 
-		//ÅĞ¶ÏÊÇ·ñÊÇ¿ÕÅÌ×Ó
-		if (item.kind == ItemKind::Empty) {
-			return makeDishResult(DishStatus::Invalid, "ÕâÊÇ¿ÕÅÌ");
+		//åˆ¤æ–­æ˜¯å¦æ˜¯ç©ºç›˜å­
+		if (item.contents.empty()) {
+			return makeDishResult(DishStatus::EmptyPlate, "è¿™æ˜¯ç©ºç›˜");
 		}
 
-		//ÅĞ¶ÏÊ³ÎïÖĞµÄÊ³²ÄÊÇ·ñ·ûºÏÌõ¼ş
+		//åˆ¤æ–­é£Ÿç‰©ä¸­çš„é£Ÿææ˜¯å¦ç¬¦åˆæ¡ä»¶
 		for (const Ingredient& food : item.contents) {
 
 			if (food.id == IngredientId::None) {
-				return makeDishResult(DishStatus::Invalid, "²ÍÅÌÖĞ´æÔÚÎŞĞ§Ê³²Ä");
+				return makeDishResult(DishStatus::Invalid, "é¤ç›˜ä¸­å­˜åœ¨æ— æ•ˆé£Ÿæ");
 			}
 
 			if (food.state == IngredientState::Burnt) {
-				return makeDishResult(DishStatus::Invalid, "²ÍÅÌÖĞ´æÔÚÉÕ½¹Ê³²Ä");
+				return makeDishResult(DishStatus::Invalid, "é¤ç›˜ä¸­å­˜åœ¨çƒ§ç„¦é£Ÿæ");
 			}
 		}
 
@@ -121,7 +121,7 @@ namespace kitchen {
 		std::size_t bestCount = 0;
 		bool incomplete = false;
 
-		//¶àµÀ²ËÍ¬Ê±Æ¥ÅäÊ±£¬ÓÅÏÈĞèÇó¸ü¶àµÄ²Ë£¬Í¬ÊıÁ¿Ê±ÓÅÏÈ²»ÔÊĞí¶îÍâÊ³²ÄµÄÅä·½
+		//å¤šé“èœåŒæ—¶åŒ¹é…æ—¶ï¼Œä¼˜å…ˆéœ€æ±‚æ›´å¤šçš„èœï¼ŒåŒæ•°é‡æ—¶ä¼˜å…ˆä¸å…è®¸é¢å¤–é£Ÿæçš„é…æ–¹
 		for (const RecipeDefinition& recipe : getRecipeDefinition()) {
 			const DishStatus status = matchRecipe(item.contents, recipe);
 
@@ -133,56 +133,61 @@ namespace kitchen {
 					bestRecipe = &recipe;
 					bestCount = count;
 				}
-				else if (status == DishStatus::Incomplete) {
-					incomplete = true;
-				}
+			}
+			else if (status == DishStatus::Incomplete) {
+				incomplete = true;
 			}
 		}
 
 		if (bestRecipe) {
 			return makeDishResult(DishStatus::Complete, 
-				"ÒÑÍê³É"+ bestRecipe->displayName,bestRecipe->recipeId);
+				"å·²å®Œæˆ"+ bestRecipe->displayName,bestRecipe->recipeId);
+		}
+
+		if (incomplete) {
+			return makeDishResult(DishStatus::Incomplete,
+				"èœå“å°šæœªå®Œæˆï¼Œè¿˜ç¼ºå°‘é£Ÿæ");
 		}
 
 		return makeDishResult(DishStatus::Invalid,
-			"Ê³²ÄÖÖÀà¡¢¼Ó¹¤×´Ì¬»òÊıÁ¿²»·ûºÏ²ËÆ×");
+			"é£Ÿæç§ç±»ã€åŠ å·¥çŠ¶æ€æˆ–æ•°é‡ä¸ç¬¦åˆèœè°±");
 	}
 
-	//¼ì²éÊÇ·ñÎª²ÍÅÌ¡¢ÊÇ·ñÒÑÂú¡¢Ê³²ÄÊÇ·ñÔÊĞí×°ÅÌ£»Ö»Ğ£Ñé£¬²»ĞŞ¸ÄÊı¾İ
+	//æ£€æŸ¥æ˜¯å¦ä¸ºé¤ç›˜ã€æ˜¯å¦å·²æ»¡ã€é£Ÿææ˜¯å¦å…è®¸è£…ç›˜ï¼›åªæ ¡éªŒï¼Œä¸ä¿®æ”¹æ•°æ®
 	ActionResult RecipeBook::canAddToPlate(const Item& plate,
 		const Ingredient& ingredient) const {
-		//ÅĞ¶ÏÊÇ·ñÎªÅÌ×Ó
+		//åˆ¤æ–­æ˜¯å¦ä¸ºç›˜å­
 		if (plate.kind != ItemKind::Plate) {
-			return makeActionResult(false, Failure::WrongItem, "Ä¿±êÎïÆ·²»ÊÇ²ÍÅÌ");
+			return makeActionResult(false, Failure::WrongItem, "ç›®æ ‡ç‰©å“ä¸æ˜¯é¤ç›˜");
 		}
 
-		//ÅĞ¶ÏÊÇ·ñÊÇÔàÅÌ×Ó
+		//åˆ¤æ–­æ˜¯å¦æ˜¯è„ç›˜å­
 		if (plate.dirtyPlate) {
-			return makeActionResult(false, Failure::WrongItem, "ÔàÅÌĞèÒªÇåÏ´");
+			return makeActionResult(false, Failure::WrongItem, "è„ç›˜éœ€è¦æ¸…æ´—");
 		}
 
-		//ÅĞ¶ÏÊ³²ÄÓĞĞ§·ñ
+		//åˆ¤æ–­é£Ÿææœ‰æ•ˆå¦
 		if (ingredient.id == IngredientId::None) {
-			return makeActionResult(false, Failure::WrongItem, "ÎŞĞ§Ê³²Ä");
+			return makeActionResult(false, Failure::WrongItem, "æ— æ•ˆé£Ÿæ");
 		}
 
-		//ÅĞ¶ÏÉÕ½¹Ê³Îï²»ÄÜ×°ÅÌ
+		//åˆ¤æ–­çƒ§ç„¦é£Ÿç‰©ä¸èƒ½è£…ç›˜
 		if (ingredient.state == IngredientState::Burnt) {
-			return makeActionResult(false, Failure::WrongItem, "ÉÕ½¹Ê³²Ä²»ÄÜ×°ÅÌ");
+			return makeActionResult(false, Failure::WrongItem, "çƒ§ç„¦é£Ÿæä¸èƒ½è£…ç›˜");
 		}
 
-		//ÔÚ¸±±¾ÖĞÌí¼Ó£¬±£Ö¤±¾º¯Êı²»»áĞŞ¸ÄÔ­²ÍÅÌ£¨const£©
+		//åœ¨å‰¯æœ¬ä¸­æ·»åŠ ï¼Œä¿è¯æœ¬å‡½æ•°ä¸ä¼šä¿®æ”¹åŸé¤ç›˜ï¼ˆconstï¼‰
 		Item candidate = plate;
 		candidate.contents.push_back(ingredient);
 
 		const DishResult dish = inspect(candidate);
 
-		//Ìí¼ÓÖ®ºó£¬±ØĞëÈÔÊÇÒ»µÀÍêÕû²Ë»òÄ³µÀ²ËµÄºÏ·¨Î´Íê³É×éºÏ¡£
+		//æ·»åŠ ä¹‹åï¼Œå¿…é¡»ä»æ˜¯ä¸€é“å®Œæ•´èœæˆ–æŸé“èœçš„åˆæ³•æœªå®Œæˆç»„åˆã€‚
 		if (dish.status != DishStatus::Complete &&
 			dish.status != DishStatus::Incomplete) {
 			return makeActionResult(false,Failure::InvalidDish,dish.message);
 		}
 
-		return makeActionResult(true, Failure::None, "¿ÉÒÔ¼ÓÈë²ÍÅÌ");
+		return makeActionResult(true, Failure::None, "å¯ä»¥åŠ å…¥é¤ç›˜");
 	}
 } //namespace kitchen
