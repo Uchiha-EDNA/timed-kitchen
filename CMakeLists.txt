@@ -1,28 +1,28 @@
-# 此配置源自 Cocos2d-x 工程模板，原始版权及许可全文保存在 LICENSE.cocos-template.txt。
-# 复制或分发本配置时，请一并保留随附的原始许可文件。
-# 合并 A 的角色、地图、场景及编译修复，并加入 B 的菜谱识别代码。
+# ������Դ�� Cocos2d-x ����ģ�壬ԭʼ��Ȩ������ȫ�ı����� LICENSE.cocos-template.txt��
+# ���ƻ�ַ�������ʱ����һ�������渽��ԭʼ�����ļ���
+# �ϲ� A �Ľ�ɫ����ͼ�������������޸��������� B �Ĳ���ʶ����롣
 
-# 模板声明的最低 CMake 版本；本机使用 CMake 4.x 时仍沿用之前的策略兼容参数。
+# ģ����������� CMake �汾������ʹ�� CMake 4.x ʱ������֮ǰ�Ĳ��Լ��ݲ�����
 cmake_minimum_required(VERSION 3.6)
 
-# 解决方案中的游戏项目名称，也是生成的程序名称。
+# ��������е���Ϸ��Ŀ���ƣ�Ҳ�����ɵĳ������ơ�
 set(APP_NAME KitchenGame)
 
 project(${APP_NAME})
 
-# 引擎目录位于工程根目录的 cocos2d 子文件夹。
+# ����Ŀ¼λ�ڹ��̸�Ŀ¼�� cocos2d ���ļ��С�
 set(COCOS2DX_ROOT_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cocos2d)
 set(CMAKE_MODULE_PATH ${COCOS2DX_ROOT_PATH}/cmake/Modules/)
 
-# 载入 Cocos2d-x 的构建规则，然后把引擎作为子项目加入。
+# ���� Cocos2d-x �Ĺ�������Ȼ���������Ϊ����Ŀ���롣
 include(CocosBuildSet)
 add_subdirectory(${COCOS2DX_ROOT_PATH}/cocos ${ENGINE_BINARY_PATH}/cocos/core)
 
-# 分别记录游戏源文件、头文件和资源目录。
+# �ֱ��¼��ϷԴ�ļ���ͷ�ļ�����ԴĿ¼��
 set(GAME_SOURCE)
 set(GAME_HEADER)
 
-# Resources 存放地图、图片、字体等资源，运行时需要复制到程序目录。
+# Resources ��ŵ�ͼ��ͼƬ���������Դ������ʱ��Ҫ���Ƶ�����Ŀ¼��
 set(GAME_RES_FOLDER
     "${CMAKE_CURRENT_SOURCE_DIR}/Resources"
     )
@@ -30,8 +30,8 @@ if(APPLE OR WINDOWS)
     cocos_mark_multi_resources(common_res_files RES_TO "Resources" FOLDERS ${GAME_RES_FOLDER})
 endif()
 
-# 下面列出游戏代码；新增 .cpp 必须加入源文件列表，头文件列表方便在 VS 中查看。
-# 同时编译 A 的场景功能与 B 的菜谱识别功能。
+# �����г���Ϸ���룻���� .cpp �������Դ�ļ��б���ͷ�ļ��б������� VS �в鿴��
+# ͬʱ���� A �ĳ��������� B �Ĳ���ʶ���ܡ�
 list(APPEND GAME_SOURCE
     Classes/AppDelegate.cpp
      Classes/HelloWorldScene.cpp
@@ -48,13 +48,15 @@ list(APPEND GAME_HEADER
      Classes/scene/KitchenScene.h
      Classes/common/KitchenContracts.h
      Classes/common/KitchenBridge.h
-     Classes/common/RecipeDefinitions.h # 菜谱函数在头文件内定义，不需要对应的 .cpp。
+     Classes/common/RecipeDefinitions.h # ���׺�����ͷ�ļ��ڶ��壬����Ҫ��Ӧ�� .cpp��
      Classes/cooking/RecipeBook.h
+     Classes/cooking/Station.h
+     Classes/cooking/KitchenSystem.h
      )
 
-# 下面按目标平台补充程序入口和平台专用文件。
+# ���水Ŀ��ƽ̨���������ں�ƽ̨ר���ļ���
 if(ANDROID)
-    # Android 使用共享库，名称需要与 AndroidManifest.xml 的配置一致。
+    # Android ʹ�ù����⣬������Ҫ�� AndroidManifest.xml ������һ�¡�
     set(APP_NAME MyGame)
     list(APPEND GAME_SOURCE
          proj.android/app/jni/hellocpp/main.cpp
@@ -105,7 +107,7 @@ elseif(APPLE)
     list(APPEND GAME_SOURCE ${common_res_files})
 endif()
 
-# 汇总代码文件，并按平台创建可执行程序或共享库。
+# ���ܴ����ļ�������ƽ̨������ִ�г�������⡣
 set(all_code_files
     ${GAME_HEADER}
     ${GAME_SOURCE}
@@ -118,11 +120,11 @@ else()
     target_link_libraries(${APP_NAME} -Wl,--whole-archive cpp_android_spec -Wl,--no-whole-archive)
 endif()
 
-# 把游戏与 cocos2d 引擎库链接。
+# ����Ϸ�� cocos2d ��������ӡ�
 target_link_libraries(${APP_NAME} cocos2d)
 
 if(MSVC)
-    # 让 MSVC 按 UTF-8 读取源码，并将普通字符串编码为 UTF-8。
+    # �� MSVC �� UTF-8 ��ȡԴ�룬������ͨ�ַ�������Ϊ UTF-8��
     target_compile_options(${APP_NAME} PRIVATE /utf-8)
 
     foreach(game_cpp IN ITEMS
@@ -141,13 +143,13 @@ if(MSVC)
     endforeach()
 endif()
 
-# 把 Classes 加入头文件搜索路径，使 common/KitchenContracts.h 这类引用能够找到文件。
+# �� Classes ����ͷ�ļ�����·����ʹ common/KitchenContracts.h ���������ܹ��ҵ��ļ���
 target_include_directories(${APP_NAME}
         PRIVATE Classes
         PRIVATE ${COCOS2DX_ROOT_PATH}/cocos/audio/include/
 )
 
-# 配置游戏资源、Apple 应用信息和 Windows 运行时依赖。
+# ������Ϸ��Դ��Apple Ӧ����Ϣ�� Windows ����ʱ������
 setup_cocos_app_config(${APP_NAME})
 if(APPLE)
     set_target_properties(${APP_NAME} PROPERTIES RESOURCE "${APP_UI_RES}")
@@ -165,7 +167,7 @@ elseif(WINDOWS)
     cocos_copy_target_dll(${APP_NAME})
 endif()
 
-# 桌面版本将 Resources 复制到生成程序旁边，修改资源后应重新生成。
+# ����汾�� Resources ���Ƶ����ɳ����Աߣ��޸���Դ��Ӧ�������ɡ�
 if(LINUX OR WINDOWS)
     set(APP_RES_DIR "$<TARGET_FILE_DIR:${APP_NAME}>/Resources")
     cocos_copy_target_res(${APP_NAME} COPY_TO ${APP_RES_DIR} FOLDERS ${GAME_RES_FOLDER})
