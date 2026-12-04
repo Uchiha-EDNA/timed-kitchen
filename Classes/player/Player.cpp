@@ -1,24 +1,24 @@
-#include "Player.h"
+ï»¿#include "Player.h"
 #include <cmath>
 
 USING_NS_CC;
 
 namespace {
 
-constexpr float kChefVisibleHeight = 225.0f; // ÈËÎï¿É¼û¸ß¶È
-constexpr float kImageWidth = 1024.0f;       // ÈËÎïÔ­Í¼¿í¶È
-constexpr float kImageHeight = 1536.0f;      // ÈËÎïÔ­Í¼¸ß¶È
+constexpr float kChefVisibleHeight = 225.0f; // äººç‰©å¯è§é«˜åº¦
+constexpr float kImageWidth = 1024.0f;       // äººç‰©åŸå›¾å®½åº¦
+constexpr float kImageHeight = 1536.0f;      // äººç‰©åŸå›¾é«˜åº¦
 
-// Ò»ÕÅÈËÎïÍ¼µÄÏÔÊ¾²ÎÊı
+// ä¸€å¼ äººç‰©å›¾çš„æ˜¾ç¤ºå‚æ•°
 struct ViewSpec {
-  const char *file;    // Ïà¶ÔÓÚ Resources µÄÍ¼Æ¬×ÊÔ´Â·¾¶¡£
-  float visibleTop;    // Ô­Í¼´ÓÉÏÏòÏÂ¼ÆÊıµÄÈËÎï¶¥²¿Î»ÖÃ¡£
-  float visibleBottom; // Ô­Í¼ÖĞµÄÈËÎï½Åµ×Î»ÖÃ¡£
-  float footCenterX;   // Ô­Í¼ÖĞĞ¬µ×·¶Î§µÄÖĞĞÄºá×ø±ê¡£
-}; // ÓÃÓÚ´¦ÀíËÄÕÅPNG²»Í¬µÄÍ¸Ã÷Áô°×
+  const char *file;    // ç›¸å¯¹äº Resources çš„å›¾ç‰‡èµ„æºè·¯å¾„ã€‚
+  float visibleTop;    // åŸå›¾ä»ä¸Šå‘ä¸‹è®¡æ•°çš„äººç‰©é¡¶éƒ¨ä½ç½®ã€‚
+  float visibleBottom; // åŸå›¾ä¸­çš„äººç‰©è„šåº•ä½ç½®ã€‚
+  float footCenterX;   // åŸå›¾ä¸­é‹åº•èŒƒå›´çš„ä¸­å¿ƒæ¨ªåæ ‡ã€‚
+}; // ç”¨äºå¤„ç†å››å¼ PNGä¸åŒçš„é€æ˜ç•™ç™½
 
-// ËÄÕÅÔ­Í¼µÄÍ¸Ã÷Áô°×²»Í¬£¬·Ö±ğµ÷Õû½Åµ×Ãªµã£¬²¢Í³Ò»¿É¼û¸ß¶È¡£
-// ÕıÃæ¡¢±³Ãæ¡¢×ó²à¡¢ÓÒ²àËÄÕÅÍ¼Æ¬µÄ²ÎÊı±í
+// å››å¼ åŸå›¾çš„é€æ˜ç•™ç™½ä¸åŒï¼Œåˆ†åˆ«è°ƒæ•´è„šåº•é”šç‚¹ï¼Œå¹¶ç»Ÿä¸€å¯è§é«˜åº¦ã€‚
+// æ­£é¢ã€èƒŒé¢ã€å·¦ä¾§ã€å³ä¾§å››å¼ å›¾ç‰‡çš„å‚æ•°è¡¨
 const ViewSpec kViewSpecs[] = {
     {"characters/chef-front.png", 126.0f, 1420.0f, 501.5f},
     {"characters/chef-back.png", 125.0f, 1415.0f, 505.5f},
@@ -29,52 +29,52 @@ const ViewSpec kViewSpecs[] = {
 } // namespace
 
 bool Player::init() {
-  if (!Node::init()) { // ³õÊ¼»¯»ùÀàNode
+  if (!Node::init()) { // åˆå§‹åŒ–åŸºç±»Node
     return false;
   }
 
-  // ÒõÓ°ºÍÅö×²Î»ÖÃÈÔÔÚ½Åµ×£¬²»ËæÍ¼Æ¬·½ÏòºÍÍ¸Ã÷Áô°×±ä»¯¡£
+  // é˜´å½±å’Œç¢°æ’ä½ç½®ä»åœ¨è„šåº•ï¼Œä¸éšå›¾ç‰‡æ–¹å‘å’Œé€æ˜ç•™ç™½å˜åŒ–ã€‚
   auto shadow = DrawNode::create();
   shadow->drawSolidCircle(Vec2::ZERO, 20, 0, 32, 1.0f, 0.4f,
                           Color4F(0, 0, 0, 0.22f));
-  addChild(shadow, 0); // ÔÚ½Åµ×´´½¨ÍÖÔ²ÒõÓ°
+  addChild(shadow, 0); // åœ¨è„šåº•åˆ›å»ºæ¤­åœ†é˜´å½±
 
   bool hasMissingImage = false;
-  for (int index = 0; index < ViewCount; ++index) { // ±éÀúËÄÕÅÍ¼µÄÅäÖÃ
+  for (int index = 0; index < ViewCount; ++index) { // éå†å››å¼ å›¾çš„é…ç½®
     const auto &spec = kViewSpecs[index];
-    auto image = Sprite::create(spec.file); // ¼ÓÔØÍ¼Æ¬
+    auto image = Sprite::create(spec.file); // åŠ è½½å›¾ç‰‡
     if (!image) {
-      CCLOG("ÎŞ·¨¼ÓÔØ³øÊ¦ĞÎÏó£º%s", spec.file);
+      CCLOG("æ— æ³•åŠ è½½å¨å¸ˆå½¢è±¡ï¼š%s", spec.file);
       hasMissingImage = true;
       continue;
     }
 
-    // PNG ²ÎÊıÀ´×Ô×óÉÏ½Ç×ø±ê£»ÒıÇæÃªµãÊ¹ÓÃ×óÏÂ½Ç×ø±êµÄ±ÈÀı
-    // ¸ù¾İ¸÷Í¼Ğ¬µ×µÄÎ»ÖÃÉèÖÃÃªµã
+    // PNG å‚æ•°æ¥è‡ªå·¦ä¸Šè§’åæ ‡ï¼›å¼•æ“é”šç‚¹ä½¿ç”¨å·¦ä¸‹è§’åæ ‡çš„æ¯”ä¾‹
+    // æ ¹æ®å„å›¾é‹åº•çš„ä½ç½®è®¾ç½®é”šç‚¹
     image->setAnchorPoint(
         Vec2(spec.footCenterX / kImageWidth,
              (kImageHeight - spec.visibleBottom) / kImageHeight));
     image->setPosition(Vec2::ZERO);
-    // ¿Û³ıÍ¸Ã÷Áô°×±ÈÀı£¬Í³Ò»ÈËÎï¿É¼û¸ß¶È
+    // æ‰£é™¤é€æ˜ç•™ç™½æ¯”ä¾‹ï¼Œç»Ÿä¸€äººç‰©å¯è§é«˜åº¦
     const float visibleFraction =
         (spec.visibleBottom - spec.visibleTop) / kImageHeight;
     const float visibleHeight =
         image->getContentSize().height * visibleFraction;
     image->setScale(kChefVisibleHeight / visibleHeight);
-    image->getTexture()->setAntiAliasTexParameters(); // °ÑËÄÕÅÍ¼¼ÓÈëÍæ¼Ò½Úµã
-    image->setVisible(false);                         // ÏÈÒş²ØÍ¼Æ¬
+    image->getTexture()->setAntiAliasTexParameters(); // æŠŠå››å¼ å›¾åŠ å…¥ç©å®¶èŠ‚ç‚¹
+    image->setVisible(false);                         // å…ˆéšè—å›¾ç‰‡
     addChild(image, 1);
     _views[index] = image;
   }
-  // Èç¹ûÓĞ×ÊÔ´È±Ê§£¬´´½¨ºì¿òºÍ¡°È±ÉÙ³øÊ¦·½ÏòÍ¼Æ¬¡±ÌáÊ¾
+  // å¦‚æœæœ‰èµ„æºç¼ºå¤±ï¼Œåˆ›å»ºçº¢æ¡†å’Œâ€œç¼ºå°‘å¨å¸ˆæ–¹å‘å›¾ç‰‡â€æç¤º
   if (hasMissingImage) {
-    // Í¼Æ¬È±Ê§Ê±Ìá¹©¿É¼ûÌáÊ¾£¬±ÜÃâ°Ñ¿ÕÖ¸Õë½»¸ø³¡¾°¶øµ¼ÖÂ±ÀÀ£¡£
+    // å›¾ç‰‡ç¼ºå¤±æ—¶æä¾›å¯è§æç¤ºï¼Œé¿å…æŠŠç©ºæŒ‡é’ˆäº¤ç»™åœºæ™¯è€Œå¯¼è‡´å´©æºƒã€‚
     _missingView = Node::create();
     auto box = DrawNode::create();
     box->drawRect(Vec2(-45, 0), Vec2(45, kChefVisibleHeight),
                   Color4F(1, 0.2f, 0.2f, 1));
     _missingView->addChild(box);
-    auto message = Label::createWithSystemFont(u8"È±ÉÙ³øÊ¦·½ÏòÍ¼Æ¬",
+    auto message = Label::createWithSystemFont(u8"ç¼ºå°‘å¨å¸ˆæ–¹å‘å›¾ç‰‡",
                                                "Microsoft YaHei", 14);
     if (message) {
       message->setPosition(Vec2(0, kChefVisibleHeight / 2));
@@ -84,45 +84,45 @@ bool Player::init() {
     addChild(_missingView, 1);
   }
 
-  _arrow = DrawNode::create(); // ´´½¨»ÆÉ«¼ıÍ·
+  _arrow = DrawNode::create(); // åˆ›å»ºé»„è‰²ç®­å¤´
   addChild(_arrow, 2);
-  setFacing(_facing); // °´³õÊ¼³¯ÏòÏÔÊ¾¶ÔÓ¦Í¼Æ¬
+  setFacing(_facing); // æŒ‰åˆå§‹æœå‘æ˜¾ç¤ºå¯¹åº”å›¾ç‰‡
   return true;
-  // Í¼Æ¬Ö»ÔÚ³õÊ¼»¯Ê±¼ÓÔØ£¬ÒÆ¶¯Ê±Ö»ÊÇÇĞ»»¿É¼û×´Ì¬£¬²»»áÃ¿Ò»Ö¡ÖØĞÂ¶ÁÈ¡PNG
+  // å›¾ç‰‡åªåœ¨åˆå§‹åŒ–æ—¶åŠ è½½ï¼Œç§»åŠ¨æ—¶åªæ˜¯åˆ‡æ¢å¯è§çŠ¶æ€ï¼Œä¸ä¼šæ¯ä¸€å¸§é‡æ–°è¯»å–PNG
 }
-// ¸ºÔğÕæÕıÇĞ»»Í¼Æ¬
+// è´Ÿè´£çœŸæ­£åˆ‡æ¢å›¾ç‰‡
 void Player::showView(ViewIndex index) {
   if (_currentView ==
-      static_cast<int>(index)) { // Èç¹ûÇëÇóµÄ·½ÏòÓëµ±Ç°·½ÏòÒ»ÖÂ£¬Ö±½Ó·µ»Ø
+      static_cast<int>(index)) { // å¦‚æœè¯·æ±‚çš„æ–¹å‘ä¸å½“å‰æ–¹å‘ä¸€è‡´ï¼Œç›´æ¥è¿”å›
     return;
   }
   for (int i = 0; i < ViewCount; ++i) {
     if (_views[i]) {
-      _views[i]->setVisible(i == static_cast<int>(index)); // ÏÔÊ¾Ö¸¶¨·½ÏòµÄÍ¼Æ¬
+      _views[i]->setVisible(i == static_cast<int>(index)); // æ˜¾ç¤ºæŒ‡å®šæ–¹å‘çš„å›¾ç‰‡
     }
-    // Òş²ØÆäÓàÍ¼Æ¬
+    // éšè—å…¶ä½™å›¾ç‰‡
   }
   if (_missingView) {
     _missingView->setVisible(_views[index] ==
-                             nullptr); // Èç¹ûÖ¸¶¨Í¼Æ¬È±Ê§£¬ÏÔÊ¾È±Í¼ÌáÊ¾
+                             nullptr); // å¦‚æœæŒ‡å®šå›¾ç‰‡ç¼ºå¤±ï¼Œæ˜¾ç¤ºç¼ºå›¾æç¤º
   }
-  _currentView = static_cast<int>(index); // ¸üĞÂ _currentView
+  _currentView = static_cast<int>(index); // æ›´æ–° _currentView
 }
 
-// ¸ù¾İ´«Èë·½Ïò¸üĞÂ²ÎÊı
+// æ ¹æ®ä¼ å…¥æ–¹å‘æ›´æ–°å‚æ•°
 void Player::setFacing(Vec2 direction) {
   if (direction.lengthSquared() < 0.001f) {
     return;
   }
 
-  // ½»»¥·½Ïò±£³ÖÕæÊµÒÆ¶¯·½Ïò£¬Í¼Æ¬Ñ¡Ôñ²»»áĞŞ¸ÄÅö×²»ò¹¤Î»ÅĞ¶Ï¡£
+  // äº¤äº’æ–¹å‘ä¿æŒçœŸå®ç§»åŠ¨æ–¹å‘ï¼Œå›¾ç‰‡é€‰æ‹©ä¸ä¼šä¿®æ”¹ç¢°æ’æˆ–å·¥ä½åˆ¤æ–­ã€‚
   _facing = direction.getNormalized();
 
-  // Ğ±ÏòÒÆ¶¯Ê±È¡¾ø¶ÔÖµ½Ï´óµÄ·ÖÁ¿£»Á½¸ö·ÖÁ¿ÏàµÈÊ±£¬ºáÏòÍ¼Æ¬ÓÅÏÈ
+  // æ–œå‘ç§»åŠ¨æ—¶å–ç»å¯¹å€¼è¾ƒå¤§çš„åˆ†é‡ï¼›ä¸¤ä¸ªåˆ†é‡ç›¸ç­‰æ—¶ï¼Œæ¨ªå‘å›¾ç‰‡ä¼˜å…ˆ
   if (std::fabs(_facing.x) >= std::fabs(_facing.y)) {
     showView(_facing.x < 0 ? LeftView : RightView);
   } else {
-    // S µÄ×İÏò·ÖÁ¿Ğ¡ÓÚÁã£¬ÏÔÊ¾ÕıÃæ£»W ´óÓÚÁã£¬ÏÔÊ¾±³Ãæ¡£
+    // S çš„çºµå‘åˆ†é‡å°äºé›¶ï¼Œæ˜¾ç¤ºæ­£é¢ï¼›W å¤§äºé›¶ï¼Œæ˜¾ç¤ºèƒŒé¢ã€‚
     showView(_facing.y < 0 ? FrontView : BackView);
   }
 

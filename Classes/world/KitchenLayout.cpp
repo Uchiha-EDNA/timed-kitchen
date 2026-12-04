@@ -1,4 +1,4 @@
-// ±£´æµØÍ¼Êı¾İ¡¢ÒÆ¶¯Åö×²¡¢¹¤Î»²éÕÒ
+ï»¿// ä¿å­˜åœ°å›¾æ•°æ®ã€ç§»åŠ¨ç¢°æ’ã€å·¥ä½æŸ¥æ‰¾
 #include "KitchenLayout.h"
 #include "external/json/document.h"
 
@@ -6,31 +6,31 @@
 #include <set>
 
 /*
-fail()£ºÌîĞ´´íÎóĞÅÏ¢²¢·µ»Ø false
-point()£º×ª»»µã×ø±ê
-box()£º×ª»»¾ØĞÎ×ø±ê
+fail()ï¼šå¡«å†™é”™è¯¯ä¿¡æ¯å¹¶è¿”å› false
+point()ï¼šè½¬æ¢ç‚¹åæ ‡
+box()ï¼šè½¬æ¢çŸ©å½¢åæ ‡
 */
 namespace kitchen {
 namespace {
-// ¼ÆËã¶şÎ¬²æ»ı£¨666£©£¬ÅĞ¶ÏµãÎ»ÓÚ±ßµÄÄÄÒ»²à
+// è®¡ç®—äºŒç»´å‰ç§¯ï¼ˆ666ï¼‰ï¼Œåˆ¤æ–­ç‚¹ä½äºè¾¹çš„å“ªä¸€ä¾§
 float cross(Point a, Point b, Point c) {
   return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
 }
-// ¼ÆËã¾àÀëµÄÆ½·½£¬¼õÉÙ²»±ØÒªµÄ¿ªÆ½·½ĞĞÎª
+// è®¡ç®—è·ç¦»çš„å¹³æ–¹ï¼Œå‡å°‘ä¸å¿…è¦çš„å¼€å¹³æ–¹è¡Œä¸º
 float squaredDistance(Point a, Point b) {
   const float dx = a.x - b.x, dy = a.y - b.y;
   return dx * dx + dy * dy;
 }
-// ÏŞÖÆÊıÖµÔÚÖ¸¶¨·¶Î§ÄÚ
+// é™åˆ¶æ•°å€¼åœ¨æŒ‡å®šèŒƒå›´å†…
 float clamp(float value, float low, float high) {
   return value < low ? low : (value > high ? high : value);
 }
-// ¼ì²éJSONÊı¾İÊÇ·ñÊÇÓÉÁ½¸öÊı×Ö×é³ÉµÄÊı×é£¬ºÍutilityÀïµÄÄÇ¸öpair²»ÊÇÒ»¸öÍæÒâ¶ù
+// æ£€æŸ¥JSONæ•°æ®æ˜¯å¦æ˜¯ç”±ä¸¤ä¸ªæ•°å­—ç»„æˆçš„æ•°ç»„ï¼Œå’Œutilityé‡Œçš„é‚£ä¸ªpairä¸æ˜¯ä¸€ä¸ªç©æ„å„¿
 bool pair(const rapidjson::Value &value) {
   return value.IsArray() && value.Size() == 2 && value[0].IsNumber() &&
          value[1].IsNumber();
 }
-// ¼ì²éJSONÊı¾İÊÇ²»ÊÇËÄ¸öÊı×Ö£¬ÇÒ¿í¸ß>0
+// æ£€æŸ¥JSONæ•°æ®æ˜¯ä¸æ˜¯å››ä¸ªæ•°å­—ï¼Œä¸”å®½é«˜>0
 bool rectangle(const rapidjson::Value &value) {
   if (!value.IsArray() || value.Size() != 4)
     return false;
@@ -41,41 +41,41 @@ bool rectangle(const rapidjson::Value &value) {
 }
 } // namespace
 
-// ¼ì²éJSONÊÇ·ñÄÜ±»³É¹¦½âÎö
+// æ£€æŸ¥JSONæ˜¯å¦èƒ½è¢«æˆåŠŸè§£æ
 bool KitchenLayout::parse(const std::string &json, std::string &error) {
   error.clear();
   rapidjson::Document document;
-  document.Parse(json.c_str()); // ÊäÈëµØÍ¼ÅäÖÃÎÄ¼şµÄÎÄ±¾
+  document.Parse(json.c_str()); // è¾“å…¥åœ°å›¾é…ç½®æ–‡ä»¶çš„æ–‡æœ¬
   auto fail = [&error](const char *message) {
-    error = message; // ·¢Éú´íÎóÊ±Ğ´Èë¾ßÌåÔ­Òò
+    error = message; // å‘ç”Ÿé”™è¯¯æ—¶å†™å…¥å…·ä½“åŸå› 
     return false;
   };
   if (document.HasParseError() || !document.IsObject())
-    return fail("³ø·¿µØÍ¼ÅäÖÃÎŞĞ§£¬¼ì²éJSON¸ñÊ½");
+    return fail("å¨æˆ¿åœ°å›¾é…ç½®æ— æ•ˆï¼Œæ£€æŸ¥JSONæ ¼å¼");
   if (!document.HasMember("image_size") ||
-      !pair(document["image_size"]) || // ¼ì²éµØÍ¼³ß´ç
-      !document.HasMember("spawn") || !pair(document["spawn"]) ||     // ³öÉúµã
-      !document.HasMember("floor") || !document["floor"].IsArray() || // µØ°å
+      !pair(document["image_size"]) || // æ£€æŸ¥åœ°å›¾å°ºå¯¸
+      !document.HasMember("spawn") || !pair(document["spawn"]) ||     // å‡ºç”Ÿç‚¹
+      !document.HasMember("floor") || !document["floor"].IsArray() || // åœ°æ¿
       document["floor"].Size() < 3 ||
-      !document.HasMember("obstacles") || // ÕÏ°­Îï
+      !document.HasMember("obstacles") || // éšœç¢ç‰©
       !document["obstacles"].IsArray() ||
-      !document.HasMember("stations") || // ¹¤Î»ÁĞ±í
+      !document.HasMember("stations") || // å·¥ä½åˆ—è¡¨
       !document["stations"].IsArray())
-    return fail("³ø·¿µØÍ¼µÄ²ÎÊıÓĞ´íÎóÀàĞÍ");
+    return fail("å¨æˆ¿åœ°å›¾çš„å‚æ•°æœ‰é”™è¯¯ç±»å‹");
 
   KitchenLayout next;
-  next.width = document["image_size"][0].GetFloat(); // ¶ÁÈ¡µØÍ¼¿í¸ß£¬ÒªÇó´óÓÚ0
+  next.width = document["image_size"][0].GetFloat(); // è¯»å–åœ°å›¾å®½é«˜ï¼Œè¦æ±‚å¤§äº0
   next.height = document["image_size"][1].GetFloat();
   if (next.width <= 0 || next.height <= 0)
-    return fail("µØÍ¼µÄ¿í¸ß±ØĞëÎªÕıÊı");
-  auto point = [&next](const rapidjson::Value &p) { // °ÑÍ¼Æ¬×ø±ê×ª»¯ÎªÓÎÏ·×ø±ê
-    /*Í¼Æ¬×ø±ê£º×óÉÏ½ÇÎªÔ­µã£¬ÏòÏÂÎªÕı
-      ÓÎÏ·×ø±ê£º×óÏÂ½ÇÎªÔ­µã£¬ÏòÉÏÎªÕı
+    return fail("åœ°å›¾çš„å®½é«˜å¿…é¡»ä¸ºæ­£æ•°");
+  auto point = [&next](const rapidjson::Value &p) { // æŠŠå›¾ç‰‡åæ ‡è½¬åŒ–ä¸ºæ¸¸æˆåæ ‡
+    /*å›¾ç‰‡åæ ‡ï¼šå·¦ä¸Šè§’ä¸ºåŸç‚¹ï¼Œå‘ä¸‹ä¸ºæ­£
+      æ¸¸æˆåæ ‡ï¼šå·¦ä¸‹è§’ä¸ºåŸç‚¹ï¼Œå‘ä¸Šä¸ºæ­£
     */
     return Point(p[0].GetFloat(),
-                 next.height - p[1].GetFloat()); // ÓÎÏ·y= µØÍ¼¸ß¶È - Í¼Æ¬ y
+                 next.height - p[1].GetFloat()); // æ¸¸æˆy= åœ°å›¾é«˜åº¦ - å›¾ç‰‡ y
   };
-  auto box = [&next](const rapidjson::Value &b) { // ¶ÁÈ¡¾ØĞÎÕÏ°­Îï
+  auto box = [&next](const rapidjson::Value &b) { // è¯»å–çŸ©å½¢éšœç¢ç‰©
     Box result;
     result.x = b[0].GetFloat();
     result.y = next.height - b[1].GetFloat() - b[3].GetFloat();
@@ -86,7 +86,7 @@ bool KitchenLayout::parse(const std::string &json, std::string &error) {
   next.spawn = point(document["spawn"]);
   for (const auto &value : document["floor"].GetArray()) {
     if (!pair(value))
-      return fail("µØ°å×ø±ê±ØĞëÍ¬Ê±°üº¬xºÍy");
+      return fail("åœ°æ¿åæ ‡å¿…é¡»åŒæ—¶åŒ…å«xå’Œy");
     next.floor.push_back(point(value));
   }
   float area = 0;
@@ -95,22 +95,22 @@ bool KitchenLayout::parse(const std::string &json, std::string &error) {
     area += a.x * b.y - a.y * b.x;
   }
   if (std::fabs(area) < 1)
-    return fail("µØ°åÎ§³öµÄÃæ»ıÎªÁã»òÌ«Ğ¡");
+    return fail("åœ°æ¿å›´å‡ºçš„é¢ç§¯ä¸ºé›¶æˆ–å¤ªå°");
   for (size_t i = 0; i < next.floor.size(); ++i) {
     const float turn =
         cross(next.floor[i], next.floor[(i + 1) % next.floor.size()],
               next.floor[(i + 2) % next.floor.size()]);
     if (turn * area < 0)
-      return fail("µØ°åÂÖÀª±ØĞëÊÇÍ¹¶à±ßĞÎ");
+      return fail("åœ°æ¿è½®å»“å¿…é¡»æ˜¯å‡¸å¤šè¾¹å½¢");
   }
   for (const auto &value : document["obstacles"].GetArray()) {
     if (!rectangle(value))
-      return fail("Ä³¸öÕÏ°­ÎïµÄ¾ØĞÎ²ÎÊıÎŞĞ§");
+      return fail("æŸä¸ªéšœç¢ç‰©çš„çŸ©å½¢å‚æ•°æ— æ•ˆ");
     next.obstacles.push_back(box(value));
   }
   std::set<std::string> ids;
   for (const auto &value :
-       document["stations"].GetArray()) { // ¶ÁÈ¡Ã¿¸ö¹¤Î»µÄÊı¾İ
+       document["stations"].GetArray()) { // è¯»å–æ¯ä¸ªå·¥ä½çš„æ•°æ®
     if (!value.IsObject() || !value.HasMember("id") ||
         !value["id"].IsString() || !value.HasMember("label") ||
         !value["label"].IsString() || !value.HasMember("kind") ||
@@ -118,48 +118,48 @@ bool KitchenLayout::parse(const std::string &json, std::string &error) {
         !rectangle(value["bounds"]) || !value.HasMember("interaction") ||
         !pair(value["interaction"]) || !value.HasMember("facing") ||
         !pair(value["facing"]))
-      return fail("Ä³¸ö¹¤Î»µÄ²ÎÊıÎŞĞ§");
+      return fail("æŸä¸ªå·¥ä½çš„å‚æ•°æ— æ•ˆ");
     Station station;
     station.id = value["id"].GetString();
     station.label = value["label"].GetString();
     station.kind = value["kind"].GetString();
     if (value.HasMember("source_ingredient")) {
       if (!value["source_ingredient"].IsString())
-        return fail("È¡²ÄÇøÊ³²ÄÃû±ØĞëÊÇÒ»¸ö×Ö·û´®");
+        return fail("å–æåŒºé£Ÿæåå¿…é¡»æ˜¯ä¸€ä¸ªå­—ç¬¦ä¸²");
       station.sourceIngredient = value["source_ingredient"].GetString();
     }
-    station.bounds = box(value["bounds"]); // ¼ì²é¹¤Î»µÄÂÖÀªÊÇ·ñÓĞĞ§
+    station.bounds = box(value["bounds"]); // æ£€æŸ¥å·¥ä½çš„è½®å»“æ˜¯å¦æœ‰æ•ˆ
     if (value.HasMember("outline")) {
       const auto &polygon = value["outline"];
       if (!polygon.IsArray() || polygon.Size() < 3)
-        return fail("Ò»¸ö¹¤Î»µÄÂÖÀªÖÁÉÙĞèÒª°üº¬3¸öµã");
+        return fail("ä¸€ä¸ªå·¥ä½çš„è½®å»“è‡³å°‘éœ€è¦åŒ…å«3ä¸ªç‚¹");
       for (const auto &vertex : polygon.GetArray()) {
         if (!pair(vertex))
-          return fail("ÂÖÀªµÄ¶¥µã±ØĞë°üº¬xºÍy");
+          return fail("è½®å»“çš„é¡¶ç‚¹å¿…é¡»åŒ…å«xå’Œy");
         const Point p = point(vertex);
         if (!std::isfinite(p.x) || !std::isfinite(p.y) || p.x < 0 ||
             p.x > next.width || p.y < 0 || p.y > next.height)
-          return fail("ÂÖÀª¶¥µã±ØĞëÔÚµØÍ¼Ö®ÄÚ");
+          return fail("è½®å»“é¡¶ç‚¹å¿…é¡»åœ¨åœ°å›¾ä¹‹å†…");
         station.outline.push_back(p);
       }
       float polygonArea = 0;
       for (size_t i = 0; i < station.outline.size();
-           ++i) { // ¼ì²é¹¤Î»±àºÅÊÇ·ñÎª¿Õ»òÕßÖØ¸´
+           ++i) { // æ£€æŸ¥å·¥ä½ç¼–å·æ˜¯å¦ä¸ºç©ºæˆ–è€…é‡å¤
         const Point a = station.outline[i];
         const Point b = station.outline[(i + 1) % station.outline.size()];
         if (squaredDistance(a, b) < 0.01f)
-          return fail("Ä³¸ö¹¤Î»ÂÖÀª°üº¬ÖØ¸´µÄ¹¤Î»±àºÅ");
+          return fail("æŸä¸ªå·¥ä½è½®å»“åŒ…å«é‡å¤çš„å·¥ä½ç¼–å·");
         polygonArea += a.x * b.y - a.y * b.x;
       }
       if (std::fabs(polygonArea) < 1)
-        return fail("Ä³¸ö¹¤Î»±àºÅÎª¿Õ");
+        return fail("æŸä¸ªå·¥ä½ç¼–å·ä¸ºç©º");
       for (size_t i = 0; i < station.outline.size(); ++i) {
         const float turn =
             cross(station.outline[i],
                   station.outline[(i + 1) % station.outline.size()],
                   station.outline[(i + 2) % station.outline.size()]);
         if (turn * polygonArea < -0.001f)
-          return fail("¹¤Î»ÂÖÀª±ØĞëÊÇÍ¹¶à±ßĞÎ²¢ÇÒ¹æÔò");
+          return fail("å·¥ä½è½®å»“å¿…é¡»æ˜¯å‡¸å¤šè¾¹å½¢å¹¶ä¸”è§„åˆ™");
       }
     } else {
       const auto &b = station.bounds;
@@ -170,28 +170,28 @@ bool KitchenLayout::parse(const std::string &json, std::string &error) {
     }
 
     station.interaction = point(value["interaction"]);
-    station.facing = // ¼ì²é¹¤Î»³¯ÏòÊÇ·ñÊÇÁãÏòÁ¿£¬²¢½øĞĞ¹éÒ»»¯
+    station.facing = // æ£€æŸ¥å·¥ä½æœå‘æ˜¯å¦æ˜¯é›¶å‘é‡ï¼Œå¹¶è¿›è¡Œå½’ä¸€åŒ–
         Point(value["facing"][0].GetFloat(), -value["facing"][1].GetFloat());
     const float length = std::sqrt(station.facing.x * station.facing.x +
                                    station.facing.y * station.facing.y);
     if (station.id.empty() || !ids.insert(station.id).second || length < 0.001f)
-      return fail("¹¤Î»ID±ØĞëÎ¨Ò»£¬³¯Ïò±ØĞëÎª·ÇÁãÏòÁ¿");
+      return fail("å·¥ä½IDå¿…é¡»å”¯ä¸€ï¼Œæœå‘å¿…é¡»ä¸ºéé›¶å‘é‡");
     station.facing.x /= length;
     station.facing.y /= length;
     if (!next.canStand(station.interaction, next.playerRadius))
-      return fail("¹¤Î»µÄ½»»¥×ø±ê²»¿É´ï");
+      return fail("å·¥ä½çš„äº¤äº’åæ ‡ä¸å¯è¾¾");
     next.stations.push_back(station);
-  } // ¼ì²é½»»¥µãºÍ³öÉúµãÄÜ·ñÕ¾ÈË
+  } // æ£€æŸ¥äº¤äº’ç‚¹å’Œå‡ºç”Ÿç‚¹èƒ½å¦ç«™äºº
   if (!next.canStand(next.spawn, next.playerRadius))
-    return fail("Íæ¼ÒµÄ³öÉúµã²»¿É´ï");
-  // È«²¿³É¹¦ºó£¬½«½âÎö½á¹û±£´æµ½µ±Ç°µØÍ¼¶ÔÏó
+    return fail("ç©å®¶çš„å‡ºç”Ÿç‚¹ä¸å¯è¾¾");
+  // å…¨éƒ¨æˆåŠŸåï¼Œå°†è§£æç»“æœä¿å­˜åˆ°å½“å‰åœ°å›¾å¯¹è±¡
   *this =
-      next; // ÏÈ½«½á¹û·Å½øÁÙÊ±¶ÔÏónext£¬³É¹¦ºóÔÙÖ´ĞĞ±¾Óï¾ä£¬±£Ö¤²»»áÓĞÖ»½âÎöÁËÒ»°ëµÄ×´Ì¬
+      next; // å…ˆå°†ç»“æœæ”¾è¿›ä¸´æ—¶å¯¹è±¡nextï¼ŒæˆåŠŸåå†æ‰§è¡Œæœ¬è¯­å¥ï¼Œä¿è¯ä¸ä¼šæœ‰åªè§£æäº†ä¸€åŠçš„çŠ¶æ€
   return true;
 }
-// ÒÔ position Îª½Åµ×ÖĞĞÄ¡¢°ë¾¶Îª radius µÄÔ²ÄÜ·ñ·ÅÔÚµØÍ¼Àï
+// ä»¥ position ä¸ºè„šåº•ä¸­å¿ƒã€åŠå¾„ä¸º radius çš„åœ†èƒ½å¦æ”¾åœ¨åœ°å›¾é‡Œ
 bool KitchenLayout::canStand(Point position, float radius) const {
-  // µØ°å¶à±ßĞÎÊÇ·ñÓĞĞ§£¬°ë¾¶ÊÇ·ñÎª¸ºÊı
+  // åœ°æ¿å¤šè¾¹å½¢æ˜¯å¦æœ‰æ•ˆï¼ŒåŠå¾„æ˜¯å¦ä¸ºè´Ÿæ•°
   if (floor.size() < 3 || radius < 0)
     return false;
   float area = 0;
@@ -199,7 +199,7 @@ bool KitchenLayout::canStand(Point position, float radius) const {
     const Point a = floor[i], b = floor[(i + 1) % floor.size()];
     area += a.x * b.y - a.y * b.x;
   }
-  // Íæ¼ÒµÄÔ°ÊÇ·ñÍêÕûµØÎ»ÓÚµØ°åµÄ±ß½çÄÚ
+  // ç©å®¶çš„å›­æ˜¯å¦å®Œæ•´åœ°ä½äºåœ°æ¿çš„è¾¹ç•Œå†…
   const float sign = area > 0 ? 1.0f : -1.0f;
   for (size_t i = 0; i < floor.size(); ++i) {
     const Point a = floor[i], b = floor[(i + 1) % floor.size()];
@@ -208,7 +208,7 @@ bool KitchenLayout::canStand(Point position, float radius) const {
         cross(a, b, position) * sign < radius * length - 0.001f)
       return false;
   }
-  // Íæ¼ÒµÄÔ²ÊÇ·ñÓë¾ØĞÎÕÏ°­ÎïÖØµş
+  // ç©å®¶çš„åœ†æ˜¯å¦ä¸çŸ©å½¢éšœç¢ç‰©é‡å 
   for (const auto &obstacle : obstacles) {
     const Point closest(
         clamp(position.x, obstacle.x, obstacle.x + obstacle.width),
@@ -216,45 +216,160 @@ bool KitchenLayout::canStand(Point position, float radius) const {
     if (squaredDistance(position, closest) < radius * radius - 0.001f)
       return false;
   }
-  return true; // ÔÊĞíÕ¾Á¢£¡
+  return true; // å…è®¸ç«™ç«‹ï¼
 }
 /*
-* position	µ±Ç°½Åµ×Î»ÖÃ
-  direction	ÊäÈë·½Ïò
-  speed	    Ã¿ÃëÒÆ¶¯¶àÉÙµØÍ¼µ¥Î»
-  dt	    ±¾´ÎÍÆ½ø¶àÉÙÃë
-  radius	Åö×²°ë¾¶
+* position	å½“å‰è„šåº•ä½ç½®
+  direction	è¾“å…¥æ–¹å‘
+  speed	    æ¯ç§’ç§»åŠ¨å¤šå°‘åœ°å›¾å•ä½
+  dt	    æœ¬æ¬¡æ¨è¿›å¤šå°‘ç§’
+  radius	ç¢°æ’åŠå¾„
 */
-// ¼ÆËãÒ»´ÎÒÆ¶¯ºóºÏ·¨µÄÎ»ÖÃ
+
+/*
+move å‡½æ•°
+â”‚
+â”œâ”€ è¾“å…¥æ£€æŸ¥
+â”œâ”€ åŸæœ‰é€Ÿåº¦ã€æ–¹å‘ã€dxã€dy è®¡ç®—
+â”œâ”€ æ–°å¢åœ°æ¿æ’åˆ—æ–¹å‘è®¡ç®—
+â”‚
+â”œâ”€ ç§»åŠ¨å°æ­¥å¾ªç¯ for (step ...)
+â”‚  â”‚
+â”‚  â”œâ”€ å°è¯•å®Œæ•´ç§»åŠ¨
+â”‚  â”œâ”€ å®šä¹‰ bestã€bestProgress å’Œ consider
+â”‚  â”‚
+â”‚  â”œâ”€ éå†åœ°æ¿è¾¹ for (i ...)
+â”‚  â”‚  â”œâ”€ è®¡ç®—è¾¹ç•Œæ–¹å‘å’Œè·ç¦»
+â”‚  â”‚  â”œâ”€ è®¡ç®—æ²¿è¾¹ä½ç§»
+â”‚  â”‚  â”œâ”€ å‘å†…å¾®è°ƒ
+â”‚  â”‚  â””â”€ consider(candidate)
+â”‚  â”‚
+â”‚  â”œâ”€ å°è¯•æ¨ªå‘å€™é€‰
+â”‚  â”œâ”€ å°è¯•çºµå‘å€™é€‰
+â”‚  â””â”€ position = best
+â”‚
+â””â”€ return position
+*/
+// è®¡ç®—ä¸€æ¬¡ç§»åŠ¨ååˆæ³•çš„ä½ç½®
 Point KitchenLayout::move(Point position, Point direction, float speed,
                           float dt, float radius) const {
   const float length =
       std::sqrt(direction.x * direction.x + direction.y * direction.y);
-  if (length < 0.001f || !std::isfinite(dt) || dt <= 0 || speed <= 0)
-    return position; // Ã»ÓĞ·½Ïò¡¢Ê±¼äÎŞĞ§¡¢Ê±¼ä²»´óÓÚÁã»òËÙ¶È²»´óÓÚÁãÊ±£¬±£ÁôÔ­Î»ÖÃ
-  dt = clamp(dt, 0, 0.1f); // ½«µ¥´Î dt ÏŞÖÆÔÚ 0¡«0.1 Ãë
+  if (!std::isfinite(length) || length < 0.001f || !std::isfinite(dt) ||
+      dt <= 0 || !std::isfinite(speed) || speed <= 0 ||
+      !std::isfinite(radius) || radius < 0 || !std::isfinite(position.x) ||
+      !std::isfinite(position.y) ||
+      !canStand(position,
+                radius)) // æ•°å€¼å¿…é¡»æœ‰æ•ˆã€åŠå¾„>0ã€å½“å‰è„šåº•ä½ç½®å¿…é¡»å…è®¸ç«™ç«‹
+    return position; // æ²¡æœ‰ç§»åŠ¨è¯·æ±‚ã€è¾“å…¥å¼‚å¸¸ã€æ²¡æœ‰æ–¹å‘ã€æ—¶é—´æ— æ•ˆã€æ—¶é—´ä¸å¤§äºé›¶æˆ–é€Ÿåº¦ä¸å¤§äºé›¶æ—¶ï¼Œä¿ç•™åŸä½ç½®
+  dt = clamp(dt, 0, 0.1f); // å°†å•æ¬¡ dt é™åˆ¶åœ¨ 0ï½0.1 ç§’
   direction.x /=
-      length; // ½«·½Ïò¹éÒ»»¯£¬±£Ö¤Í¬Ê±°´ W+D Ê±£¬ÒÆ¶¯ËÙ¶È²»»á±Èµ¥°´ D ¸ü¿ì
+      length; // å°†æ–¹å‘å½’ä¸€åŒ–ï¼Œä¿è¯åŒæ—¶æŒ‰ W+D æ—¶ï¼Œç§»åŠ¨é€Ÿåº¦ä¸ä¼šæ¯”å•æŒ‰ D æ›´å¿«
   direction.y /= length;
-  const float distance = speed * dt; // ¼ÆËãÒÆ¶¯¾àÀë speed ¡Á dt
+  const float distance = speed * dt; // è®¡ç®—ç§»åŠ¨è·ç¦» speed Ã— dt
   const float maxStep = radius > 2 ? radius * 0.4f : 1;
   const int steps = static_cast<int>(
-      std::ceil(distance / maxStep)); // °Ñ½Ï³¤µÄÒÆ¶¯²ğ³É¶à¸öĞ¡²½
+      std::ceil(distance / maxStep)); // æŠŠè¾ƒé•¿çš„ç§»åŠ¨æ‹†æˆå¤šä¸ªå°æ­¥
   const float dx = direction.x * distance / steps;
   const float dy = direction.y * distance / steps;
-  // Ã¿¸öĞ¡²½ÏÈ³¢ÊÔºáÏòÒÆ¶¯£¬ÔÙ³¢ÊÔ×İÏòÒÆ¶¯
-  for (int i = 0; i < steps; ++i) {
-    Point next(position.x + dx, position.y);
-    if (canStand(next, radius)) // Ã¿´ÎÍ¨¹ı canStand() ¼ì²éºó²Å½ÓÊÜĞÂÎ»ÖÃ
-      position.x = next.x;
-    next = Point(position.x, position.y + dy);
-    if (canStand(next, radius))
-      position.y = next.y;
+  // åœ°æ¿å†…ä¾§æ–¹å‘è®¡ç®—
+  float area = 0; // floor ä¿å­˜åœ°æ¿è¾¹ç•Œçš„é¡¶ç‚¹
+  for (size_t i = 0; i < floor.size();
+       ++i) { //// æ ¹æ®é¡¶ç‚¹æ’åˆ—é¡ºåºï¼Œç¡®å®šåœ°æ¿è¾¹ç•Œçš„å†…ä¾§æ–¹å‘
+    const Point a = floor[i];
+    const Point b = floor[(i + 1) % floor.size()];
+    area += a.x * b.y - a.y * b.x;
   }
-  return position; // ×îÖÕÎ»ÖÃ£¡£¡
-  // ATTENTION:Õâ¸öº¯ÊıÖ»·µ»Ø×ø±ê¡£ÕæÕı°ÑÈËÎï·Åµ½ĞÂÎ»ÖÃ£¬ÊÇ³¡¾°´úÂëµ÷ÓÃsetPosition()Íê³ÉµÄ
+  const float sign = area > 0 ? 1.0f : -1.0f; // sign ç”¨æ¥ç¡®å®šå“ªä¸€ä¾§æ˜¯åœ°æ¿å†…éƒ¨
+  // æ¯ä¸ªå°æ­¥å…ˆå°è¯•æ¨ªå‘ç§»åŠ¨ï¼Œå†å°è¯•çºµå‘ç§»åŠ¨
+  for (int step = 0; step < steps; ++step) {
+    const Point wanted(position.x + dx,
+                       position.y + dy); // å…ˆè®¡ç®—è¿™ä¸€æ­¥åŸæœ¬æƒ³èµ°çš„ä½ç½®
+
+    // å®Œæ•´ä½ç§»èƒ½å¤Ÿé€šè¿‡ç¢°æ’æ£€æŸ¥æ—¶ï¼Œç›´æ¥ç§»åŠ¨
+    if (canStand(wanted, radius)) {
+      position = wanted;
+      continue;
+    }
+
+    Point best = position;
+    float bestProgress = 0;
+    // è®°å½•æœ€ä½³å€™é€‰ä½ç½®
+    auto consider = [&](Point candidate) {
+      // æ£€æŸ¥å€™é€‰ä½ç½®æ²¿è¾“å…¥æ–¹å‘çš„å‰è¿›é‡ã€‚
+      const float progress =
+          (candidate.x - position.x) * dx + (candidate.y - position.y) * dy;
+
+      // åªè®°å½•å‰è¿›é‡æ›´å¤§ã€å¹¶ä¸”æ²¡æœ‰å‘ç”Ÿç¢°æ’çš„ä½ç½®ã€‚
+      if (progress > bestProgress + 0.000001f && canStand(candidate, radius)) {
+        best = candidate;
+        bestProgress = progress;
+      }
+    };
+    // éå†æ¯ä¸€æ¡åœ°æ¿è¾¹ï¼Œå¯»æ‰¾æŒ¡ä½æœ¬æ¬¡ç§»åŠ¨çš„è¾¹ç•Œã€‚
+    for (size_t i = 0; i < floor.size(); ++i) {
+      // ä¸€æ¡è¾¹çš„ä¸¤ä¸ªç«¯ç‚¹
+      const Point a = floor[i];
+      const Point b = floor[(i + 1) % floor.size()];
+      // è¿™æ¡è¾¹çš„æ–¹å‘
+      const float ex = b.x - a.x;
+      const float ey = b.y - a.y;
+      // è¾¹çš„é•¿åº¦
+      const float edgeLength = std::sqrt(ex * ex + ey * ey);
+
+      if (edgeLength < 0.001f)
+        continue;
+      // ç›®æ ‡è„šåº•ä¸­å¿ƒåˆ°è¿™æ¡è¾¹çš„æœ‰ç¬¦å·è·ç¦»
+      const float targetDistance = sign * cross(a, b, wanted) / edgeLength;
+
+      if (targetDistance >= radius)
+        continue; // ç›®æ ‡ä½ç½®è·ç¦»è¿™æ¡è¾¹è¶³å¤Ÿè¿œï¼Œè¯´æ˜è¿™æ¡è¾¹æ²¡æœ‰é˜»æŒ¡æœ¬æ¬¡ç§»åŠ¨ï¼Œå°±è·³è¿‡å®ƒ
+
+      // å¾—åˆ°è¾¹ç•Œçš„å•ä½æ–¹å‘ã€‚
+      const float tx = ex / edgeLength;
+      const float ty = ey / edgeLength;
+      // ç„¶æŒ‰ W æ—¶ dx = 0ï¼Œä½†æ–œè¾¹çš„æ–¹å‘ tx ä¸ä¸ºé›¶
+      // æ‰€ä»¥è®¡ç®—å‡ºæ¥çš„ candidate.x å¯ä»¥å‘ç”Ÿå˜åŒ–
+
+      // ä¿ç•™æœ¬æ¬¡ä½ç§»ä¸­æ²¿è¾¹ç•Œæ–¹å‘çš„éƒ¨åˆ†ã€‚
+      const float along = dx * tx + dy * ty;
+
+      Point candidate(position.x + tx * along, position.y + ty * along);
+
+      // å‘åœ°æ¿å†…ä¾§ä¿ç•™æå°é—´éš™ï¼Œå‡å°‘æµ®ç‚¹è¯¯å·®å¯¼è‡´çš„å¡ä½ã€‚
+      const float nx = -ty * sign;
+      const float ny = tx * sign;
+
+      const float currentDistance = sign * cross(a, b, candidate) / edgeLength;
+
+      const float correction = radius + 0.02f - currentDistance;
+
+      if (correction > 0) {
+        candidate.x += nx * correction;
+        candidate.y += ny * correction;
+      }
+
+      // å°†æ²¿è¾¹æ»‘åŠ¨çš„ä½ç½®äº¤ç»™å€™é€‰æ£€æŸ¥ã€‚
+      consider(candidate);
+    }
+    // ç»§ç»­å°è¯•æ¨ªå‘æˆ–çºµå‘ç§»åŠ¨ï¼Œå…¼å®¹çŸ©å½¢éšœç¢ç‰©
+    consider(Point(position.x + dx, position.y));
+    consider(Point(position.x, position.y + dy));
+
+    // å°†è¿™ä¸€å°æ­¥æœ€ç»ˆé€‰ä¸­çš„åˆæ³•ä½ç½®ä¿å­˜ä¸‹æ¥
+    position = best;
+    /*
+    ä¸‰ç§å€™é€‰ä¼šå‚ä¸æ¯”è¾ƒï¼š
+    1. æ²¿åœ°æ¿è¾¹ç•Œæ»‘åŠ¨çš„ä½ç½®ã€‚
+    2. åªæ°´å¹³ç§»åŠ¨çš„ä½ç½®ã€‚
+    3. åªç«–ç›´ç§»åŠ¨çš„ä½ç½®
+    å¦‚æœå…¨éƒ¨ä¸åˆæ³•ï¼Œbestä»ç„¶ç­‰äºåŸä½ç½®ï¼Œäººç‰©å°±åœä¸‹
+    */
+  }
+  return position; // æœ€ç»ˆä½ç½®ï¼ï¼
+  // ATTENTION:è¿™ä¸ªå‡½æ•°åªè¿”å›åæ ‡ã€‚çœŸæ­£æŠŠäººç‰©æ”¾åˆ°æ–°ä½ç½®ï¼Œæ˜¯åœºæ™¯ä»£ç è°ƒç”¨setPosition()å®Œæˆçš„
 }
-// ²éÕÒµ±Ç°¿ÉÒÔ½»»¥µÄ¹¤Î»£¬·µ»Ø¹¤Î»ÔÚ stations ÖĞµÄÏÂ±ê£¬ÕÒ²»µ½·µ»Ø-1
+// æŸ¥æ‰¾å½“å‰å¯ä»¥äº¤äº’çš„å·¥ä½ï¼Œè¿”å›å·¥ä½åœ¨ stations ä¸­çš„ä¸‹æ ‡ï¼Œæ‰¾ä¸åˆ°è¿”å›-1
 int KitchenLayout::findStation(Point position, Point facing,
                                float range) const {
   int result = -1;
@@ -262,16 +377,16 @@ int KitchenLayout::findStation(Point position, Point facing,
   for (size_t i = 0; i < stations.size(); ++i) {
     const auto &station = stations[i];
     const float distance = squaredDistance(position, station.interaction);
-    if (distance > best || // Íæ¼Ò¾àÀë¹¤Î»½»»¥µã²»³¬¹ı range
+    if (distance > best || // ç©å®¶è·ç¦»å·¥ä½äº¤äº’ç‚¹ä¸è¶…è¿‡ range
         facing.x * station.facing.x + facing.y * station.facing.y < 0.5f)
-      // ³¯ÏòÍ¨¹ıµã»ıÅĞ¶Ï£¬Íæ¼Ò³¯ÏòÓë¹¤Î»ÒªÇóµÄ³¯Ïò»ù±¾Ò»ÖÂ
-      // ÔÊĞí´óÔ¼ 60 ¶ÈÒÔÄÚµÄ·½ÏòÆ«²î
+      // æœå‘é€šè¿‡ç‚¹ç§¯åˆ¤æ–­ï¼Œç©å®¶æœå‘ä¸å·¥ä½è¦æ±‚çš„æœå‘åŸºæœ¬ä¸€è‡´
+      // å…è®¸å¤§çº¦ 60 åº¦ä»¥å†…çš„æ–¹å‘åå·®
       continue;
 
     bool reachable = true;
     for (int step = 1; step <= 8; ++step) {
       const float t = step / 8.0f;
-      if (!canStand( // Íæ¼Òµ½½»»¥µãÖ®¼äµÄÂ·¾¶²ÉÑùµã¿ÉÒÔÍ¨ĞĞ
+      if (!canStand( // ç©å®¶åˆ°äº¤äº’ç‚¹ä¹‹é—´çš„è·¯å¾„é‡‡æ ·ç‚¹å¯ä»¥é€šè¡Œ
               Point(position.x + (station.interaction.x - position.x) * t,
                     position.y + (station.interaction.y - position.y) * t),
               1)) {
@@ -281,7 +396,7 @@ int KitchenLayout::findStation(Point position, Point facing,
     }
     if (reachable) {
       result = static_cast<int>(i);
-      best = distance; // ¶à¸ö¹¤Î»¶¼·ûºÏÌõ¼şÊ±£¬Ñ¡½Ï½üµÄÒ»¸ö
+      best = distance; // å¤šä¸ªå·¥ä½éƒ½ç¬¦åˆæ¡ä»¶æ—¶ï¼Œé€‰è¾ƒè¿‘çš„ä¸€ä¸ª
     }
   }
   return result;

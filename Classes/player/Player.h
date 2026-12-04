@@ -1,48 +1,48 @@
-#ifndef KITCHEN_PLAYER_H
+﻿#ifndef KITCHEN_PLAYER_H
 #define KITCHEN_PLAYER_H
 
 #include "cocos2d.h"
 #include "common/KitchenContracts.h"
 #include <array>
 
-// ��ҽڵ��λ�ñ�ʾ�ŵ����ģ���������ͼƬ����ͬһ���ƶ�λ�á�
-class Player : public cocos2d::Node { // �̳�Node
+// 玩家节点的位置表示脚底中心，四张人物图片共用同一个移动位置。
+class Player : public cocos2d::Node { // 继承Node
 public:
-  // Ԥ�ȼ����ĸ������ͼƬ���ƶ�ʱֻ�л���ʾ����������ȡ�ļ���
+  // 预先加载四个方向的图片，移动时只切换显示，不反复读取文件。
   bool init() override;
 
-  // �����ƶ�����ͬʱ���½�����������ͼƬ�ͽű߼�ͷ��
+  // 根据移动方向同时更新交互朝向、人物图片和脚边箭头。
   void setFacing(cocos2d::Vec2 direction);
-  // ���ص�ǰ�����һ���������ж�����Ƿ�����λ
+  // 返回当前朝向的一个副本，判断玩家是否面向工位
   cocos2d::Vec2 getFacing() const { return _facing; }
 
-  // ����һ�����ӿڣ�����ɫ���ӹ�ϵͳ�Ͷ���ϵͳ��������
-  // ���ؿ��޸ĵ����ã�ysw����ͨ�����ı�������ŵĶ���
+  // 保留一格持物接口，供角色、加工系统和订单系统继续共用
+  // 返回可修改的引用，ysw可以通过它改变玩家拿着的东西
   kitchen::Item &heldItem() { return _heldItem; }
-  // ����ֻ�����ã��ʺ�ֻ��ѯ�����޸ĵ����
+  // 返回只读引用，适合只查询、不修改的情况
   const kitchen::Item &heldItem() const { return _heldItem; }
-  // ���ֳ���ָ�Ĭ��״̬
+  // 将手持物恢复默认状态
   void clearHeldItem() { _heldItem = kitchen::Item{}; }
   /*
-  ���ͱ�Ϊ���֡�
-  ԭ���ĵ���ʳ�ı������
-  ����ʳ���б�����ա�
-  ���̱�ǻָ�Ĭ��ֵ��
+  类型变为空手。
+  原来的单份食材被清除。
+  盘内食材列表被清空。
+  脏盘标记恢复默认值。
   */
 
   CREATE_FUNC(Player);
 
 private:
-  // �����±�ֱ��Ӧ���桢���桢���ͼ���Ҳ�ͼ��
+  // 数组下标分别对应正面、背面、左侧图、右侧图。
   enum ViewIndex { FrontView, BackView, LeftView, RightView, ViewCount };
   void showView(ViewIndex index);
 
-  kitchen::Item _heldItem;                     // ��ҵ�ǰ����
-  cocos2d::Vec2 _facing = cocos2d::Vec2(0, 1); // ��ǰʵ�ʳ���
-  cocos2d::DrawNode *_arrow = nullptr;         // ��ʾ��ʵ��������Ļ�ɫ��ͷ
-  std::array<cocos2d::Sprite *, ViewCount> _views{}; // ֻ�е�ǰ�����ͼƬ�ɼ�
-  cocos2d::Node *_missingView = nullptr; // ��ѡ����ͼƬȱʧʱ��ʾ�����ʾ
-  int _currentView = -1;                 // ��ǰ��ʾ��һ��ͼƬ
+  kitchen::Item _heldItem;                     // 玩家当前持物
+  cocos2d::Vec2 _facing = cocos2d::Vec2(0, 1); // 当前实际朝向
+  cocos2d::DrawNode *_arrow = nullptr;         // 显示真实交互方向的黄色箭头
+  std::array<cocos2d::Sprite *, ViewCount> _views{}; // 只有当前方向的图片可见
+  cocos2d::Node *_missingView = nullptr; // 所选方向图片缺失时显示红框提示
+  int _currentView = -1;                 // 当前显示哪一张图片
 };
 
 #endif

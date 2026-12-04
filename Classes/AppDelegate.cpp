@@ -1,4 +1,4 @@
-/****************************************************************************
+ï»¿/****************************************************************************
  Copyright (c) 2017-2018 Xiamen Yaji Software Co., Ltd.
 
  http://www.cocos2d-x.org
@@ -25,7 +25,7 @@
 #include "AppDelegate.h"
 #include "scene/KitchenScene.h"
 
-// #define USE_AUDIO_ENGINE 1£¨ÒôÆµÆôÓÃµÄºê¶¨Òå£¬ÈôÐèÒªÒôÆµ¿ÉÒÔ¼Ó£©
+// #define USE_AUDIO_ENGINE 1ï¼ˆéŸ³é¢‘å¯ç”¨çš„å®å®šä¹‰ï¼Œè‹¥éœ€è¦éŸ³é¢‘å¯ä»¥åŠ ï¼‰
 // #define USE_SIMPLE_AUDIO_ENGINE 1
 
 #if USE_AUDIO_ENGINE && USE_SIMPLE_AUDIO_ENGINE
@@ -44,42 +44,42 @@ using namespace CocosDenshion;
 USING_NS_CC;
 
 static cocos2d::Size designResolutionSize =
-    cocos2d::Size(1152, 768); // ÓÎÏ·Éè¼ÆµÄ·Ö±æÂÊ
+    cocos2d::Size(1152, 768); // æ¸¸æˆè®¾è®¡çš„åˆ†è¾¨çŽ‡
 static cocos2d::Size smallResolutionSize =
-    cocos2d::Size(480, 320); // Ð¡³ß´ç×ÊÔ´Ëõ·Å²Î¿¼
+    cocos2d::Size(480, 320); // å°å°ºå¯¸èµ„æºç¼©æ”¾å‚è€ƒ
 static cocos2d::Size mediumResolutionSize =
-    cocos2d::Size(1024, 768); // ÖÐ³ß´ç×ÊÔ´Ëõ·Å²Î¿¼
+    cocos2d::Size(1024, 768); // ä¸­å°ºå¯¸èµ„æºç¼©æ”¾å‚è€ƒ
 static cocos2d::Size largeResolutionSize =
-    cocos2d::Size(2048, 1536); // ´ó³ß´ç×ÊÔ´Ëõ·Å²Î¿¼
+    cocos2d::Size(2048, 1536); // å¤§å°ºå¯¸èµ„æºç¼©æ”¾å‚è€ƒ
 
-AppDelegate::AppDelegate() {} // ¹¹Ôìº¯Êý£¬Ä¿Ç°Ã»ÓÐ¶îÍâµÄ³õÊ¼»¯²Ù×÷
+AppDelegate::AppDelegate() {} // æž„é€ å‡½æ•°ï¼Œç›®å‰æ²¡æœ‰é¢å¤–çš„åˆå§‹åŒ–æ“ä½œ
 
 AppDelegate::~AppDelegate() {
 #if USE_AUDIO_ENGINE
-  AudioEngine::end(); // ÊÍ·ÅÒôÆµ×ÊÔ´
+  AudioEngine::end(); // é‡Šæ”¾éŸ³é¢‘èµ„æº
 #elif USE_SIMPLE_AUDIO_ENGINE
   SimpleAudioEngine::end();
 #endif
 }
 
 void AppDelegate::
-    initGLContextAttrs() { // ¸æËßcocos2dxÅäÖÃÍ¼ÐÎ´°¿ÚÐèÒªµÄOpenGLÊôÐÔ
+    initGLContextAttrs() { // å‘Šè¯‰cocos2dxé…ç½®å›¾å½¢çª—å£éœ€è¦çš„OpenGLå±žæ€§
   GLContextAttrs glContextAttrs = {
       8,  8, 8, 8,
-      24, 8, 0}; // ºìÂÌÀ¶Í¸Ã÷£¬¸÷8Î»£»Éî¶È»º³å24Î»£»Ä£°å»º³å8Î»£¬¶à²ÉÑùÊýÁ¿0
-  // ÅäÖÃ»æÍ¼µÄ»·¾³£¬´úÂëËã³öÎ»ÖÃ£¬»­µ½´°¿ÚÀïÈÃÍæ¼Ò¿´¼û
+      24, 8, 0}; // çº¢ç»¿è“é€æ˜Žï¼Œå„8ä½ï¼›æ·±åº¦ç¼“å†²24ä½ï¼›æ¨¡æ¿ç¼“å†²8ä½ï¼Œå¤šé‡‡æ ·æ•°é‡0
+  // é…ç½®ç»˜å›¾çš„çŽ¯å¢ƒï¼Œä»£ç ç®—å‡ºä½ç½®ï¼Œç”»åˆ°çª—å£é‡Œè®©çŽ©å®¶çœ‹è§
   GLView::setGLContextAttrs(glContextAttrs);
 }
 
-static int register_all_packages() { // cocosÄ£°åµÄ°ü×¢²áº¯Êý£¬Ä¿Ç°Ã»É¶ÓÃ
+static int register_all_packages() { // cocosæ¨¡æ¿çš„åŒ…æ³¨å†Œå‡½æ•°ï¼Œç›®å‰æ²¡å•¥ç”¨
   return 0;
 }
 
 bool AppDelegate::applicationDidFinishLaunching() {
-  // ³õÊ¼»¯
-  auto director = Director::getInstance(); // »ñÈ¡Director
-  auto glview = director->getOpenGLView(); // ¼ì²éÍ¼ÐÎ´°¿ÚÊÇ·ñÒÑ¾­´æÔÚ
-  if (!glview) { // Èç¹ûÃ»ÓÐÍ¼ÐÎ´°¿Ú£¬´´½¨Ò»¸ö½ÐKitchenGameµÄ´°¿Ú
+  // åˆå§‹åŒ–
+  auto director = Director::getInstance(); // èŽ·å–Director
+  auto glview = director->getOpenGLView(); // æ£€æŸ¥å›¾å½¢çª—å£æ˜¯å¦å·²ç»å­˜åœ¨
+  if (!glview) { // å¦‚æžœæ²¡æœ‰å›¾å½¢çª—å£ï¼Œåˆ›å»ºä¸€ä¸ªå«KitchenGameçš„çª—å£
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32) ||                               \
     (CC_TARGET_PLATFORM == CC_PLATFORM_MAC) ||                                 \
     (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX)
@@ -94,14 +94,14 @@ bool AppDelegate::applicationDidFinishLaunching() {
 
   director->setDisplayStats(true);
 
-  // Ö¡ÂÊÉèÖÃÎªÃ¿Ãë60Ö¡
+  // å¸§çŽ‡è®¾ç½®ä¸ºæ¯ç§’60å¸§
   director->setAnimationInterval(1.0f / 60);
 
   glview->setDesignResolutionSize(
       designResolutionSize.width, designResolutionSize.height,
-      ResolutionPolicy::NO_BORDER); // °´±ÈÀýÌîÂú»­Ãæ
+      ResolutionPolicy::NO_BORDER); // æŒ‰æ¯”ä¾‹å¡«æ»¡ç”»é¢
   auto frameSize = glview->getFrameSize();
-  // Èç¹û´°¿ÚºÍÉè¼Æ·Ö±æÂÊµÄ¿í¸ß±È²»Ò»ÖÂ£¬²¿·ÖÉè¼ÆÇøÓò»á±»²Ã¼ô
+  // å¦‚æžœçª—å£å’Œè®¾è®¡åˆ†è¾¨çŽ‡çš„å®½é«˜æ¯”ä¸ä¸€è‡´ï¼Œéƒ¨åˆ†è®¾è®¡åŒºåŸŸä¼šè¢«è£å‰ª
   if (frameSize.height > mediumResolutionSize.height) {
     director->setContentScaleFactor(
         MIN(largeResolutionSize.height / designResolutionSize.height,
@@ -118,33 +118,33 @@ bool AppDelegate::applicationDidFinishLaunching() {
 
   register_all_packages();
 
-  // ´´½¨Ò»¸öKitchenScene
+  // åˆ›å»ºä¸€ä¸ªKitchenScene
   auto scene = KitchenScene::createScene();
 
-  // ÔËÐÐ³ø·¿µÄ³¡¾°
+  // è¿è¡ŒåŽ¨æˆ¿çš„åœºæ™¯
   director->runWithScene(scene);
 
-  return true; // ·µ»Øtrue±íÊ¾Æô¶¯Íê³É
+  return true; // è¿”å›žtrueè¡¨ç¤ºå¯åŠ¨å®Œæˆ
 }
 
-// ÔÚ³ÌÐò½øÈëºóÌ¨Ê±Ö´ÐÐ
+// åœ¨ç¨‹åºè¿›å…¥åŽå°æ—¶æ‰§è¡Œ
 void AppDelegate::applicationDidEnterBackground() {
-  Director::getInstance()->stopAnimation(); // Í£Ö¹ÒýÇæ¶¯»­µÄÑ­»·
+  Director::getInstance()->stopAnimation(); // åœæ­¢å¼•æ“ŽåŠ¨ç”»çš„å¾ªçŽ¯
 
 #if USE_AUDIO_ENGINE
-  AudioEngine::pauseAll(); // Èç¹ûÆôÓÃÁËÒôÆµÒýÇæ£¬ÔÝÍ£
+  AudioEngine::pauseAll(); // å¦‚æžœå¯ç”¨äº†éŸ³é¢‘å¼•æ“Žï¼Œæš‚åœ
 #elif USE_SIMPLE_AUDIO_ENGINE
   SimpleAudioEngine::getInstance()->pauseBackgroundMusic();
   SimpleAudioEngine::getInstance()->pauseAllEffects();
 #endif
 }
 
-// ³ÌÐòÖØÐÂ½øÈëÇ°Ì¨Ê±Ö´ÐÐ
+// ç¨‹åºé‡æ–°è¿›å…¥å‰å°æ—¶æ‰§è¡Œ
 void AppDelegate::applicationWillEnterForeground() {
-  Director::getInstance()->startAnimation(); // »Ö¸´ÒýÇæ¶¯»­Ñ­»·
+  Director::getInstance()->startAnimation(); // æ¢å¤å¼•æ“ŽåŠ¨ç”»å¾ªçŽ¯
 
 #if USE_AUDIO_ENGINE
-  AudioEngine::resumeAll(); // »Ö¸´ÒôÆµ
+  AudioEngine::resumeAll(); // æ¢å¤éŸ³é¢‘
 #elif USE_SIMPLE_AUDIO_ENGINE
   SimpleAudioEngine::getInstance()->resumeBackgroundMusic();
   SimpleAudioEngine::getInstance()->resumeAllEffects();

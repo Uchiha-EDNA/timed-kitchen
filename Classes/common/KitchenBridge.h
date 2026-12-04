@@ -1,27 +1,27 @@
-#ifndef KITCHEN_BRIDGE_H
+ï»¿#ifndef KITCHEN_BRIDGE_H
 #define KITCHEN_BRIDGE_H
 #include "KitchenContracts.h"
 #include "world/KitchenLayout.h"
-// £¡£¡ÉĞÎ´ÓÃÓÚ³õÊ¼»¯BµÄÏµÍ³
+// ï¼ï¼å°šæœªç”¨äºåˆå§‹åŒ–Bçš„ç³»ç»Ÿ
 namespace kitchen {
-// ÊäÈë£ºA ÒÑ½âÎöºÃµÄ³ø·¿µØÍ¼£»Êä³ö£º½»¸øBµÄ¹¤Î»¶¨ÒåÁĞ±íºÍÊ§°ÜÔ­Òò
+// è¾“å…¥ï¼šA å·²è§£æå¥½çš„å¨æˆ¿åœ°å›¾ï¼›è¾“å‡ºï¼šäº¤ç»™Bçš„å·¥ä½å®šä¹‰åˆ—è¡¨å’Œå¤±è´¥åŸå› 
 inline bool makeStationDefinitions(const KitchenLayout &layout,
                                    std::vector<StationDefinition> &output,
                                    std::string &error) {
-  std::vector<StationDefinition> definitions; // ´´½¨ÁÙÊ±¹¤Î»¶¨ÒåÁĞ±í
+  std::vector<StationDefinition> definitions; // åˆ›å»ºä¸´æ—¶å·¥ä½å®šä¹‰åˆ—è¡¨
   error.clear();
-  for (const auto &station : layout.stations) { // ±éÀúµØÍ¼ÀïµÄËùÓĞ¹¤Î»
+  for (const auto &station : layout.stations) { // éå†åœ°å›¾é‡Œçš„æ‰€æœ‰å·¥ä½
     StationDefinition definition;
-    definition.id = station.id; // ¸´ÖÆÃ¿¸ö¹¤Î»µÄ id
+    definition.id = station.id; // å¤åˆ¶æ¯ä¸ªå·¥ä½çš„ id
     const std::string &kind = station.kind;
-    // °Ñ×Ö·û´® kind ×ª³É StationKind Ã¶¾Ù
+    // æŠŠå­—ç¬¦ä¸² kind è½¬æˆ StationKind æšä¸¾
     if (kind == "emptyArea")
       definition.kind = StationKind::emptyArea;
     else if (kind == "bin")
       definition.kind = StationKind::bin;
     else if (kind == "servingArea")
       definition.kind = StationKind::servingArea;
-    // ¶ÔÈıÎÄÓãºÍÃ×·¹È¡²ÄÇøÌîĞ´¶ÔÓ¦Ê³²ÄÖÖÀà
+    // å¯¹ä¸‰æ–‡é±¼å’Œç±³é¥­å–æåŒºå¡«å†™å¯¹åº”é£Ÿæç§ç±»
     else if (kind == "salmonArea") {
       definition.kind = StationKind::salmonArea;
       definition.sourceIngredient = IngredientId::Salmon;
@@ -42,7 +42,7 @@ inline bool makeStationDefinitions(const KitchenLayout &layout,
       error = "Unknown station kind: " + kind;
       return false;
     }
-    // Èç¹ûµØÍ¼»¹ÌîĞ´ÁË sourceIngredient£¬¼ì²éËüÊÇ·ñÓë¹¤Î»ÀàĞÍÒ»ÖÂ
+    // å¦‚æœåœ°å›¾è¿˜å¡«å†™äº† sourceIngredientï¼Œæ£€æŸ¥å®ƒæ˜¯å¦ä¸å·¥ä½ç±»å‹ä¸€è‡´
     if (!station.sourceIngredient.empty()) {
       const bool matches = (definition.kind == StationKind::salmonArea &&
                             station.sourceIngredient == "salmon") ||
@@ -55,13 +55,13 @@ inline bool makeStationDefinitions(const KitchenLayout &layout,
     }
     definitions.push_back(definition);
   }
-  output = definitions; // È«²¿³É¹¦ºó£¬½«ÁÙÊ±ÁĞ±í¸³¸ø output
+  output = definitions; // å…¨éƒ¨æˆåŠŸåï¼Œå°†ä¸´æ—¶åˆ—è¡¨èµ‹ç»™ output
   return true;
   /*eg.
-  µØÍ¼×Ö·û´® kind = "salmonArea"
-              ¡ı
-  ½Ó¿ÚÃ¶¾Ù StationKind::salmonArea
-  Ê³²ÄÃ¶¾Ù IngredientId::Salmon
+  åœ°å›¾å­—ç¬¦ä¸² kind = "salmonArea"
+              â†“
+  æ¥å£æšä¸¾ StationKind::salmonArea
+  é£Ÿææšä¸¾ IngredientId::Salmon
   */
 }
 } // namespace kitchen

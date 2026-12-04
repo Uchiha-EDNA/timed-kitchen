@@ -1,4 +1,4 @@
-#ifndef KITCHEN_SCENE_H
+ï»¿#ifndef KITCHEN_SCENE_H
 #define KITCHEN_SCENE_H
 
 #include "cocos2d.h"
@@ -21,9 +21,9 @@ public:
   void setGameFrameProvider(kitchen::GameFrameProvider provider);
   const kitchen::KitchenLayout &layout() const {
     return _layout;
-  } // ·µ»ØµØÍ¼¶ÔÏóµÄÖ»¶ÁÒıÓÃ
-  /*Íâ²¿´úÂë¿ÉÒÔÓÃËü¶ÁÈ¡¹¤Î»ÁĞ±í¡¢Éú³É StationDefinition
-     µÈÊı¾İ£¬Í¬Ê±±ÜÃâ¸´ÖÆÕûÕÅµØÍ¼¡£ Í¨¹ıÕâ¸ö·µ»ØÖµ£¬²»ÄÜÖ±½ÓĞŞ¸ÄµØÍ¼ÄÚÈİ*/
+  } // è¿”å›åœ°å›¾å¯¹è±¡çš„åªè¯»å¼•ç”¨
+  /*å¤–éƒ¨ä»£ç å¯ä»¥ç”¨å®ƒè¯»å–å·¥ä½åˆ—è¡¨ã€ç”Ÿæˆ StationDefinition
+     ç­‰æ•°æ®ï¼ŒåŒæ—¶é¿å…å¤åˆ¶æ•´å¼ åœ°å›¾ã€‚ é€šè¿‡è¿™ä¸ªè¿”å›å€¼ï¼Œä¸èƒ½ç›´æ¥ä¿®æ”¹åœ°å›¾å†…å®¹*/
   CREATE_FUNC(KitchenScene);
 
 private:
@@ -31,18 +31,18 @@ private:
   void refreshTarget();
   void refreshDebug();
   void interact(kitchen::InteractionAction action);
-  kitchen::KitchenLayout _layout;          // µ±Ç°µØÍ¼Êı¾İ
-  Player *_player = nullptr;               // Íæ¼Ò¶ÔÏó
-  cocos2d::Node *_world = nullptr;         // ÈİÄÉµØÍ¼¡¢½ÇÉ«¡¢Ñ¡¿òµÄ¹²Í¬½Úµã
-  cocos2d::DrawNode *_highlight = nullptr; // µ±Ç°Ñ¡ÖĞ¹¤Î»µÄ»ÆÉ«¸ßÁÁ
-  cocos2d::DrawNode *_debug = nullptr;     // µ÷ÊÔ¸¨ÖúÏß
-  cocos2d::Label *_hint = nullptr;         // ×óÉÏ½Ç¶¯Ì¬ÌáÊ¾
-  std::set<cocos2d::EventKeyboard::KeyCode> _keys; // µ±Ç°ÕıÔÚ°´×¡µÄ°´¼ü¼¯ºÏ
-  kitchen::InteractionHandler _interactionHandler; // B Ìá¹©µÄ½»»¥´¦Àíº¯Êı
-  kitchen::GameFrameProvider _frameProvider;       // C Ìá¹©µÄÊ±¼ä¶ÁÈ¡º¯Êı
-  int _selected = -1;                              // µ±Ç°Ñ¡ÖĞ¹¤Î»µÄÏÂ±ê
-  bool _debugVisible = false;                      // ÊÇ·ñÏÔÊ¾¸¨ÖúÏß
-  bool _paused = false;                            // ³¡¾°ÊÇ·ñÔİÍ£
-  bool _focused = true;                            // ÓÎÏ·´°¿ÚÊÇ·ñÓµÓĞ½¹µã
+  kitchen::KitchenLayout _layout;          // å½“å‰åœ°å›¾æ•°æ®
+  Player *_player = nullptr;               // ç©å®¶å¯¹è±¡
+  cocos2d::Node *_world = nullptr;         // å®¹çº³åœ°å›¾ã€è§’è‰²ã€é€‰æ¡†çš„å…±åŒèŠ‚ç‚¹
+  cocos2d::DrawNode *_highlight = nullptr; // å½“å‰é€‰ä¸­å·¥ä½çš„é»„è‰²é«˜äº®
+  cocos2d::DrawNode *_debug = nullptr;     // è°ƒè¯•è¾…åŠ©çº¿
+  cocos2d::Label *_hint = nullptr;         // å·¦ä¸Šè§’åŠ¨æ€æç¤º
+  std::set<cocos2d::EventKeyboard::KeyCode> _keys; // å½“å‰æ­£åœ¨æŒ‰ä½çš„æŒ‰é”®é›†åˆ
+  kitchen::InteractionHandler _interactionHandler; // B æä¾›çš„äº¤äº’å¤„ç†å‡½æ•°
+  kitchen::GameFrameProvider _frameProvider;       // C æä¾›çš„æ—¶é—´è¯»å–å‡½æ•°
+  int _selected = -1;                              // å½“å‰é€‰ä¸­å·¥ä½çš„ä¸‹æ ‡
+  bool _debugVisible = false;                      // æ˜¯å¦æ˜¾ç¤ºè¾…åŠ©çº¿
+  bool _paused = false;                            // åœºæ™¯æ˜¯å¦æš‚åœ
+  bool _focused = true;                            // æ¸¸æˆçª—å£æ˜¯å¦æ‹¥æœ‰ç„¦ç‚¹
 };
 #endif
