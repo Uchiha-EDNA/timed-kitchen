@@ -1,9 +1,9 @@
-ï»¿#ifndef KITCHEN_SCENE_H
+#ifndef KITCHEN_SCENE_H
 #define KITCHEN_SCENE_H
 
 #include "cocos2d.h"
-#include "world/KitchenLayout.h"
 #include "common/KitchenContracts.h"
+#include "world/KitchenLayout.h"
 #include <functional>
 #include <set>
 
@@ -19,7 +19,11 @@ public:
   void resetRoundView();
   void setStationInteractionHandler(kitchen::InteractionHandler handler);
   void setGameFrameProvider(kitchen::GameFrameProvider provider);
-  const kitchen::KitchenLayout& layout() const { return _layout; }
+  const kitchen::KitchenLayout &layout() const {
+    return _layout;
+  } // ·µ»ØµØÍ¼¶ÔÏóµÄÖ»¶ÁÒıÓÃ
+  /*Íâ²¿´úÂë¿ÉÒÔÓÃËü¶ÁÈ¡¹¤Î»ÁĞ±í¡¢Éú³É StationDefinition
+     µÈÊı¾İ£¬Í¬Ê±±ÜÃâ¸´ÖÆÕûÕÅµØÍ¼¡£ Í¨¹ıÕâ¸ö·µ»ØÖµ£¬²»ÄÜÖ±½ÓĞŞ¸ÄµØÍ¼ÄÚÈİ*/
   CREATE_FUNC(KitchenScene);
 
 private:
@@ -27,18 +31,18 @@ private:
   void refreshTarget();
   void refreshDebug();
   void interact(kitchen::InteractionAction action);
-  kitchen::KitchenLayout _layout;
-  Player *_player = nullptr;
-  cocos2d::Node *_world = nullptr;
-  cocos2d::DrawNode *_highlight = nullptr;
-  cocos2d::DrawNode *_debug = nullptr;
-  cocos2d::Label *_hint = nullptr;
-  std::set<cocos2d::EventKeyboard::KeyCode> _keys;
-  kitchen::InteractionHandler _interactionHandler;
-  kitchen::GameFrameProvider _frameProvider;
-  int _selected = -1;
-  bool _debugVisible = false;
-  bool _paused = false;
-  bool _focused = true;
+  kitchen::KitchenLayout _layout;          // µ±Ç°µØÍ¼Êı¾İ
+  Player *_player = nullptr;               // Íæ¼Ò¶ÔÏó
+  cocos2d::Node *_world = nullptr;         // ÈİÄÉµØÍ¼¡¢½ÇÉ«¡¢Ñ¡¿òµÄ¹²Í¬½Úµã
+  cocos2d::DrawNode *_highlight = nullptr; // µ±Ç°Ñ¡ÖĞ¹¤Î»µÄ»ÆÉ«¸ßÁÁ
+  cocos2d::DrawNode *_debug = nullptr;     // µ÷ÊÔ¸¨ÖúÏß
+  cocos2d::Label *_hint = nullptr;         // ×óÉÏ½Ç¶¯Ì¬ÌáÊ¾
+  std::set<cocos2d::EventKeyboard::KeyCode> _keys; // µ±Ç°ÕıÔÚ°´×¡µÄ°´¼ü¼¯ºÏ
+  kitchen::InteractionHandler _interactionHandler; // B Ìá¹©µÄ½»»¥´¦Àíº¯Êı
+  kitchen::GameFrameProvider _frameProvider;       // C Ìá¹©µÄÊ±¼ä¶ÁÈ¡º¯Êı
+  int _selected = -1;                              // µ±Ç°Ñ¡ÖĞ¹¤Î»µÄÏÂ±ê
+  bool _debugVisible = false;                      // ÊÇ·ñÏÔÊ¾¸¨ÖúÏß
+  bool _paused = false;                            // ³¡¾°ÊÇ·ñÔİÍ£
+  bool _focused = true;                            // ÓÎÏ·´°¿ÚÊÇ·ñÓµÓĞ½¹µã
 };
 #endif

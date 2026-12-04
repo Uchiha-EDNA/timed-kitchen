@@ -1,38 +1,48 @@
-ï»¿#ifndef KITCHEN_PLAYER_H
+#ifndef KITCHEN_PLAYER_H
 #define KITCHEN_PLAYER_H
 
 #include "cocos2d.h"
 #include "common/KitchenContracts.h"
 #include <array>
 
-// ç©å®¶èŠ‚ç‚¹çš„ä½ç½®è¡¨ç¤ºè„šåº•ä¸­å¿ƒï¼Œå››å¼ äººç‰©å›¾ç‰‡å…±ç”¨åŒä¸€ä¸ªç§»åŠ¨ä½ç½®ã€‚
-class Player : public cocos2d::Node {
+// Íæ¼Ò½ÚµãµÄÎ»ÖÃ±íÊ¾½Åµ×ÖĞĞÄ£¬ËÄÕÅÈËÎïÍ¼Æ¬¹²ÓÃÍ¬Ò»¸öÒÆ¶¯Î»ÖÃ¡£
+class Player : public cocos2d::Node { // ¼Ì³ĞNode
 public:
-    // é¢„å…ˆåŠ è½½å››ä¸ªæ–¹å‘çš„å›¾ç‰‡ï¼Œç§»åŠ¨æ—¶åªåˆ‡æ¢æ˜¾ç¤ºï¼Œä¸åå¤è¯»å–æ–‡ä»¶ã€‚
-    bool init() override;
+  // Ô¤ÏÈ¼ÓÔØËÄ¸ö·½ÏòµÄÍ¼Æ¬£¬ÒÆ¶¯Ê±Ö»ÇĞ»»ÏÔÊ¾£¬²»·´¸´¶ÁÈ¡ÎÄ¼ş¡£
+  bool init() override;
 
-    // æ ¹æ®ç§»åŠ¨æ–¹å‘åŒæ—¶æ›´æ–°äº¤äº’æœå‘ã€äººç‰©å›¾ç‰‡å’Œè„šè¾¹ç®­å¤´ã€‚
-    void setFacing(cocos2d::Vec2 direction);
-    cocos2d::Vec2 getFacing() const { return _facing; }
+  // ¸ù¾İÒÆ¶¯·½ÏòÍ¬Ê±¸üĞÂ½»»¥³¯Ïò¡¢ÈËÎïÍ¼Æ¬ºÍ½Å±ß¼ıÍ·¡£
+  void setFacing(cocos2d::Vec2 direction);
+  // ·µ»Øµ±Ç°³¯ÏòµÄÒ»¸ö¸±±¾£¬ÅĞ¶ÏÍæ¼ÒÊÇ·ñÃæÏò¹¤Î»
+  cocos2d::Vec2 getFacing() const { return _facing; }
 
-    // ä¿ç•™ä¸€æ ¼æŒç‰©æ¥å£ï¼Œä¾›è§’è‰²ã€åŠ å·¥ç³»ç»Ÿå’Œè®¢å•ç³»ç»Ÿç»§ç»­å…±ç”¨ã€‚
-    kitchen::Item& heldItem() { return _heldItem; }
-    const kitchen::Item& heldItem() const { return _heldItem; }
-    void clearHeldItem() { _heldItem = kitchen::Item{}; }
+  // ±£ÁôÒ»¸ñ³ÖÎï½Ó¿Ú£¬¹©½ÇÉ«¡¢¼Ó¹¤ÏµÍ³ºÍ¶©µ¥ÏµÍ³¼ÌĞø¹²ÓÃ
+  // ·µ»Ø¿ÉĞŞ¸ÄµÄÒıÓÃ£¬ysw¿ÉÒÔÍ¨¹ıËü¸Ä±äÍæ¼ÒÄÃ×ÅµÄ¶«Î÷
+  kitchen::Item &heldItem() { return _heldItem; }
+  // ·µ»ØÖ»¶ÁÒıÓÃ£¬ÊÊºÏÖ»²éÑ¯¡¢²»ĞŞ¸ÄµÄÇé¿ö
+  const kitchen::Item &heldItem() const { return _heldItem; }
+  // ½«ÊÖ³ÖÎï»Ö¸´Ä¬ÈÏ×´Ì¬
+  void clearHeldItem() { _heldItem = kitchen::Item{}; }
+  /*
+  ÀàĞÍ±äÎª¿ÕÊÖ¡£
+  Ô­À´µÄµ¥·İÊ³²Ä±»Çå³ı¡£
+  ÅÌÄÚÊ³²ÄÁĞ±í±»Çå¿Õ¡£
+  ÔàÅÌ±ê¼Ç»Ö¸´Ä¬ÈÏÖµ¡£
+  */
 
-    CREATE_FUNC(Player);
+  CREATE_FUNC(Player);
 
 private:
-    // æ•°ç»„ä¸‹æ ‡åˆ†åˆ«å¯¹åº”æ­£é¢ã€èƒŒé¢ã€å·¦ä¾§å›¾ã€å³ä¾§å›¾ã€‚
-    enum ViewIndex { FrontView, BackView, LeftView, RightView, ViewCount };
-    void showView(ViewIndex index);
+  // Êı×éÏÂ±ê·Ö±ğ¶ÔÓ¦ÕıÃæ¡¢±³Ãæ¡¢×ó²àÍ¼¡¢ÓÒ²àÍ¼¡£
+  enum ViewIndex { FrontView, BackView, LeftView, RightView, ViewCount };
+  void showView(ViewIndex index);
 
-    kitchen::Item _heldItem;  // å½“å‰æŒç‰©ï¼Œä¸æ¢å›¾é€»è¾‘åˆ†å¼€ä¿å­˜ã€‚
-    cocos2d::Vec2 _facing = cocos2d::Vec2(0, 1);  // æ²¿ç”¨åŸå·¥ç¨‹é¢å‘ä¸Šæ–¹çš„åˆå§‹æ–¹å‘ã€‚
-    cocos2d::DrawNode* _arrow = nullptr;  // æ˜¾ç¤ºçœŸå®äº¤äº’æ–¹å‘çš„é»„è‰²ç®­å¤´ã€‚
-    std::array<cocos2d::Sprite*, ViewCount> _views{};  // åªæœ‰å½“å‰æ–¹å‘çš„å›¾ç‰‡å¯è§ã€‚
-    cocos2d::Node* _missingView = nullptr;  // æ‰€é€‰æ–¹å‘å›¾ç‰‡ç¼ºå¤±æ—¶æ˜¾ç¤ºçº¢æ¡†æç¤ºã€‚
-    int _currentView = -1;  // é¿å…æ¯ä¸€å¸§é‡å¤è®¾ç½®ç›¸åŒçš„æ˜¾ç¤ºçŠ¶æ€ã€‚
+  kitchen::Item _heldItem;                     // Íæ¼Òµ±Ç°³ÖÎï
+  cocos2d::Vec2 _facing = cocos2d::Vec2(0, 1); // µ±Ç°Êµ¼Ê³¯Ïò
+  cocos2d::DrawNode *_arrow = nullptr;         // ÏÔÊ¾ÕæÊµ½»»¥·½ÏòµÄ»ÆÉ«¼ıÍ·
+  std::array<cocos2d::Sprite *, ViewCount> _views{}; // Ö»ÓĞµ±Ç°·½ÏòµÄÍ¼Æ¬¿É¼û
+  cocos2d::Node *_missingView = nullptr; // ËùÑ¡·½ÏòÍ¼Æ¬È±Ê§Ê±ÏÔÊ¾ºì¿òÌáÊ¾
+  int _currentView = -1;                 // µ±Ç°ÏÔÊ¾ÄÄÒ»ÕÅÍ¼Æ¬
 };
 
 #endif

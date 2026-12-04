@@ -1,79 +1,76 @@
-ï»¿#pragma once
+#pragma once
 
 #include "common/KitchenContracts.h"
 #include <string>
 #include <vector>
+// Ä¿Ç°£º±£´æ2µÀ²ËµÄÅä·½
 
-// Bã€C å…±åŒè¯»å–è¿™ä»½èœè°±ï¼šB ç”¨æ¥è¯†åˆ«é¤ç›˜ï¼ŒC ç”¨åŒä¸€ä¸ª recipeId ç”Ÿæˆå’ŒåŒ¹é…è®¢å•ã€‚
-// æœ¬æ–‡ä»¶æä¾›èœè°±æ•°æ®å’ŒæŒ‰ç¼–å·æŸ¥è¯¢çš„å‡½æ•°ï¼Œä¸åŒ…å«é¤ç›˜åŒ¹é…ç®—æ³•æˆ–è®¢å•ç•Œé¢ã€‚
+// B¡¢C ¹²Í¬¶ÁÈ¡Õâ·İ²ËÆ×£ºB ÓÃÀ´Ê¶±ğ²ÍÅÌ£¬C ÓÃÍ¬Ò»¸ö recipeId Éú³ÉºÍÆ¥Åä¶©µ¥¡£
+// ±¾ÎÄ¼şÌá¹©²ËÆ×Êı¾İºÍ°´±àºÅ²éÑ¯µÄº¯Êı£¬²»°üº¬²ÍÅÌÆ¥ÅäËã·¨»ò¶©µ¥½çÃæ¡£
 namespace kitchen {
 
-    // ä¸€é“èœå¯¹æŸä¸€ç§é£Ÿæçš„è¦æ±‚ï¼Œä¾‹å¦‚â€œå·²åˆ‡ä¸‰æ–‡é±¼ï¼Œéœ€è¦ 1 ä»½â€ã€‚
-    // è¿™é‡Œçš„ Request è¡¨ç¤ºé…æ–¹è¦æ±‚ï¼Œä¸æ˜¯ A å‘å‡ºçš„å·¥ä½äº¤äº’è¯·æ±‚ã€‚
-    struct IngredientRequest {
-        IngredientId id;          // è¦æ±‚çš„é£Ÿæç§ç±»ã€‚
-        IngredientState state;    // è¦æ±‚çš„åŠ å·¥çŠ¶æ€ï¼ŒåŸæ–™å’Œç†Ÿé£Ÿä¸èƒ½æ··ä¸ºä¸€è°ˆã€‚
-        int count;                // è¦æ±‚ä»½æ•°ï¼›æ„é€ é…æ–¹æ—¶éœ€è¦æä¾›ä¸€ä¸ªæœ‰æ•ˆçš„æ­£æ•´æ•°ã€‚
-    };
+// Åä·½ĞèÒªµÄÒ»ÖÖÊ³²Ä
+struct IngredientRequest {
+  IngredientId id;       // ÒªÇóµÄÊ³²ÄÖÖÀà¡£
+  IngredientState state; // ±ØĞë´¦ÓÚÊ²Ã´¼Ó¹¤×´Ì¬
+  int count;             // ÒªÇó·İÊı
+};
 
-    // ä¸€é“èœçš„å®Œæ•´é…æ–¹è¯´æ˜ã€‚
-    // æœ¬ç»“æ„çš„å­—æ®µæ²¡æœ‰å¦å¤–è®¾ç½®é»˜è®¤å€¼ï¼Œæ–°å¢èœè°±æ—¶åº”åƒä¸‹æ–¹ç¤ºä¾‹ä¸€æ ·å®Œæ•´å¡«å†™ã€‚
-    struct RecipeDefinition {
-        std::string recipeId;                       // ç¨‹åºä½¿ç”¨çš„å”¯ä¸€ç¼–å·ï¼Œä¸ç¿»è¯‘ã€ä¸éšæ˜¾ç¤ºåç§°æ”¹å˜ã€‚
-        std::string displayName;                    // ç©å®¶çœ‹åˆ°çš„ UTF-8 ä¸­æ–‡èœåã€‚
-        std::vector<IngredientRequest> ingredients; // æ‰€éœ€é£Ÿæã€åŠ å·¥çŠ¶æ€å’Œæ•°é‡çš„åˆ—è¡¨ã€‚
-        bool allowExtraIngredients;                 // false è¡¨ç¤ºä¸å…è®¸é…æ–¹ä»¥å¤–çš„é£Ÿææˆ–å¤šä½™ä»½æ•°ã€‚
-    };
+// Ò»µÀ²ËµÄÍêÕûÅä·½ËµÃ÷
+// ±¾½á¹¹µÄ×Ö¶ÎÃ»ÓĞÁíÍâÉèÖÃÄ¬ÈÏÖµ£¬ĞÂÔö²ËÆ×Ê±Ó¦ÏñÏÂ·½Ê¾ÀıÒ»ÑùÍêÕûÌîĞ´¡£
+struct RecipeDefinition {
+  std::string recipeId;    // ³ÌĞòÊ¹ÓÃµÄÎ¨Ò»±àºÅ
+  std::string displayName; // Íæ¼Ò¿´µ½µÄÖĞÎÄ²ËÃû¡£
+  std::vector<IngredientRequest>
+      ingredients;            // Åä·½ÒªÇóÁĞ±í£ºËùĞèÊ³²Ä¡¢¼Ó¹¤×´Ì¬ºÍÊıÁ¿µÄÁĞ±í¡£
+  bool allowExtraIngredients; // ÊÇ·ñÔÊĞí¶îÍâÊ³²Ä
+};
 
-    // è·å–æ—¥å¼å…³å¡çš„å…¨éƒ¨èœè°±ï¼Œè¿”å›åªè¯»å¼•ç”¨ï¼Œå› æ­¤è°ƒç”¨è€…ä¸èƒ½æ”¹åŠ¨å…±ç”¨èœè°±ã€‚
-    // static ä½¿èœè°±åªåˆå§‹åŒ–ä¸€æ¬¡ï¼›æœ¬å‡½æ•°ä¸éœ€è¦å¦å†™åŒå .cpp æ–‡ä»¶ã€‚
-    inline const std::vector<RecipeDefinition>&getRecipeDefinition() {
-        static const std::vector<RecipeDefinition> recipes = {
-            {
-                "salmon",                           // äº¤ç»™ Bã€C åŒ¹é…çš„èœå“ç¼–å·ã€‚
-                "ä¸‰æ–‡é±¼",                           // æ˜¾ç¤ºåç§°ã€‚
-                {
-                    {
-                        IngredientId::Salmon,         // éœ€è¦ä¸‰æ–‡é±¼ã€‚
-                        IngredientState::Cut,         // å¿…é¡»å·²ç»åˆ‡é…ã€‚
-                        1                            // éœ€è¦ 1 ä»½ã€‚
-                    }
-                },
-                false                               // ä¸å…è®¸å¤šä½™é£Ÿææˆ–ä»½æ•°ã€‚
-            },
-            {
-                "salmon_sushi",                     // ç¬¬äºŒé“èœçš„å”¯ä¸€ç¼–å·ã€‚
-                "ä¸‰æ–‡é±¼å¯¿å¸",                       // æ˜¾ç¤ºåç§°ã€‚
-                {
-                    {
-                        IngredientId::Salmon,         // ç¬¬ä¸€é¡¹é£Ÿæä¸ºä¸‰æ–‡é±¼ã€‚
-                        IngredientState::Cut,         // éœ€è¦å·²åˆ‡é…çŠ¶æ€ã€‚
-                        1
-                    },
-                    {
-                        IngredientId::Rice,           // ç¬¬äºŒé¡¹é£Ÿæä¸ºç±³é¥­ã€‚
-                        IngredientState::Cooked,      // éœ€è¦å·²ç…®ç†ŸçŠ¶æ€ï¼Œç”Ÿç±³ä¸æ»¡è¶³è¦æ±‚ã€‚
-                        1
-                    }
-                },
-                false                               // ä¸¤é¡¹æ•°é‡éƒ½åº”åˆšå¥½æ»¡è¶³é…æ–¹è¦æ±‚ã€‚
-            }
-        };
+// »ñÈ¡ÈÕÊ½¹Ø¿¨µÄÈ«²¿²ËÆ×£¬·µ»ØÖ»¶ÁÒıÓÃ£¬Òò´Ëµ÷ÓÃÕß²»ÄÜ¸Ä¶¯¹²ÓÃ²ËÆ×¡£
+// ·µ»ØÈ«²¿²ËÆ×µÄÖ»¶ÁÒıÓÃ
+inline const std::vector<RecipeDefinition> &getRecipeDefinition() {
+  static const std::vector<RecipeDefinition> recipes = {
+      // static const£º²ËÆ×Êı¾İÖ»³õÊ¼»¯Ò»´Î£»ºóĞøµ÷ÓÃÊ¹ÓÃÍ¬Ò»·İÊı¾İ£»
+      // µ÷ÓÃ·½²»ÄÜÍ¨¹ı·µ»ØµÄÖ»¶ÁÒıÓÃĞŞ¸Ä²ËÆ×
+      {
+          "salmon", // ½»¸ø B¡¢C Æ¥ÅäµÄ²ËÆ·±àºÅ¡£
+          "ÈıÎÄÓã", // ÏÔÊ¾Ãû³Æ¡£
+          {{
+              IngredientId::Salmon, // ĞèÒªÈıÎÄÓã¡£
+              IngredientState::Cut, // ±ØĞëÒÑ¾­ÇĞÅä¡£
+              1                     // ĞèÒª 1 ·İ¡£
+          }},
+          false // ²»ÔÊĞí¶àÓàÊ³²Ä»ò·İÊı¡£
+      },
+      {
+          "salmon_sushi",         // µÚ¶şµÀ²ËµÄÎ¨Ò»±àºÅ¡£
+          "ÈıÎÄÓãÊÙË¾",           // ÏÔÊ¾Ãû³Æ¡£
+          {{IngredientId::Salmon, // µÚÒ»ÏîÊ³²ÄÎªÈıÎÄÓã¡£
+            IngredientState::Cut, // ĞèÒªÒÑÇĞÅä×´Ì¬¡£
+            1},
+           {IngredientId::Rice,      // µÚ¶şÏîÊ³²ÄÎªÃ×·¹¡£
+            IngredientState::Cooked, // ĞèÒªÒÑÖóÊì×´Ì¬£¬ÉúÃ×²»Âú×ãÒªÇó¡£
+            1}},
+          false // Á½ÏîÊıÁ¿¶¼Ó¦¸ÕºÃÂú×ãÅä·½ÒªÇó¡£
+      }
+      // ¼Ó²ÍÈë¿Ú
+      //{}
+  };
 
-        return recipes;
+  return recipes;
+}
+
+// £¡£¡×¢Òâ£º´Ëº¯ÊıÖ»±È½Ï recipeId£¬²»»á¼ì²éÄ³¸ö²ÍÅÌµÄÄÚÈİÊÇ·ñºÏ¸ñ¡£
+// ¸ù¾İ²ËÆ·±àºÅ²éÑ¯Åä·½
+inline const RecipeDefinition *findRecipe(const std::string &recipeId) {
+  for (const RecipeDefinition &recipe :
+       getRecipeDefinition()) { // ±éÀúgetRecipeDefinition() ·µ»ØµÄÁĞ±í
+    if (recipe.recipeId == recipeId) {
+      return &recipe; // ÕÒµ½±àºÅÏàÍ¬µÄ²Ë£¬·µ»ØËüµÄµØÖ·
     }
+  }
 
-    // æ ¹æ®èœå“ç¼–å·æŸ¥è¯¢é…æ–¹ï¼Œæ‰¾ä¸åˆ°æ—¶è¿”å› nullptrï¼Œè°ƒç”¨è€…åº”å…ˆåˆ¤æ–­å†è¯»å–å­—æ®µã€‚
-    // æ³¨æ„ï¼šæ­¤å‡½æ•°åªæ¯”è¾ƒ recipeIdï¼Œä¸ä¼šæ£€æŸ¥æŸä¸ªé¤ç›˜çš„å†…å®¹æ˜¯å¦åˆæ ¼ã€‚
-    inline const RecipeDefinition* findRecipe(const std::string& recipeId
-    ) {
-        for (const RecipeDefinition& recipe : getRecipeDefinition()) {
-            if (recipe.recipeId == recipeId) {
-                return &recipe;                      // è¿”å›åªè¯»é…æ–¹æŒ‡é’ˆï¼Œä¸è½¬ç§»æ‰€æœ‰æƒã€‚
-            }
-        }
+  return nullptr; // ÕÒ²»×Å
+}
 
-        return nullptr;
-    }
-
-} // å‘½åç©ºé—´ kitchen ç»“æŸã€‚
+} // namespace kitchen

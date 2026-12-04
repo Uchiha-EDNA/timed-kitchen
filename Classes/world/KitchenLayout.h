@@ -1,4 +1,4 @@
-ï»¿#ifndef KITCHEN_LAYOUT_H
+#ifndef KITCHEN_LAYOUT_H
 #define KITCHEN_LAYOUT_H
 
 #include <string>
@@ -6,49 +6,51 @@
 
 namespace kitchen {
 
-// Coordinates are native image pixels, with the origin at the bottom left.
+// Ò»¸ö¶şÎ¬µã»òÕß£¡¶şÎ¬·½Ïò£¡
 struct Point {
-    float x = 0;
-    float y = 0;
-    Point() = default;
-    Point(float px, float py) : x(px), y(py) {}
+  float x = 0;       // ºá×ø±ê»ò·½ÏòµÄºáÏò·ÖÁ¿
+  float y = 0;       // ×İ×ø±ê»ò·½ÏòµÄ×İÏò·ÖÁ¿
+  Point() = default; // Ä¬ÈÏµÃµ½£¨0£¬0£©
+  Point(float px, float py) : x(px), y(py) {}
 };
-
+// Ò»¸öÖá¶Ô³Æ¾ØĞÎ
 struct Box {
-    float x = 0;
-    float y = 0;
-    float width = 0;
-    float height = 0;
+  float x = 0;
+  float y = 0;      //(x,y)ÊÇ¾ØĞÎ×óÏÂ½ÇµÄ×ø±ê
+  float width = 0;  // ¿í
+  float height = 0; // ¸ß
 };
-
+// µØÍ¼ÉÏµÄÒ»¸ö¹¤Î»
 struct Station {
-    std::string id;
-    std::string label;
-    std::string kind;
-    std::string sourceIngredient;  // Map metadata for IngredientSource only.
-    Box bounds;
-    std::vector<Point> outline;  // Visual tabletop polygon; not collision.
-    Point interaction;
-    Point facing;
+  std::string id; // Î¨Ò»±äÁ¿Ãû£¬riceArea,emptyArea,etc.£¬Çø·ÖÄÄÒ»¸ö¹¤Î»
+  std::string label; // ¸øÍæ¼Ò¿´µÄ
+  std::string
+      kind; // ¹¤Î»ÀàĞÍµÄ×Ö·û´®£¬Çø·ÖÊÇÄÄÒ»Àà¹¤Î»£¬±ÈÈçplate_01ºÍ02¶¼ÊÇplate
+  std::string sourceIngredient; // È¡²ÄÇøÌá¹©µÄÊ³²Ä
+  Box bounds;                   // »ù´¡¾ØĞÎµÄ·¶Î§
+  std::vector<Point>
+      outline; // ÓëÌ¨ÃæÍ¸ÊÓĞÎ×´¶ÔÓ¦µÄ¶à±ßĞÎÂÖÀª£¨ÊÕ¼¯µãÁ¬³ÉÏß£©£¬ÓÃÀ´»­Ñ¡¿òµÄ
+  Point interaction; // Íæ¼Ò¿¿½üºó¿ÉÒÔ²Ù×÷Õâ¸ö¹¤Î»µÄµã£¬Ö÷ÒªÊÇ¼ÆËãÍæ¼ÒÊÇ·ñ¿¿½ü
+  Point facing;      // ²Ù×÷Õâ¸ö¹¤Î»ÒªÇóµÄ³¯Ïò
 };
 
 class KitchenLayout {
 public:
-    bool parse(const std::string& json, std::string& error);
-    bool canStand(Point position, float radius) const;
-    Point move(Point position, Point direction, float speed, float dt,
-               float radius) const;
-    int findStation(Point position, Point facing, float range) const;
+  bool parse(const std::string &json, std::string &error);
+  bool canStand(Point position, float radius) const;
+  Point move(Point position, Point direction, float speed, float dt,
+             float radius) const;
+  int findStation(Point position, Point facing, float range) const;
 
-    float width = 0;
-    float height = 0;
-    float playerRadius = 18;
-    float playerSpeed = 260;
-    Point spawn;
-    std::vector<Point> floor;
-    std::vector<Box> obstacles;
-    std::vector<Station> stations;
+  float width = 0; // µØÍ¼Ô­Ê¼µÄ³ß´ç
+  float height = 0;
+  float playerRadius = 18;       // Íæ¼Ò½Åµ×²úÉúÅö×²µÄÔ²°ë¾¶
+  float playerSpeed = 260;       // ÒÆ¶¯ËÙ¶È£¬/¸öµØÍ¼µ¥Î»
+  Point spawn;                   // Íæ¼Ò³öÉúµã
+  std::vector<Point> floor;      // ¿ÉĞĞ×ßÇøÓòµÄ¶à±ßĞÎ¶¥µã
+  std::vector<Box> obstacles;    // ¶îÍâµÄ¾ØĞÎÅö×²Îï
+  std::vector<Station> stations; // ËùÓĞµÄ¹¤Î»´ó¼¯ºÏ£¡
 };
 
-}  // namespace kitchen
+} // namespace kitchen
 #endif

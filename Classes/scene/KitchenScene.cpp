@@ -1,15 +1,19 @@
-ï»¿#include "KitchenScene.h"
+#include "KitchenScene.h"
 #include "player/Player.h"
 
 USING_NS_CC;
 
 namespace {
+// °Ñ×Ô¼ºµÄPoint×ªÎªCocos2d-x µÄ Vec2
 Vec2 vectorOf(kitchen::Point p) { return Vec2(p.x, p.y); }
+// °Ñ Vec2 ×ª»ØµØÍ¼µÄ Point
 kitchen::Point pointOf(Vec2 v) { return kitchen::Point(v.x, v.y); }
+// ÔÚÖ¸¶¨µÄ DrawNode ÉÏ£¬ÓÃÖ¸¶¨ÑÕÉ«»­Ò»¸ö¾ØĞÎ±ß¿ò
 void outline(DrawNode *node, const kitchen::Box &box, const Color4F &color) {
   node->drawRect(Vec2(box.x, box.y),
                  Vec2(box.x + box.width, box.y + box.height), color);
 }
+// ¹¤Î»ÓĞÖÁÉÙÈı¸öÂÖÀªµãÊ±£¬»­±ÕºÏ¶à±ßĞÎ;·ñÔòÊ¹ÓÃ bounds »­¾ØĞÎ
 void drawStationOutline(DrawNode *node, const kitchen::Station &station,
                         const Color4F &color) {
   std::vector<Vec2> points;
@@ -23,19 +27,24 @@ void drawStationOutline(DrawNode *node, const kitchen::Station &station,
 }
 } // namespace
 
+// AppDelegate ¾ÍÊÇÍ¨¹ıËü´´½¨µ±Ç°ÓÎÏ·»­ÃæµÄ
+// µ÷ÓÃºêÉú³ÉµÄ KitchenScene::create()£¬·µ»Ø³õÊ¼»¯ºÃµÄ³ø·¿³¡¾°
 Scene *KitchenScene::createScene() { return KitchenScene::create(); }
 
+// ´î½¨³¡¾°
 bool KitchenScene::init() {
   if (!Scene::init())
     return false;
   const auto visible = Director::getInstance()->getVisibleSize();
   const auto origin = Director::getInstance()->getVisibleOrigin();
   const auto center = origin + Vec2(visible.width / 2, visible.height / 2);
-
+  // 1¡¢¶ÁÈ¡×ÊÔ´
   std::string error;
-  const std::string json = FileUtils::getInstance()->getStringFromFile(
-      "maps/japanese-kitchen-layout.json");
-  auto background = Sprite::create("maps/japanese-kitchen-plates-v2.png");
+  const std::string json =
+      FileUtils::getInstance()->getStringFromFile( // ¶ÁÈ¡JSON
+          "maps/japanese-kitchen-layout.json");
+  auto background =
+      Sprite::create("maps/japanese-kitchen-plates-v2.png"); // ¼ÓÔØ³ø·¿µØÍ¼
   if (!_layout.parse(json, error) || !background) {
     const std::string message =
         !error.empty() ? error
@@ -48,11 +57,14 @@ bool KitchenScene::init() {
     return true;
   }
 
-  // One map-local coordinate system for artwork, collision and interaction.
-  _world = Node::create();
+  // 2¡¢½¨Á¢µØÍ¼×ø±ê
+  _world = Node::create(); // ´´½¨world
+  // ¼ÆËãµØÍ¼·Å½ø¿É¼û»­ÃæËùĞèµÄËõ·Å±ÈÀı
   const float scaleX = visible.width / _layout.width;
   const float scaleY = visible.height / _layout.height;
-  const float scale = scaleX < scaleY ? scaleX : scaleY;
+  const float scale =
+      scaleX < scaleY ? scaleX : scaleY; // È¡ºáÏò¡¢×İÏò±ÈÀıÖĞ½ÏĞ¡µÄÄÇ¸ö
+  // Ëõ·Å²¢¾ÓÖĞÕû¸öµØÍ¼½Úµã
   _world->setScale(scale);
   _world->setPosition(center -
                       Vec2(_layout.width, _layout.height) * (scale / 2));
@@ -62,108 +74,129 @@ bool KitchenScene::init() {
   background->setScaleY(_layout.height / background->getContentSize().height);
   background->getTexture()->setAntiAliasTexParameters();
   _world->addChild(background);
-
-  _highlight = DrawNode::create();
+  // 3¡¢´´½¨³¡¾°¶ÔÏó
+  // ±³¾° ¡ú ¸ßÁÁ ¡ú Íæ¼Ò ¡ú µ÷ÊÔÏß
+  _highlight = DrawNode::create(); // »ÆÉ«¸ßÁÁ
   _world->addChild(_highlight, 2);
   _player = Player::create();
   _world->addChild(_player, 5);
-  _debug = DrawNode::create();
+  _debug = DrawNode::create(); // ¸¨ÖúÏß
   _world->addChild(_debug, 10);
 
-  auto bar = LayerColor::create(Color4B(20, 25, 31, 220), visible.width, 68);
+  // 4¡¢´´½¨¶¥²¿ÌáÊ¾½çÃæ
+  auto bar = LayerColor::create(Color4B(20, 25, 31, 220), visible.width,
+                                68); // °ëÍ¸Ã÷±³¾°Ìõ
   bar->setPosition(origin + Vec2(0, visible.height - 68));
   addChild(bar, 50);
+  // ¹Ì¶¨µÄ²Ù×÷ËµÃ÷
   auto controls = Label::createWithSystemFont(
-      u8"WASDï¼šç§»åŠ¨  Eï¼šæ‹¾å–/æ”¾ç½®  Fï¼šåŠ å·¥  F1ï¼šè¾…åŠ©çº¿  Rï¼šè§’è‰²å½’ä½",
+      u8"WASD£ºÒÆ¶¯  E£ºÊ°È¡/·ÅÖÃ  F£º¼Ó¹¤  F1£º¸¨ÖúÏß  R£º½ÇÉ«¹éÎ»",
       "Microsoft YaHei", 18);
   controls->setAnchorPoint(Vec2(0, 1));
   controls->setPosition(origin + Vec2(14, visible.height - 8));
   addChild(controls, 51);
+  // ¶¯Ì¬ÌáÊ¾ _hint
   _hint = Label::createWithSystemFont("", "Microsoft YaHei", 18);
   _hint->setAnchorPoint(Vec2(0, 1));
   _hint->setPosition(origin + Vec2(14, visible.height - 38));
   addChild(_hint, 51);
+  // ÕâĞ©½çÃæ½ÚµãÖ±½Ó·ÅÔÚ³¡¾°ÉÏ£¬Òò´ËÊ¹ÓÃ»­Ãæ×ø±ê£¬¶ø²»ÊÇµØÍ¼×ø±ê
 
+  // 5¡¢×¢²á¼üÅÌ»Øµ÷
   auto keyboard = EventListenerKeyboard::create();
   keyboard->onKeyPressed = [this](EventKeyboard::KeyCode key, Event *) {
-    onKeyPressed(key);
+    onKeyPressed(key); // °´ÏÂÊ±µ÷ÓÃ onKeyPressed()
   };
   keyboard->onKeyReleased = [this](EventKeyboard::KeyCode key, Event *) {
-    _keys.erase(key);
+    _keys.erase(key); // ËÉ¿ªÊ±£¬´Ó _keys É¾³ı¸Ã°´¼ü
   };
   _eventDispatcher->addEventListenerWithSceneGraphPriority(keyboard, this);
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32) ||                               \
     (CC_TARGET_PLATFORM == CC_PLATFORM_MAC) ||                                 \
     (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX)
+  // 6¡¢×¢²á´°¿Ú½¹µã»Øµ÷£º¼õÉÙÇĞ»»´°¿ÚºóÈËÎïÈÔÈ»Ò»Ö±×ßµÄÇé¿ö
   auto lostFocus = EventListenerCustom::create(
       GLViewImpl::EVENT_WINDOW_UNFOCUSED, [this](EventCustom *) {
-        _focused = false;
+        _focused = false; // Ê§È¥½¹µãÊ±£ºÉèÖÃ _focused = false£¬Çå¿Õ°´¼ü
         _keys.clear();
       });
-  auto gotFocus = EventListenerCustom::create(GLViewImpl::EVENT_WINDOW_FOCUSED,
-                                              [this](EventCustom *) {
-                                                _focused = true;
-                                                _keys.clear();
-                                              });
+  auto gotFocus = EventListenerCustom::create(
+      GLViewImpl::EVENT_WINDOW_FOCUSED, [this](EventCustom *) {
+        _focused = true; // »Ö¸´½¹µãÊ±£ºÉèÖÃ _focused = true£¬ÔÙ´ÎÇå¿Õ°´¼ü
+        _keys.clear();
+      });
   _eventDispatcher->addEventListenerWithSceneGraphPriority(lostFocus, this);
   _eventDispatcher->addEventListenerWithSceneGraphPriority(gotFocus, this);
 #endif
   resetPlayer();
-  scheduleUpdate();
+  scheduleUpdate(); // ÈÃÒıÇæÒÔºóÃ¿Ö¡µ÷ÓÃ update()
   return true;
 }
 
+// ´¦ÀíÒ»´Î°´ÏÂÊÂ¼ş
 void KitchenScene::onKeyPressed(EventKeyboard::KeyCode key) {
-  if (!_focused || _paused || !_player || !_keys.insert(key).second)
+  /*´°¿ÚÊÇ·ñÓĞ½¹µã¡£
+    ÊÇ·ñÔİÍ£¡£
+    Íæ¼ÒÊÇ·ñ´æÔÚ¡£
+    Õâ¸ö¼üÊÇ·ñÒÑ¾­¼ÇÂ¼Îª°´×¡*/
+  if (!_focused || _paused || !_player ||
+      !_keys.insert(key)
+           .second) // ÅĞ¶ÏÊÇ²»ÊÇ±¾´ÎĞÂ°´ÏÂ£¬±ÜÃâ¼üÅÌ³¤°´ÖØ¸´´¥·¢ E¡¢F µÈ²Ù×÷
     return;
   using Key = EventKeyboard::KeyCode;
-  if (key == Key::KEY_F1) {
+  if (key == Key::KEY_F1) { // ÇĞ»»¸¨ÖúÏßÏÔÊ¾£¬µ÷ÓÃ refreshDebug()
     _debugVisible = !_debugVisible;
     refreshDebug();
   } else if (key == Key::KEY_R) {
-    resetPlayer();
-  } else if (key == Key::KEY_E) {
+    resetPlayer();                // µ÷ÓÃ resetPlayer()
+  } else if (key == Key::KEY_E) { // µ÷ÓÃ interact(PickOrPlace)
     interact(kitchen::InteractionAction::PickOrPlace);
   } else if (key == Key::KEY_F) {
     interact(kitchen::InteractionAction::Process);
   }
 }
-
+// Ã¿Ö¡¸üĞÂÍæ¼ÒÒÆ¶¯£¨£¡£¡µ±Ç°Ã»ÓĞÍÆ½ø B µÄ¼Ó¹¤ÏµÍ³£©
 void KitchenScene::update(float dt) {
   if (!_player || _paused || !_focused)
-    return;
-  // C owns the simulation clock. The local dt is used only before C is wired.
-  if (_frameProvider) {
+    return; // Èç¹ûÃ»ÓĞÍæ¼Ò¡¢³¡¾°ÔİÍ£»ò´°¿ÚÊ§½¹£¬¾Í·µ»Ø
+
+  if (_frameProvider) { // Èç¹û C ÒÑ×¢²áÊ±¼äÌá¹©Æ÷£¬¶ÁÈ¡ C µÄÊ±¼ä
     const auto frame = _frameProvider();
-    if (frame.paused) {
+    if (frame.paused) { // Èç¹û C µÄÊ±¼ä±íÃ÷ÔİÍ££¬Çå¿Õ°´¼ü²¢·µ»Ø
       _keys.clear();
       return;
     }
-    dt = static_cast<float>(frame.deltaSeconds);
+    dt = static_cast<float>(
+        frame.deltaSeconds); // ÓÃ C µÄ deltaSeconds Ìæ»»ÒıÇæ´«ÈëµÄ dt
   }
-  using Key = EventKeyboard::KeyCode;
+  using Key = EventKeyboard::KeyCode; // ¸ù¾İ°´¼ü¼ÆËã·½Ïò
+  // down(a, b) ÊÇÒ»¸öÄäÃûº¯Êı£¬ÓÃÀ´ÅĞ¶ÏÒ»¶ÔµÈ¼Û°´¼üÊÇ·ñ°´ÏÂ
   auto down = [this](Key a, Key b) { return _keys.count(a) || _keys.count(b); };
-  const Vec2 direction(
+  const Vec2 direction( // ÓĞ·½ÏòÊ±¸üĞÂÈËÎï³¯Ïò
       static_cast<float>(down(Key::KEY_D, Key::KEY_RIGHT_ARROW)) -
           down(Key::KEY_A, Key::KEY_LEFT_ARROW),
       static_cast<float>(down(Key::KEY_W, Key::KEY_UP_ARROW)) -
           down(Key::KEY_S, Key::KEY_DOWN_ARROW));
   if (direction.lengthSquared() > 0) {
     _player->setFacing(direction);
-    const auto next =
+    const auto next = // µ÷ÓÃµØÍ¼µÄ move()£¬¼ÆËãºÏ·¨Î»ÖÃ
         _layout.move(pointOf(_player->getPosition()), pointOf(direction),
                      _layout.playerSpeed, dt, _layout.playerRadius);
-    _player->setPosition(vectorOf(next));
+    _player->setPosition(vectorOf(next)); // °ÑÈËÎï·Åµ½ĞÂÎ»ÖÃ
+    // Ë¢ĞÂ¹¤Î»Ñ¡ÔñºÍµ÷ÊÔÏß
     refreshTarget();
     refreshDebug();
   }
-}
+} // ×óÓÒÍ¬Ê±°´»áÏà»¥µÖÏû
 
+// ¸üĞÂµ±Ç°¿É½»»¥¹¤Î»
 void KitchenScene::refreshTarget() {
+  // ¸ù¾İÍæ¼Ò½Åµ×Î»ÖÃºÍ³¯Ïòµ÷ÓÃ findStation()
   const int selected = _layout.findStation(pointOf(_player->getPosition()),
                                            pointOf(_player->getFacing()), 105);
-  _highlight->clear();
-  if (selected >= 0) {
+  // ²éÕÒ·¶Î§Ê¹ÓÃ 105 ¸öµØÍ¼µ¥Î»
+  _highlight->clear(); // Çå³ı¾É»ÆÉ«¸ßÁÁ
+  if (selected >= 0) { // ÕÒµ½¹¤Î»Ê±£¬»­³ö¹¤Î»ÂÖÀªºÍ½»»¥µã
     const auto &station = _layout.stations[selected];
     drawStationOutline(_highlight, station, Color4F(1, 0.85f, 0.10f, 1));
     _highlight->drawSolidCircle(vectorOf(station.interaction), 5, 0, 16,
@@ -171,18 +204,24 @@ void KitchenScene::refreshTarget() {
   }
   if (selected != _selected) {
     _selected = selected;
-    _hint->setString(selected < 0
-                         ? u8"èµ°è¿‘å·¥ä½å¹¶é¢å‘å®ƒï¼ŒæŸ¥çœ‹äº¤äº’æç¤ºã€‚"
-                         : u8"å·²é€‰ä¸­ï¼š" + _layout.stations[selected].label +
-                               u8"  |  æŒ‰ E / F äº¤äº’");
+    _hint->setString(selected < 0 // Èç¹ûÑ¡ÖĞµÄ¹¤Î»·¢Éú±ä»¯£¬¸üĞÂ×óÉÏ½ÇÌáÊ¾
+                         ? u8"×ß½ü¹¤Î»²¢ÃæÏòËü£¬²é¿´½»»¥ÌáÊ¾¡£"
+                         : u8"ÒÑÑ¡ÖĞ£º" + _layout.stations[selected].label +
+                               u8"  |  °´ E / F ½»»¥");
   }
 }
 
+// ¸üĞÂ F1 µ÷ÊÔ¸¨ÖúÏß£ºÏÈÇå¿Õ¾ÉÏßÌõ¡£Èç¹û¸¨ÖúÏß¹Ø±Õ£¬Ö±½Ó·µ»Ø
 void KitchenScene::refreshDebug() {
   _debug->clear();
   if (!_debugVisible)
     return;
   std::vector<Vec2> vertices;
+  /*
+    ÂÌÉ«	    ¿ÉĞĞ×ßµØ°å±ß½ç
+    ºìÉ«	    ÕÏ°­Îï¾ØĞÎ
+    À¶É«	    ËùÓĞ¹¤Î»ÂÖÀª¼°½»»¥µã
+    °×É«Ô²È¦	Íæ¼Ò½Åµ×Åö×²·¶Î§*/
   for (const auto &point : _layout.floor)
     vertices.push_back(vectorOf(point));
   _debug->drawPoly(vertices.data(), static_cast<unsigned int>(vertices.size()),
@@ -198,65 +237,83 @@ void KitchenScene::refreshDebug() {
                      Color4F(1, 1, 1, 1));
 }
 
+// E/F µÄÊµ¼Ê½»»¥Èë¿Ú
 void KitchenScene::interact(kitchen::InteractionAction action) {
-  refreshTarget();
-  if (_selected < 0) {
-    _hint->setString(u8"é¢å‰æ²¡æœ‰å¯äº¤äº’çš„å·¥ä½ï¼Œè¯·é è¿‘å¹¶è°ƒæ•´æœå‘ã€‚");
+  refreshTarget();     // ÖØĞÂÈ·ÈÏÄ¿±ê¹¤Î»
+  if (_selected < 0) { // Ã»ÓĞÄ¿±êÊ±£¬ÏÔÊ¾¿¿½ü²¢µ÷Õû³¯ÏòµÄÌáÊ¾
+    _hint->setString(u8"ÃæÇ°Ã»ÓĞ¿É½»»¥µÄ¹¤Î»£¬Çë¿¿½ü²¢µ÷Õû³¯Ïò¡£");
     return;
   }
   const auto &station = _layout.stations[_selected];
   CCLOG("Station interaction: %s (%s)", station.id.c_str(),
         station.kind.c_str());
   if (!_interactionHandler) {
-    _hint->setString(u8"å·²å®šä½ã€Œ" + station.label +
-                     u8"ã€ï¼›å°šæœªæ¥å…¥ B çš„åŠ å·¥ç³»ç»Ÿã€‚");
+    _hint->setString(
+        u8"ÒÑ¶¨Î»¡¸" + station.label +
+        u8"¡¹£»ÉĞÎ´½ÓÈë B µÄ¼Ó¹¤ÏµÍ³¡£"); // Ã»ÓĞ B µÄ½»»¥»Øµ÷Ê±£¬ÏÔÊ¾¡°ÉĞÎ´½ÓÈë
+                                          // B µÄ¼Ó¹¤ÏµÍ³¡±
     return;
   }
-  if (!_frameProvider) {
-    _hint->setString(u8"å°šæœªè¿æ¥ C çš„æ¸¸æˆæ—¶é—´ï¼Œæœ¬æ¬¡æ“ä½œæœªæ‰§è¡Œã€‚");
+  if (!_frameProvider) { // Ã»ÓĞ C µÄÊ±¼äÌá¹©Æ÷Ê±£¬ÏÔÊ¾¡°ÉĞÎ´Á¬½Ó C µÄÓÎÏ·Ê±¼ä¡°
+    _hint->setString(u8"ÉĞÎ´Á¬½Ó C µÄÓÎÏ·Ê±¼ä£¬±¾´Î²Ù×÷Î´Ö´ĞĞ¡£");
     return;
   }
+  // ´´½¨ÇëÇó£¬ÌîĞ´¹¤Î»±àºÅ¡¢¶¯×÷ºÍÊ±¼ä
   kitchen::InteractionRequest request;
   request.stationId = station.id;
   request.action = action;
   request.frame = _frameProvider();
-  if (request.frame.paused) {
-    _hint->setString(u8"æ¸¸æˆå·²æš‚åœï¼Œæœ¬æ¬¡æ“ä½œæœªæ‰§è¡Œã€‚");
+  if (request.frame.paused) { // Èç¹ûÊ±¼ä¿ìÕÕ±íÊ¾ÔİÍ££¬¾Ü¾øÖ´ĞĞ
+    _hint->setString(u8"ÓÎÏ·ÒÑÔİÍ££¬±¾´Î²Ù×÷Î´Ö´ĞĞ¡£");
     return;
   }
+  // µ÷ÓÃ½»»¥»Øµ÷
+  /*°Ñ£º
+    - ¡°¶ÔÄÄ¸ö¹¤Î»×öÊ²Ã´¡±¡£
+    - ¡°Íæ¼ÒÕæÕıÄÃ×ÅµÄÄÇ¸öÎïÆ·¡±¡£
+    Ò»Æğ½»¸ø B¡£
+  */
   const auto result = _interactionHandler(request, _player->heldItem());
+  //
   _hint->setString(result.message.empty()
-                       ? (result.success ? u8"æ“ä½œæˆåŠŸã€‚" : u8"æ“ä½œå¤±è´¥ã€‚")
+                       ? (result.success ? u8"²Ù×÷³É¹¦¡£" : u8"²Ù×÷Ê§°Ü¡£")
                        : result.message);
 }
 
+// °Ñ½ÇÉ«»Ö¸´µ½µØÍ¼³öÉúÎ»ÖÃ£º²»»áÇå¿ÕÍæ¼ÒÊÖ³ÖÎï
 void KitchenScene::resetPlayer() {
   if (!_player)
     return;
-  _keys.clear();
-  _player->setPosition(vectorOf(_layout.spawn));
-  _player->setFacing(Vec2(0, 1));
+  _keys.clear();                                 // Çå¿Õ°´¼ü¼¯ºÏ
+  _player->setPosition(vectorOf(_layout.spawn)); // ÉèÖÃÎ»ÖÃÎª _layout.spawn
+  _player->setFacing(Vec2(0, 1)); // ÉèÖÃ³¯ÏòÎª (0, 1)£¬ËùÒÔÏÔÊ¾±³Ãæ
   _selected = -2;
-  refreshTarget();
-  refreshDebug();
+  // ÌØÊâ´¦Àí£ºÏÂÒ»´Î²éÕÒ¼´Ê¹½á¹ûÎª -1£¬Ò²»á±»ÈÏ¶¨Îª·¢ÉúÁË±ä»¯£¬´Ó¶øË¢ĞÂÌáÊ¾
+  refreshTarget(); // ÖØÖÃ¹¤Î»Ñ¡Ôñ¼ÇÂ¼
+  refreshDebug();  // Ë¢ĞÂ¸ßÁÁºÍ¸¨ÖúÏß
 }
 
+// ÉèÖÃ _paused£¬²¢Çå¿Õµ±Ç°°´¼ü£º²»»á×Ô¶¯ÔİÍ£ B µÄ¹ø¡¢C µÄ¶©µ¥»ò·ÖÊıÏµÍ³
 void KitchenScene::setGameplayPaused(bool paused) {
   _paused = paused;
   _keys.clear();
 }
 
+// Çå¿ÕÍæ¼ÒÊÖ³ÖÎï£¬µ÷ÓÃ resetPlayer()
 void KitchenScene::resetRoundView() {
   if (_player)
     _player->clearHeldItem();
   resetPlayer();
-}
+} // Ö»´¦Àí A Õâ²¿·ÖÊÓÍ¼ºÍÍæ¼Ò×´Ì¬
 
+// ±£´æ B Ìá¹©µÄ½»»¥º¯Êı
 void KitchenScene::setStationInteractionHandler(
     kitchen::InteractionHandler handler) {
   _interactionHandler = std::move(handler);
-}
+} // ±£´æ»Øµ÷£¬²¢Ã»ÓĞÁ¢¼´Ö´ĞĞËü
+// ÒÔºóÍæ¼Ò°´ E/F£¬²Å»áÔÚ interact() ÖĞµ÷ÓÃ
 
+// ±£´æ C Ìá¹©µÄÊ±¼ä¶ÁÈ¡º¯Êı
 void KitchenScene::setGameFrameProvider(kitchen::GameFrameProvider provider) {
   _frameProvider = std::move(provider);
 }
