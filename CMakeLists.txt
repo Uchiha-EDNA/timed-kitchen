@@ -59,7 +59,11 @@ list(APPEND GAME_HEADER
      Classes/scene/KitchenScene.h
      Classes/common/KitchenContracts.h
      Classes/common/KitchenBridge.h
+<<<<<<< HEAD
+         Classes/common/RecipeDefinitions.h # 菜谱函数在头文件内定义，不需要对应的 .cpp。
+=======
      Classes/common/RecipeDefinitions.h # 菜谱函数在头文件内定义，不需要对应的 .cpp。
+>>>>>>> origin/order
      Classes/ui/MenuScene.h
      Classes/ui/PauseLayer.h
      Classes/order/LevelConfig.h
