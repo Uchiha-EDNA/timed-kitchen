@@ -1,32 +1,33 @@
-ï»¿#pragma once
+#pragma once
 
 #include "common/KitchenContracts.h"
 #include <string>
 #include <vector>
+// Ä¿Ç°£º±£´æ2µÀ²ËµÄÅä·½
 
 namespace kitchen {
 
-    //ä¸€ç§é£Ÿæçš„è¦æ±‚
+    //Ò»ÖÖÊ³²ÄµÄÒªÇó
     struct IngredientRequest {
-        IngredientId id;          //é£Ÿæç§ç±»
-        IngredientState state;    //åŠ å·¥çŠ¶æ€
-        int count;                //è¦æ±‚ä»½æ•°
+        IngredientId id;          //Ê³²ÄÖÖÀà
+        IngredientState state;    //¼Ó¹¤×´Ì¬
+        int count;                //ÒªÇó·İÊı
     };
 
-    //ä¸€é“èœçš„å®šä¹‰
+    //Ò»µÀ²ËµÄ¶¨Òå
     struct RecipeDefinition {
-        std::string recipeId;                       //å”¯ä¸€ç¼–å·
-        std::string displayName;                    //æ˜¾ç¤ºåç§°
-        std::vector<IngredientRequest> ingredients; //æ‰€éœ€é£Ÿæ
-        bool allowExtraIngredients;                 //æ˜¯å¦å…è®¸å¤šä½™é£Ÿæ
+        std::string recipeId;                       //Î¨Ò»±àºÅ
+        std::string displayName;                    //ÏÔÊ¾Ãû³Æ
+        std::vector<IngredientRequest> ingredients; //ËùĞèÊ³²Ä
+        bool allowExtraIngredients;                 //ÊÇ·ñÔÊĞí¶àÓàÊ³²Ä
     };
 
-    //è·å–æ—¥æœ¬å…³çš„å…¨éƒ¨èœè°±
+    //»ñÈ¡ÈÕ±¾¹ØµÄÈ«²¿²ËÆ×
     inline const std::vector<RecipeDefinition>&getRecipeDefinition() {
         static const std::vector<RecipeDefinition> recipes = {
             {
                 "salmon",
-                "ä¸‰æ–‡é±¼",
+                "ÈıÎÄÓã",
                 {
                     {
                         IngredientId::Salmon,
@@ -38,7 +39,7 @@ namespace kitchen {
             },
             {
                 "salmon_sushi",
-                "ä¸‰æ–‡é±¼å¯¿å¸",
+                "ÈıÎÄÓãÊÙË¾",
                 {
                     {
                         IngredientId::Salmon,
@@ -55,10 +56,10 @@ namespace kitchen {
             }
         };
 
-        return recipes;
-    }
+  return recipes;
+}
 
-    //æ ¹æ®èœå“ç¼–å·æŸ¥æ‰¾é…æ–¹ï¼Œæ‰¾ä¸åˆ°æ—¶è¿”å› nullptr
+    //¸ù¾İ²ËÆ·±àºÅ²éÕÒÅä·½£¬ÕÒ²»µ½Ê±·µ»Ø nullptr
     inline const RecipeDefinition* findRecipe(const std::string& recipeId) {
         for (const RecipeDefinition& recipe : getRecipeDefinition()) {
             if (recipe.recipeId == recipeId) {
@@ -66,7 +67,7 @@ namespace kitchen {
             }
         }
 
-        return nullptr;
-    }
+  return nullptr; // ÕÒ²»×Å
+}
 
 } // namespace kitchen

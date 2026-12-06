@@ -26,7 +26,7 @@
 #include "scene/KitchenScene.h"
 #include "ui/MenuScene.h"
 
-// #define USE_AUDIO_ENGINE 1
+// #define USE_AUDIO_ENGINE 1（音频启用的宏定义，若需要音频可以加）
 // #define USE_SIMPLE_AUDIO_ENGINE 1
 
 #if USE_AUDIO_ENGINE && USE_SIMPLE_AUDIO_ENGINE
@@ -44,42 +44,43 @@ using namespace CocosDenshion;
 
 USING_NS_CC;
 
-static cocos2d::Size designResolutionSize = cocos2d::Size(1152, 768);
-static cocos2d::Size smallResolutionSize = cocos2d::Size(480, 320);
-static cocos2d::Size mediumResolutionSize = cocos2d::Size(1024, 768);
-static cocos2d::Size largeResolutionSize = cocos2d::Size(2048, 1536);
+static cocos2d::Size designResolutionSize =
+    cocos2d::Size(1152, 768); // 游戏设计的分辨率
+static cocos2d::Size smallResolutionSize =
+    cocos2d::Size(480, 320); // 小尺寸资源缩放参考
+static cocos2d::Size mediumResolutionSize =
+    cocos2d::Size(1024, 768); // 中尺寸资源缩放参考
+static cocos2d::Size largeResolutionSize =
+    cocos2d::Size(2048, 1536); // 大尺寸资源缩放参考
 
-AppDelegate::AppDelegate() {}
+AppDelegate::AppDelegate() {} // 构造函数，目前没有额外的初始化操作
 
 AppDelegate::~AppDelegate() {
 #if USE_AUDIO_ENGINE
-  AudioEngine::end();
+  AudioEngine::end(); // 释放音频资源
 #elif USE_SIMPLE_AUDIO_ENGINE
   SimpleAudioEngine::end();
 #endif
 }
 
-// if you want a different context, modify the value of glContextAttrs
-// it will affect all platforms
-void AppDelegate::initGLContextAttrs() {
-  // set OpenGL context attributes:
-  // red,green,blue,alpha,depth,stencil,multisamplesCount
-  GLContextAttrs glContextAttrs = {8, 8, 8, 8, 24, 8, 0};
-
+void AppDelegate::
+    initGLContextAttrs() { // 告诉cocos2dx配置图形窗口需要的OpenGL属性
+  GLContextAttrs glContextAttrs = {
+      8,  8, 8, 8,
+      24, 8, 0}; // 红绿蓝透明，各8位；深度缓冲24位；模板缓冲8位，多采样数量0
+  // 配置绘图的环境，代码算出位置，画到窗口里让玩家看见
   GLView::setGLContextAttrs(glContextAttrs);
 }
 
-// if you want to use the package manager to install more packages,
-// don't modify or remove this function
-static int register_all_packages() {
-  return 0; // flag for packages manager
+static int register_all_packages() { // cocos模板的包注册函数，目前没啥用
+  return 0;
 }
 
 bool AppDelegate::applicationDidFinishLaunching() {
-  // initialize director
-  auto director = Director::getInstance();
-  auto glview = director->getOpenGLView();
-  if (!glview) {
+  // 初始化
+  auto director = Director::getInstance(); // 获取Director
+  auto glview = director->getOpenGLView(); // 检查图形窗口是否已经存在
+  if (!glview) { // 如果没有图形窗口，创建一个叫KitchenGame的窗口
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32) ||                               \
     (CC_TARGET_PLATFORM == CC_PLATFORM_MAC) ||                                 \
     (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX)
@@ -92,31 +93,25 @@ bool AppDelegate::applicationDidFinishLaunching() {
     director->setOpenGLView(glview);
   }
 
-  // turn on display FPS
   director->setDisplayStats(true);
 
-  // set FPS. the default value is 1.0/60 if you don't call this
+  // 帧率设置为每秒60帧
   director->setAnimationInterval(1.0f / 60);
 
-  // Set the design resolution
-  glview->setDesignResolutionSize(designResolutionSize.width,
-                                  designResolutionSize.height,
-                                  ResolutionPolicy::NO_BORDER);
+  glview->setDesignResolutionSize(
+      designResolutionSize.width, designResolutionSize.height,
+      ResolutionPolicy::NO_BORDER); // 按比例填满画面
   auto frameSize = glview->getFrameSize();
-  // if the frame's height is larger than the height of medium size.
+  // 如果窗口和设计分辨率的宽高比不一致，部分设计区域会被裁剪
   if (frameSize.height > mediumResolutionSize.height) {
     director->setContentScaleFactor(
         MIN(largeResolutionSize.height / designResolutionSize.height,
             largeResolutionSize.width / designResolutionSize.width));
-  }
-  // if the frame's height is larger than the height of small size.
-  else if (frameSize.height > smallResolutionSize.height) {
+  } else if (frameSize.height > smallResolutionSize.height) {
     director->setContentScaleFactor(
         MIN(mediumResolutionSize.height / designResolutionSize.height,
             mediumResolutionSize.width / designResolutionSize.width));
-  }
-  // if the frame's height is smaller than the height of medium size.
-  else {
+  } else {
     director->setContentScaleFactor(
         MIN(smallResolutionSize.height / designResolutionSize.height,
             smallResolutionSize.width / designResolutionSize.width));
@@ -127,31 +122,30 @@ bool AppDelegate::applicationDidFinishLaunching() {
   // create a scene. it's an autorelease object
   auto scene = MenuScene::createScene();
 
-  // run
+  // 运行厨房的场景
   director->runWithScene(scene);
 
-  return true;
+  return true; // 返回true表示启动完成
 }
 
-// This function will be called when the app is inactive. Note, when receiving a
-// phone call it is invoked.
+// 在程序进入后台时执行
 void AppDelegate::applicationDidEnterBackground() {
-  Director::getInstance()->stopAnimation();
+  Director::getInstance()->stopAnimation(); // 停止引擎动画的循环
 
 #if USE_AUDIO_ENGINE
-  AudioEngine::pauseAll();
+  AudioEngine::pauseAll(); // 如果启用了音频引擎，暂停
 #elif USE_SIMPLE_AUDIO_ENGINE
   SimpleAudioEngine::getInstance()->pauseBackgroundMusic();
   SimpleAudioEngine::getInstance()->pauseAllEffects();
 #endif
 }
 
-// this function will be called when the app is active again
+// 程序重新进入前台时执行
 void AppDelegate::applicationWillEnterForeground() {
-  Director::getInstance()->startAnimation();
+  Director::getInstance()->startAnimation(); // 恢复引擎动画循环
 
 #if USE_AUDIO_ENGINE
-  AudioEngine::resumeAll();
+  AudioEngine::resumeAll(); // 恢复音频
 #elif USE_SIMPLE_AUDIO_ENGINE
   SimpleAudioEngine::getInstance()->resumeBackgroundMusic();
   SimpleAudioEngine::getInstance()->resumeAllEffects();
