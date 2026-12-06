@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "common/KitchenContracts.h"
 #include "cooking/RecipeBook.h"
 #include "cooking/Station.h"
@@ -17,46 +17,46 @@ namespace kitchen {
 
 		~KitchenSystem() override = default;
 
-		//¹¤Î»³ÖÓĞ±¾¶ÔÏó³ÉÔ±µÄÒıÓÃ£¬Òò´Ë½ûÖ¹¸´ÖÆ»òÒÆ¶¯Õû¸öÏµÍ³¡£
-		KitchenSystem(const KitchenSystem&) = delete;//½ûÖ¹¸´ÖÆ¹¹Ôì
-		KitchenSystem& operator=(const KitchenSystem&) = delete;//½ûÖ¹¸´ÖÆ¸³Öµ
-		KitchenSystem(KitchenSystem&&) = delete;//½ûÖ¹ÒÆ¶¯¹¹Ôì
-		KitchenSystem& operator=(KitchenSystem&&) = delete;//½ûÖ¹ÒÆ¶¯¸³Öµ
+		//å·¥ä½æŒæœ‰æœ¬å¯¹è±¡æˆå‘˜çš„å¼•ç”¨ï¼Œå› æ­¤ç¦æ­¢å¤åˆ¶æˆ–ç§»åŠ¨æ•´ä¸ªç³»ç»Ÿã€‚
+		KitchenSystem(const KitchenSystem&) = delete;//ç¦æ­¢å¤åˆ¶æ„é€ 
+		KitchenSystem& operator=(const KitchenSystem&) = delete;//ç¦æ­¢å¤åˆ¶èµ‹å€¼
+		KitchenSystem(KitchenSystem&&) = delete;//ç¦æ­¢ç§»åŠ¨æ„é€ 
+		KitchenSystem& operator=(KitchenSystem&&) = delete;//ç¦æ­¢ç§»åŠ¨èµ‹å€¼
 
-		//A:Ö´ĞĞÒ»´Î E »ò F ²Ù×÷
+		//A:æ‰§è¡Œä¸€æ¬¡ E æˆ– F æ“ä½œ
 		ActionResult interact(
 			const InteractionRequest& request,
 			Item& heldItem
 		) override;
 
-        //C:Ê¹ÓÃÍ³Ò»ÓÎÏ·Ê±¼ä¸üĞÂÈ«²¿¹¤Î»
+        //C:ä½¿ç”¨ç»Ÿä¸€æ¸¸æˆæ—¶é—´æ›´æ–°å…¨éƒ¨å·¥ä½
         void update(const GameFrame& frame) override;
 
-        //A:»ñÈ¡Ö¸¶¨¹¤Î»µÄÖ»¶Á×´Ì¬
+        //A:è·å–æŒ‡å®šå·¥ä½çš„åªè¯»çŠ¶æ€
         StationSnapshot snapshot(
             const std::string& stationId
         ) const override;
 
-        //Ê¹ÓÃÒÑÓĞ²ËÆ×ÏµÍ³Ê¶±ğ²ÍÅÌ
+        //ä½¿ç”¨å·²æœ‰èœè°±ç³»ç»Ÿè¯†åˆ«é¤ç›˜
         DishResult inspectDish(
             const Item& plate
         ) const override;
 
-        //³õÊ¼»¯»òÖØ¿ªÊ±µ÷ÓÃ£¬ÖØ½¨È«²¿¹¤Î»²¢»Ö¸´ÅÌ×Ó¿â´æ
+        //åˆå§‹åŒ–æˆ–é‡å¼€æ—¶è°ƒç”¨ï¼Œé‡å»ºå…¨éƒ¨å·¥ä½å¹¶æ¢å¤ç›˜å­åº“å­˜
         void reset(
             const std::vector<StationDefinition>& definitions,
             const GameFrame& frame
         ) override;
 
-        //C:×¢²á¶©µ¥Ìá½»º¯Êı
+        //C:æ³¨å†Œè®¢å•æäº¤å‡½æ•°
         void setSubmitDishHandler(
             SubmitDishHandler handler
         ) override;
 
-        //A:³ÖĞøÌá¹©Íæ¼Òµ±Ç°¿É½øĞĞÈË¹¤¼Ó¹¤µÄ¹¤Î»±àºÅ,Àë¿ª¼Ó¹¤·¶Î§Ê±´«Èë¿Õ×Ö·û´®
+        //A:æŒç»­æä¾›ç©å®¶å½“å‰å¯è¿›è¡Œäººå·¥åŠ å·¥çš„å·¥ä½ç¼–å·,ç¦»å¼€åŠ å·¥èŒƒå›´æ—¶ä¼ å…¥ç©ºå­—ç¬¦ä¸²
         void setPlayerStation(const std::string& stationId);
 
-        //ÕâÀïÖ»·µ»Ø¿â´æÖĞµÄ¸É¾»ÅÌÊıÁ¿
+        //è¿™é‡Œåªè¿”å›åº“å­˜ä¸­çš„å¹²å‡€ç›˜æ•°é‡
         int cleanPlateCount() const {
             return cleanPlateCount_;
         }
@@ -68,24 +68,24 @@ namespace kitchen {
     private:
         using StationMap = std::unordered_map<
             std::string,
-            std::unique_ptr<Station>
+            std::unique_ptr<CookingStation>
         >;
 
-        //ÕâĞ©³ÉÔ±±ØĞë±ÈÒıÓÃËüÃÇµÄ¹¤Î»´æ»îµÃ¸ü¾Ã¡£
+        //è¿™äº›æˆå‘˜å¿…é¡»æ¯”å¼•ç”¨å®ƒä»¬çš„å·¥ä½å­˜æ´»å¾—æ›´ä¹…ã€‚
         CookingSettings settings_;
         RecipeBook recipes_;
         SubmitDishHandler submitHandler_;
         int cleanPlateCount_ = kTotalPlateCount;
 
-        //°´Î¨Ò»±àºÅ±£´æ¹¤Î»
+        //æŒ‰å”¯ä¸€ç¼–å·ä¿å­˜å·¥ä½
         StationMap stations_;
 
-        //±£´æ×îºóÒ»´Î½ÓÊÜµÄÓÎÏ·Ê±¼ä¿ìÕÕ
+        //ä¿å­˜æœ€åä¸€æ¬¡æ¥å—çš„æ¸¸æˆæ—¶é—´å¿«ç…§
         GameFrame currentFrame_;
 
         bool initialized_ = false;
 
-        //·ÀÖ¹¶©µ¥»Øµ÷ÖØĞÂ½øÈë½»»¥º¯Êı¡£
+        //é˜²æ­¢è®¢å•å›è°ƒé‡æ–°è¿›å…¥äº¤äº’å‡½æ•°ã€‚
         bool interacting_ = false;
     
 	};
