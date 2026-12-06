@@ -1,7 +1,11 @@
-﻿#include "ui/MenuScene.h"
+﻿#include "order/LevelConfig.h"
+#include "order/OrdersHUD.h"
+#include "order/RoundController.h"
+#include "ui/MenuScene.h"
 #include <string>
 #include "scene/KitchenScene.h"   // 第一关要进 A 的场景
 #include "ui/PauseLayer.h"
+#include "order/BackendHost.h"
 
 USING_NS_CC;
 
@@ -79,18 +83,34 @@ void MenuScene::showLevelPage() {
     _page->addChild(backMenu);
 }
 
-void MenuScene::enterLevel(int levelIndex) {
-    if (levelIndex != 0) {
-        auto toast = Label::createWithSystemFont(
-            "第 " + std::to_string(levelIndex + 1) + " 关还在制作中", kFont, 12);
-        toast->setPosition(Vec2(Director::getInstance()->getVisibleSize().width * 0.5f, 90.f));
-        _page->addChild(toast, 10);
-        toast->runAction(Sequence::create(FadeIn::create(0.1f), DelayTime::create(1.2f),
-            FadeOut::create(0.3f), RemoveSelf::create(), nullptr));
+void MenuScene::enterLevel(int index) {
+    const std::vector<kitchen::LevelDef> levels = kitchen::defaultLevels();
+    if (index < 0 || index >= static_cast<int>(levels.size())) {
         return;
     }
-    auto scene = KitchenScene::createScene();
-    auto pauseLayer = PauseLayer::create();
-    scene->addChild(pauseLayer, 1000);   // zOrder 1000：盖在所有东西上面
-    Director::getInstance()->replaceScene(TransitionFade::create(0.3f, scene));
+
+    cocos2d::Scene* rawScene = KitchenScene::createScene();
+    auto* scene = static_cast<KitchenScene*>(rawScene);
+
+    // 1) 时钟与规则
+    auto* controller = kitchen::RoundController::create(scene, levels[index]);
+    rawScene->addChild(controller, 900);
+
+    // 2) B 的加工系统（必须早于 startRound，因为它要被 reset）
+    auto* backendHost = BackendHost::create(scene, controller);
+    rawScene->addChild(backendHost, 850);
+
+    // 3) 界面
+    auto* hud = kitchen::OrdersHUD::create();
+    hud->bind(controller);
+    rawScene->addChild(hud, 1000);
+
+    auto* pauseLayer = PauseLayer::create();
+    pauseLayer->bind(controller);
+    rawScene->addChild(pauseLayer, 1100);
+
+    // 4) 开局：会依次做 reset 后端、清空订单、重置角色视图
+    controller->startRound();
+
+    Director::getInstance()->replaceScene(TransitionFade::create(0.3f, rawScene));
 }
