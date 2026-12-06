@@ -1,0 +1,67 @@
+﻿#include "order/BackendHost.h"
+
+#include "cooking/KitchenSystem.h"
+#include "order/RoundController.h"
+#include "scene/KitchenScene.h"
+
+USING_NS_CC;
+
+BackendHost* BackendHost::create(::KitchenScene* scene, kitchen::RoundController* controller) {
+    auto* host = new BackendHost();
+    if (host != nullptr && host->init(scene, controller)) {
+        host->autorelease();
+        return host;
+    }
+    delete host;
+    return nullptr;
+}
+
+bool BackendHost::init(::KitchenScene* scene, kitchen::RoundController* controller) {
+    if (!Node::init()) {
+        return false;
+    }
+
+    _scene = scene;
+    _controller = controller;
+    _system.reset(new kitchen::KitchenSystem());
+
+    if (_scene != nullptr) {
+        // A 在玩家按 E/F 时调用它；这里转给 B。
+        _scene->setStationInteractionHandler(
+            [this](const kitchen::InteractionRequest& request, kitchen::Item& heldItem) {
+                if (!_system) {
+                    kitchen::ActionResult failure;
+                    failure.success = false;
+                    failure.failure = kitchen::Failure::BackendUnavailable;
+                    failure.message = "加工系统未就绪";
+                    return failure;
+                }
+                return _system->interact(request, heldItem);
+            });
+    }
+
+    if (_controller != nullptr) {
+        // 注册订单提交回调，同时保存后端指针给 update() 用。
+        _controller->setBackend(_system.get());
+    }
+
+    // 必须比 RoundController(-100) 更早执行：
+    // 本帧先告诉 B “玩家在哪个工位”，再让 RoundController 调 backend->update()。
+    scheduleUpdateWithPriority(-200);
+    return true;
+}
+
+void BackendHost::update(float dt) {
+    if (_scene == nullptr || !_system) {
+        return;
+    }
+
+    // 人工工位（砧板、水槽）只有在场时才累计加工进度。
+    std::string stationId;
+    const int index = _scene->selectedStation();
+    const auto& stations = _scene->layout().stations;
+    if (index >= 0 && index < static_cast<int>(stations.size())) {
+        stationId = stations[index].id;
+    }
+    _system->setPlayerStation(stationId);
+}
