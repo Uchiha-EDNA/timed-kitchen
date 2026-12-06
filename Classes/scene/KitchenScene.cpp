@@ -4,12 +4,16 @@
 USING_NS_CC;
 
 namespace {
+// 把自己的Point转为Cocos2d-x 的 Vec2
 Vec2 vectorOf(kitchen::Point p) { return Vec2(p.x, p.y); }
+// 把 Vec2 转回地图的 Point
 kitchen::Point pointOf(Vec2 v) { return kitchen::Point(v.x, v.y); }
+// 在指定的 DrawNode 上，用指定颜色画一个矩形边框
 void outline(DrawNode *node, const kitchen::Box &box, const Color4F &color) {
   node->drawRect(Vec2(box.x, box.y),
                  Vec2(box.x + box.width, box.y + box.height), color);
 }
+// 工位有至少三个轮廓点时，画闭合多边形;否则使用 bounds 画矩形
 void drawStationOutline(DrawNode *node, const kitchen::Station &station,
                         const Color4F &color) {
   std::vector<Vec2> points;
@@ -23,19 +27,24 @@ void drawStationOutline(DrawNode *node, const kitchen::Station &station,
 }
 } // namespace
 
+// AppDelegate 就是通过它创建当前游戏画面的
+// 调用宏生成的 KitchenScene::create()，返回初始化好的厨房场景
 Scene *KitchenScene::createScene() { return KitchenScene::create(); }
 
+// 搭建场景
 bool KitchenScene::init() {
   if (!Scene::init())
     return false;
   const auto visible = Director::getInstance()->getVisibleSize();
   const auto origin = Director::getInstance()->getVisibleOrigin();
   const auto center = origin + Vec2(visible.width / 2, visible.height / 2);
-
+  // 1、读取资源
   std::string error;
-  const std::string json = FileUtils::getInstance()->getStringFromFile(
-      "maps/japanese-kitchen-layout.json");
-  auto background = Sprite::create("maps/japanese-kitchen-plates-v2.png");
+  const std::string json =
+      FileUtils::getInstance()->getStringFromFile( // 读取JSON
+          "maps/japanese-kitchen-layout.json");
+  auto background =
+      Sprite::create("maps/japanese-kitchen-plates-v2.png"); // 加载厨房地图
   if (!_layout.parse(json, error) || !background) {
     const std::string message =
         !error.empty() ? error
@@ -48,11 +57,14 @@ bool KitchenScene::init() {
     return true;
   }
 
-  // One map-local coordinate system for artwork, collision and interaction.
-  _world = Node::create();
+  // 2、建立地图坐标
+  _world = Node::create(); // 创建world
+  // 计算地图放进可见画面所需的缩放比例
   const float scaleX = visible.width / _layout.width;
   const float scaleY = visible.height / _layout.height;
-  const float scale = scaleX < scaleY ? scaleX : scaleY;
+  const float scale =
+      scaleX < scaleY ? scaleX : scaleY; // 取横向、纵向比例中较小的那个
+  // 缩放并居中整个地图节点
   _world->setScale(scale);
   _world->setPosition(center -
                       Vec2(_layout.width, _layout.height) * (scale / 2));
@@ -62,108 +74,129 @@ bool KitchenScene::init() {
   background->setScaleY(_layout.height / background->getContentSize().height);
   background->getTexture()->setAntiAliasTexParameters();
   _world->addChild(background);
-
-  _highlight = DrawNode::create();
+  // 3、创建场景对象
+  // 背景 → 高亮 → 玩家 → 调试线
+  _highlight = DrawNode::create(); // 黄色高亮
   _world->addChild(_highlight, 2);
   _player = Player::create();
   _world->addChild(_player, 5);
-  _debug = DrawNode::create();
+  _debug = DrawNode::create(); // 辅助线
   _world->addChild(_debug, 10);
 
-  auto bar = LayerColor::create(Color4B(20, 25, 31, 220), visible.width, 68);
+  // 4、创建顶部提示界面
+  auto bar = LayerColor::create(Color4B(20, 25, 31, 220), visible.width,
+                                68); // 半透明背景条
   bar->setPosition(origin + Vec2(0, visible.height - 68));
   addChild(bar, 50);
+  // 固定的操作说明
   auto controls = Label::createWithSystemFont(
       u8"WASD：移动  E：拾取/放置  F：加工  F1：辅助线  R：角色归位",
       "Microsoft YaHei", 18);
   controls->setAnchorPoint(Vec2(0, 1));
   controls->setPosition(origin + Vec2(14, visible.height - 8));
   addChild(controls, 51);
+  // 动态提示 _hint
   _hint = Label::createWithSystemFont("", "Microsoft YaHei", 18);
   _hint->setAnchorPoint(Vec2(0, 1));
   _hint->setPosition(origin + Vec2(14, visible.height - 38));
   addChild(_hint, 51);
+  // 这些界面节点直接放在场景上，因此使用画面坐标，而不是地图坐标
 
+  // 5、注册键盘回调
   auto keyboard = EventListenerKeyboard::create();
   keyboard->onKeyPressed = [this](EventKeyboard::KeyCode key, Event *) {
-    onKeyPressed(key);
+    onKeyPressed(key); // 按下时调用 onKeyPressed()
   };
   keyboard->onKeyReleased = [this](EventKeyboard::KeyCode key, Event *) {
-    _keys.erase(key);
+    _keys.erase(key); // 松开时，从 _keys 删除该按键
   };
   _eventDispatcher->addEventListenerWithSceneGraphPriority(keyboard, this);
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32) ||                               \
     (CC_TARGET_PLATFORM == CC_PLATFORM_MAC) ||                                 \
     (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX)
+  // 6、注册窗口焦点回调：减少切换窗口后人物仍然一直走的情况
   auto lostFocus = EventListenerCustom::create(
       GLViewImpl::EVENT_WINDOW_UNFOCUSED, [this](EventCustom *) {
-        _focused = false;
+        _focused = false; // 失去焦点时：设置 _focused = false，清空按键
         _keys.clear();
       });
-  auto gotFocus = EventListenerCustom::create(GLViewImpl::EVENT_WINDOW_FOCUSED,
-                                              [this](EventCustom *) {
-                                                _focused = true;
-                                                _keys.clear();
-                                              });
+  auto gotFocus = EventListenerCustom::create(
+      GLViewImpl::EVENT_WINDOW_FOCUSED, [this](EventCustom *) {
+        _focused = true; // 恢复焦点时：设置 _focused = true，再次清空按键
+        _keys.clear();
+      });
   _eventDispatcher->addEventListenerWithSceneGraphPriority(lostFocus, this);
   _eventDispatcher->addEventListenerWithSceneGraphPriority(gotFocus, this);
 #endif
   resetPlayer();
-  scheduleUpdate();
+  scheduleUpdate(); // 让引擎以后每帧调用 update()
   return true;
 }
 
+// 处理一次按下事件
 void KitchenScene::onKeyPressed(EventKeyboard::KeyCode key) {
-  if (!_focused || _paused || !_player || !_keys.insert(key).second)
+  /*窗口是否有焦点。
+    是否暂停。
+    玩家是否存在。
+    这个键是否已经记录为按住*/
+  if (!_focused || _paused || !_player ||
+      !_keys.insert(key)
+           .second) // 判断是不是本次新按下，避免键盘长按重复触发 E、F 等操作
     return;
   using Key = EventKeyboard::KeyCode;
-  if (key == Key::KEY_F1) {
+  if (key == Key::KEY_F1) { // 切换辅助线显示，调用 refreshDebug()
     _debugVisible = !_debugVisible;
     refreshDebug();
   } else if (key == Key::KEY_R) {
-    resetPlayer();
-  } else if (key == Key::KEY_E) {
+    resetPlayer();                // 调用 resetPlayer()
+  } else if (key == Key::KEY_E) { // 调用 interact(PickOrPlace)
     interact(kitchen::InteractionAction::PickOrPlace);
   } else if (key == Key::KEY_F) {
     interact(kitchen::InteractionAction::Process);
   }
 }
-
+// 每帧更新玩家移动（！！当前没有推进 B 的加工系统）
 void KitchenScene::update(float dt) {
   if (!_player || _paused || !_focused)
-    return;
-  // C owns the simulation clock. The local dt is used only before C is wired.
-  if (_frameProvider) {
+    return; // 如果没有玩家、场景暂停或窗口失焦，就返回
+
+  if (_frameProvider) { // 如果 C 已注册时间提供器，读取 C 的时间
     const auto frame = _frameProvider();
-    if (frame.paused) {
+    if (frame.paused) { // 如果 C 的时间表明暂停，清空按键并返回
       _keys.clear();
       return;
     }
-    dt = static_cast<float>(frame.deltaSeconds);
+    dt = static_cast<float>(
+        frame.deltaSeconds); // 用 C 的 deltaSeconds 替换引擎传入的 dt
   }
-  using Key = EventKeyboard::KeyCode;
+  using Key = EventKeyboard::KeyCode; // 根据按键计算方向
+  // down(a, b) 是一个匿名函数，用来判断一对等价按键是否按下
   auto down = [this](Key a, Key b) { return _keys.count(a) || _keys.count(b); };
-  const Vec2 direction(
+  const Vec2 direction( // 有方向时更新人物朝向
       static_cast<float>(down(Key::KEY_D, Key::KEY_RIGHT_ARROW)) -
           down(Key::KEY_A, Key::KEY_LEFT_ARROW),
       static_cast<float>(down(Key::KEY_W, Key::KEY_UP_ARROW)) -
           down(Key::KEY_S, Key::KEY_DOWN_ARROW));
   if (direction.lengthSquared() > 0) {
     _player->setFacing(direction);
-    const auto next =
+    const auto next = // 调用地图的 move()，计算合法位置
         _layout.move(pointOf(_player->getPosition()), pointOf(direction),
                      _layout.playerSpeed, dt, _layout.playerRadius);
-    _player->setPosition(vectorOf(next));
+    _player->setPosition(vectorOf(next)); // 把人物放到新位置
+    // 刷新工位选择和调试线
     refreshTarget();
     refreshDebug();
   }
-}
+} // 左右同时按会相互抵消
 
+// 更新当前可交互工位
 void KitchenScene::refreshTarget() {
+  // 根据玩家脚底位置和朝向调用 findStation()
   const int selected = _layout.findStation(pointOf(_player->getPosition()),
                                            pointOf(_player->getFacing()), 105);
-  _highlight->clear();
-  if (selected >= 0) {
+  // 查找范围使用 105 个地图单位
+  _highlight->clear(); // 清除旧黄色高亮
+  if (selected >= 0) { // 找到工位时，画出工位轮廓和交互点
     const auto &station = _layout.stations[selected];
     drawStationOutline(_highlight, station, Color4F(1, 0.85f, 0.10f, 1));
     _highlight->drawSolidCircle(vectorOf(station.interaction), 5, 0, 16,
@@ -171,18 +204,24 @@ void KitchenScene::refreshTarget() {
   }
   if (selected != _selected) {
     _selected = selected;
-    _hint->setString(selected < 0
+    _hint->setString(selected < 0 // 如果选中的工位发生变化，更新左上角提示
                          ? u8"走近工位并面向它，查看交互提示。"
                          : u8"已选中：" + _layout.stations[selected].label +
                                u8"  |  按 E / F 交互");
   }
 }
 
+// 更新 F1 调试辅助线：先清空旧线条。如果辅助线关闭，直接返回
 void KitchenScene::refreshDebug() {
   _debug->clear();
   if (!_debugVisible)
     return;
   std::vector<Vec2> vertices;
+  /*
+    绿色	    可行走地板边界
+    红色	    障碍物矩形
+    蓝色	    所有工位轮廓及交互点
+    白色圆圈	玩家脚底碰撞范围*/
   for (const auto &point : _layout.floor)
     vertices.push_back(vectorOf(point));
   _debug->drawPoly(vertices.data(), static_cast<unsigned int>(vertices.size()),
@@ -198,9 +237,10 @@ void KitchenScene::refreshDebug() {
                      Color4F(1, 1, 1, 1));
 }
 
+// E/F 的实际交互入口
 void KitchenScene::interact(kitchen::InteractionAction action) {
-  refreshTarget();
-  if (_selected < 0) {
+  refreshTarget();     // 重新确认目标工位
+  if (_selected < 0) { // 没有目标时，显示靠近并调整朝向的提示
     _hint->setString(u8"面前没有可交互的工位，请靠近并调整朝向。");
     return;
   }
@@ -208,55 +248,72 @@ void KitchenScene::interact(kitchen::InteractionAction action) {
   CCLOG("Station interaction: %s (%s)", station.id.c_str(),
         station.kind.c_str());
   if (!_interactionHandler) {
-    _hint->setString(u8"已定位「" + station.label +
-                     u8"」；尚未接入 B 的加工系统。");
+    _hint->setString(
+        u8"已定位「" + station.label +
+        u8"」；尚未接入 B 的加工系统。"); // 没有 B 的交互回调时，显示“尚未接入
+                                          // B 的加工系统”
     return;
   }
-  if (!_frameProvider) {
+  if (!_frameProvider) { // 没有 C 的时间提供器时，显示“尚未连接 C 的游戏时间“
     _hint->setString(u8"尚未连接 C 的游戏时间，本次操作未执行。");
     return;
   }
+  // 创建请求，填写工位编号、动作和时间
   kitchen::InteractionRequest request;
   request.stationId = station.id;
   request.action = action;
   request.frame = _frameProvider();
-  if (request.frame.paused) {
+  if (request.frame.paused) { // 如果时间快照表示暂停，拒绝执行
     _hint->setString(u8"游戏已暂停，本次操作未执行。");
     return;
   }
+  // 调用交互回调
+  /*把：
+    - “对哪个工位做什么”。
+    - “玩家真正拿着的那个物品”。
+    一起交给 B。
+  */
   const auto result = _interactionHandler(request, _player->heldItem());
+  //
   _hint->setString(result.message.empty()
                        ? (result.success ? u8"操作成功。" : u8"操作失败。")
                        : result.message);
 }
 
+// 把角色恢复到地图出生位置：不会清空玩家手持物
 void KitchenScene::resetPlayer() {
   if (!_player)
     return;
-  _keys.clear();
-  _player->setPosition(vectorOf(_layout.spawn));
-  _player->setFacing(Vec2(0, 1));
+  _keys.clear();                                 // 清空按键集合
+  _player->setPosition(vectorOf(_layout.spawn)); // 设置位置为 _layout.spawn
+  _player->setFacing(Vec2(0, 1)); // 设置朝向为 (0, 1)，所以显示背面
   _selected = -2;
-  refreshTarget();
-  refreshDebug();
+  // 特殊处理：下一次查找即使结果为 -1，也会被认定为发生了变化，从而刷新提示
+  refreshTarget(); // 重置工位选择记录
+  refreshDebug();  // 刷新高亮和辅助线
 }
 
+// 设置 _paused，并清空当前按键：不会自动暂停 B 的锅、C 的订单或分数系统
 void KitchenScene::setGameplayPaused(bool paused) {
   _paused = paused;
   _keys.clear();
 }
 
+// 清空玩家手持物，调用 resetPlayer()
 void KitchenScene::resetRoundView() {
   if (_player)
     _player->clearHeldItem();
   resetPlayer();
-}
+} // 只处理 A 这部分视图和玩家状态
 
+// 保存 B 提供的交互函数
 void KitchenScene::setStationInteractionHandler(
     kitchen::InteractionHandler handler) {
   _interactionHandler = std::move(handler);
-}
+} // 保存回调，并没有立即执行它
+// 以后玩家按 E/F，才会在 interact() 中调用
 
+// 保存 C 提供的时间读取函数
 void KitchenScene::setGameFrameProvider(kitchen::GameFrameProvider provider) {
   _frameProvider = std::move(provider);
 }

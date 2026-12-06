@@ -2,8 +2,8 @@
 #define KITCHEN_SCENE_H
 
 #include "cocos2d.h"
-#include "world/KitchenLayout.h"
 #include "common/KitchenContracts.h"
+#include "world/KitchenLayout.h"
 #include <functional>
 #include <set>
 
@@ -19,7 +19,11 @@ public:
   void resetRoundView();
   void setStationInteractionHandler(kitchen::InteractionHandler handler);
   void setGameFrameProvider(kitchen::GameFrameProvider provider);
-  const kitchen::KitchenLayout& layout() const { return _layout; }
+  const kitchen::KitchenLayout &layout() const {
+    return _layout;
+  } // 返回地图对象的只读引用
+  /*外部代码可以用它读取工位列表、生成 StationDefinition
+     等数据，同时避免复制整张地图。 通过这个返回值，不能直接修改地图内容*/
   CREATE_FUNC(KitchenScene);
 
 private:
@@ -27,18 +31,18 @@ private:
   void refreshTarget();
   void refreshDebug();
   void interact(kitchen::InteractionAction action);
-  kitchen::KitchenLayout _layout;
-  Player *_player = nullptr;
-  cocos2d::Node *_world = nullptr;
-  cocos2d::DrawNode *_highlight = nullptr;
-  cocos2d::DrawNode *_debug = nullptr;
-  cocos2d::Label *_hint = nullptr;
-  std::set<cocos2d::EventKeyboard::KeyCode> _keys;
-  kitchen::InteractionHandler _interactionHandler;
-  kitchen::GameFrameProvider _frameProvider;
-  int _selected = -1;
-  bool _debugVisible = false;
-  bool _paused = false;
-  bool _focused = true;
+  kitchen::KitchenLayout _layout;          // 当前地图数据
+  Player *_player = nullptr;               // 玩家对象
+  cocos2d::Node *_world = nullptr;         // 容纳地图、角色、选框的共同节点
+  cocos2d::DrawNode *_highlight = nullptr; // 当前选中工位的黄色高亮
+  cocos2d::DrawNode *_debug = nullptr;     // 调试辅助线
+  cocos2d::Label *_hint = nullptr;         // 左上角动态提示
+  std::set<cocos2d::EventKeyboard::KeyCode> _keys; // 当前正在按住的按键集合
+  kitchen::InteractionHandler _interactionHandler; // B 提供的交互处理函数
+  kitchen::GameFrameProvider _frameProvider;       // C 提供的时间读取函数
+  int _selected = -1;                              // 当前选中工位的下标
+  bool _debugVisible = false;                      // 是否显示辅助线
+  bool _paused = false;                            // 场景是否暂停
+  bool _focused = true;                            // 游戏窗口是否拥有焦点
 };
 #endif
