@@ -88,7 +88,7 @@ namespace kitchen {
 		}
 	}//namespace
 
-	//
+	
 	DishResult RecipeBook::inspect(const Item& item) const {
 		//检测是否是盘子，是盘子才能继续
 		if (item.kind != ItemKind::Plate) {

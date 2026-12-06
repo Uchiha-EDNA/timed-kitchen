@@ -47,6 +47,8 @@ list(APPEND GAME_SOURCE
      Classes/order/RoundController.cpp
      Classes/order/OrdersHUD.cpp
      Classes/order/ResultLayer.cpp
+     Classes/cooking/Station.cpp
+     Classes/cooking/KitchenSystem.cpp
      )
 list(APPEND GAME_HEADER
      Classes/AppDelegate.h

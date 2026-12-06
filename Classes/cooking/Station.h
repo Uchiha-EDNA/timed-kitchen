@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "common/KitchenContracts.h"
 #include "cooking/RecipeBook.h"
 
@@ -6,10 +6,10 @@
 
 namespace kitchen {
     
-    //Õû¾Ö¹²ÓĞÁù¸öÅÌ×Ó£¬°üÀ¨¿â´æ¡¢ÊÖ³Ö¡¢Ì¨ÃæºÍ¼Ó¹¤¹¤Î»ÖĞµÄÅÌ×Ó====================
+    //æ•´å±€å…±æœ‰å…­ä¸ªç›˜å­ï¼ŒåŒ…æ‹¬åº“å­˜ã€æ‰‹æŒã€å°é¢å’ŒåŠ å·¥å·¥ä½ä¸­çš„ç›˜å­===================================
     constexpr int kTotalPlateCount = 6;
 
-    //¼Ó¹¤²ÎÊıÍ³Ò»·ÅÔÚÕâÀï£¬µ¥Î»ÎªÃë========================================
+    //åŠ å·¥å‚æ•°ç»Ÿä¸€æ”¾åœ¨è¿™é‡Œï¼Œå•ä½ä¸ºç§’=========================================================
     struct CookingSettings {
         double cutSeconds = 3.0;
         double cookSeconds = 6.0;
@@ -17,37 +17,37 @@ namespace kitchen {
         double burnDelaySeconds = 8.0;
     };
 
-    //ËùÓĞ¹¤Î»µÄ¹²Í¬¸¸Àà£¬Ö»´¦ÀíÎïÆ·ºÍ¼Ó¹¤¹æÔò=================================
-    class Station {
+    //æ‰€æœ‰å·¥ä½çš„å…±åŒçˆ¶ç±»ï¼Œåªå¤„ç†ç‰©å“å’ŒåŠ å·¥è§„åˆ™=================================================
+    class CookingStation {
     public:
-        explicit Station(const StationDefinition& definition) :definition_(definition) {}
+        explicit CookingStation(const StationDefinition& definition) :definition_(definition) {}
 
-        virtual ~Station() = default;
+        virtual ~CookingStation() = default;
         
-        //Ö»¶ÁÈ¡
+        //åªè¯»å–
         const StationDefinition& definition() const {
             return definition_;
         }
 
-        //EÒªÍê³ÉÊ°È¡¡¢·ÅÖÃ¡¢×°ÅÌ¡¢¶ªÆú¡¢³ö²Í¹¦ÄÜ
+        //Eè¦å®Œæˆæ‹¾å–ã€æ”¾ç½®ã€è£…ç›˜ã€ä¸¢å¼ƒã€å‡ºé¤åŠŸèƒ½
         virtual ActionResult pickOrPlace(Item& heldItem) = 0;
 
-        //FÇëÇó¿ªÊ¼¼Ó¹¤£¬ÆäËûÆÕÍ¨¹¤Î»Ã»ÓĞÓÃ
+        //Fè¯·æ±‚å¼€å§‹åŠ å·¥ï¼Œå…¶ä»–æ™®é€šå·¥ä½æ²¡æœ‰ç”¨
         virtual ActionResult startProcess(const GameFrame& frame);
 
-        //Ê±¼äÍ³Ò»À´×ÔC£¬ÆÕÍ¨¹¤Î»ÎŞĞè¸üĞÂ
+        //æ—¶é—´ç»Ÿä¸€æ¥è‡ªCï¼Œæ™®é€šå·¥ä½æ— éœ€æ›´æ–°
         virtual void update(const GameFrame&) {}
 
-        //·µ»Ø×´Ì¬µÄ¸±±¾£¨·ÀÖ¹ĞŞ¸ÄÊı¾İ£©
+        //è¿”å›çŠ¶æ€çš„å‰¯æœ¬ï¼ˆé˜²æ­¢ä¿®æ”¹æ•°æ®ï¼‰
         StationSnapshot snapshot()const { return state_; }
 
-        //ÖØÉèÖÃ
+        //é‡è®¾ç½®
         virtual void reset() {
             state_ = StationSnapshot{};
             playerPresent_ = false;
         }
 
-        //ÈË¹¤¼Ó¹¤¹¤Î»ĞèÒªÓÉÍâ²¿³ÖĞøÌá¹©Íæ¼ÒÔÚ³¡ĞÅÏ¢£¬ÈôÀë¿ªÔòÖĞ¶Ï¼Ó¹¤½ø¶È
+        //äººå·¥åŠ å·¥å·¥ä½éœ€è¦ç”±å¤–éƒ¨æŒç»­æä¾›ç©å®¶åœ¨åœºä¿¡æ¯ï¼Œè‹¥ç¦»å¼€åˆ™ä¸­æ–­åŠ å·¥è¿›åº¦
         void setPlayerPresent(bool present) {
             playerPresent_ = present;
         }
@@ -58,12 +58,12 @@ namespace kitchen {
         bool playerPresent_ = false;
     };
 
-    //Ô­Ê³²ÄÌá¹©µã£¬ÎŞÏŞ¹©Ó¦==============================================
-    class IngredientSourceStation final :public Station {
+    //åŸé£Ÿææä¾›ç‚¹ï¼Œæ— é™ä¾›åº”================================================================
+    class IngredientSourceStation final :public CookingStation {
     public:
         IngredientSourceStation(
             const StationDefinition& definition,IngredientId ingredient
-        ) : Station(definition),ingredient_(ingredient){ }
+        ) : CookingStation(definition),ingredient_(ingredient){ }
 
         ActionResult pickOrPlace(Item& heldItem) override;
 
@@ -72,11 +72,11 @@ namespace kitchen {
         IngredientId ingredient_;
     };
 
-    //ÓĞÏŞ6¸ö²ÍÅÌ¹©Ó¦=======================================================================
-    class PlateSourceStation final :public Station {
+    //æœ‰é™6ä¸ªé¤ç›˜ä¾›åº”================= ======================================================
+    class PlateSourceStation final :public CookingStation {
     public:
         PlateSourceStation(const StationDefinition& definition,
-            int& cleanPlateCount):Station(definition),cleanPlateCount_(cleanPlateCount){ }
+            int& cleanPlateCount):CookingStation(definition),cleanPlateCount_(cleanPlateCount){ }
 
         ActionResult pickOrPlace(Item& heldItem) override;
 
@@ -86,13 +86,13 @@ namespace kitchen {
     };
 
 
-    //ÆÕÍ¨Ì¨Ãæ±£´æÒ»¸öÎïÆ·,Ì¨ÃæÓĞ²ÍÅÌÊ±£¬¿ÉÒÔÏòÆäÖĞÌí¼ÓÊ³²Ä=====================
-    class CounterStation final : public Station {
+    //æ™®é€šå°é¢ä¿å­˜ä¸€ä¸ªç‰©å“,å°é¢æœ‰é¤ç›˜æ—¶ï¼Œå¯ä»¥å‘å…¶ä¸­æ·»åŠ é£Ÿæ======================================
+    class CounterStation final : public CookingStation {
     public:
         CounterStation(
             const StationDefinition& definition,
             const RecipeBook& recipes
-        ) : Station(definition),
+        ) : CookingStation(definition),
             recipes_(recipes) { }
 
         ActionResult pickOrPlace(Item& heldItem) override;
@@ -101,20 +101,20 @@ namespace kitchen {
         const RecipeBook& recipes_;
     };
 
-    //À¬»øÍ°¶ªÆúÊ³²Ä,¶Ô²ÍÅÌÖ»Çå¿ÕÄÚÈİ£¬±£ÁôÅÌ×Ó===================================
-    class BinStation final : public Station {
+    //åƒåœ¾æ¡¶ä¸¢å¼ƒé£Ÿæ,å¯¹é¤ç›˜åªæ¸…ç©ºå†…å®¹ï¼Œä¿ç•™ç›˜å­=====================================================
+    class BinStation final : public CookingStation {
     public:
         explicit BinStation(
             const StationDefinition& definition
-        ) : Station(definition) {
+        ) : CookingStation(definition) {
         }
 
         ActionResult pickOrPlace(Item& heldItem) override;
     };
 
 
-    //ÇĞ²ËºÍÏ´ÅÌ¶¼¿ÉÒÔ¹²ÓÃµÄ¼Ó¹¤Âß¼­£¬ÕâÊÇ×î×æÏÈÀà============================
-    class ManualStation : public Station {
+    //åˆ‡èœå’Œæ´—ç›˜éƒ½å¯ä»¥å…±ç”¨çš„åŠ å·¥é€»è¾‘ï¼Œè¿™æ˜¯æœ€ç¥–å…ˆç±»=========================================
+    class ManualStation : public CookingStation {
     public:
         ActionResult pickOrPlace(Item& heldItem) override;
 
@@ -128,7 +128,7 @@ namespace kitchen {
         ManualStation(
             const StationDefinition& definition,
             double duration
-        ) : Station(definition),
+        ) : CookingStation(definition),
             duration_(duration) {
         }
 
@@ -145,7 +145,7 @@ namespace kitchen {
         std::uint64_t lastTick_ = 0;
     };
 
-    //ÇĞ²Ë¹¤Î»²Ù×÷========================================================
+    //åˆ‡èœå·¥ä½æ“ä½œ========================================================================
     class CutStation final : public ManualStation {
     public:
         CutStation(
@@ -159,7 +159,7 @@ namespace kitchen {
         void finishWork(Item& item) override;
     };
 
-    //Ë®²Û¹¤Î»²Ù×÷========================================================
+    //æ°´æ§½å·¥ä½æ“ä½œ========================================================================
     class SinkStation final : public ManualStation {
     public:
         SinkStation(
@@ -174,15 +174,15 @@ namespace kitchen {
         void finishWork(Item& item) override;
     };
 
-    //Öó¹øÆô¶¯ºó×Ô¶¯¼Ó¹¤£¬Íæ¼Ò¿ÉÒÔÀë¿ª£¬ÖóÊìºó½øÈëµÈ´ıÈ¡²Í½×¶Î£¬³¬Ê±ºóÉÕ½¹==========
-    class PotStation final : public Station {
+    //ç…®é”…å¯åŠ¨åè‡ªåŠ¨åŠ å·¥ï¼Œç©å®¶å¯ä»¥ç¦»å¼€ï¼Œç…®ç†Ÿåè¿›å…¥ç­‰å¾…å–é¤é˜¶æ®µï¼Œè¶…æ—¶åçƒ§ç„¦==========================
+    class PotStation final : public CookingStation {
     public:
-        //³õÊ¼»¯
+        //åˆå§‹åŒ–
         PotStation(
             const StationDefinition& definition,
             double cookSeconds = 6.0,
             double burnDelaySeconds = 8.0
-        ) : Station(definition),
+        ) : CookingStation(definition),
             cookSeconds_(cookSeconds),
             burnDelaySeconds_(burnDelaySeconds) {
         }
@@ -205,14 +205,14 @@ namespace kitchen {
         std::uint64_t lastTick_ = 0;
     };
 
-    //³ö²Í³É¹¦ºóÍæ¼Ò¿ÕÊÖ£¬Ô­²ÍÅÌ×ªÎª³ö²Í¿ÚÖĞµÄÔàÅÌ
-    class ServingStation final : public Station {
+    //å‡ºé¤æˆåŠŸåç©å®¶ç©ºæ‰‹ï¼ŒåŸé¤ç›˜è½¬ä¸ºå‡ºé¤å£ä¸­çš„è„ç›˜=================================================
+    class ServingStation final : public CookingStation {
     public:
         ServingStation(
             const StationDefinition& definition,
             const RecipeBook& recipes,
             SubmitDishHandler& submitHandler
-        ) : Station(definition),
+        ) : CookingStation(definition),
             recipes_(recipes),
             submitHandler_(submitHandler) {
         }
@@ -222,13 +222,13 @@ namespace kitchen {
     private:
         const RecipeBook& recipes_;
 
-        //³ÖÓĞµÄ»Øµ÷¶ÔÏó
+        //æŒæœ‰çš„å›è°ƒå¯¹è±¡
         SubmitDishHandler& submitHandler_;
     };
 
-    //°´µØÍ¼¶¨Òå´´½¨¹¤Î»£¬ÅäÖÃÎŞĞ§Ê±·µ»Ø nullptr
-    //recipes¡¢submitHandler¡¢cleanPlateCount ±ØĞë±È¹¤Î»´æ»îµÃ¸ü¾Ã
-    std::unique_ptr<Station> makeStation(
+    //æŒ‰åœ°å›¾å®šä¹‰åˆ›å»ºå·¥ä½ï¼Œé…ç½®æ— æ•ˆæ—¶è¿”å› nullptr
+    //recipesã€submitHandlerã€cleanPlateCount å¿…é¡»æ¯”å·¥ä½å­˜æ´»å¾—æ›´ä¹…
+    std::unique_ptr<CookingStation> makeStation(
         const StationDefinition& definition,
         const RecipeBook& recipes,
         SubmitDishHandler& submitHandler,
