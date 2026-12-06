@@ -1,0 +1,185 @@
+#include "order/OrderManager.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+
+namespace kitchen {
+    namespace {
+
+        int roundToInt(double value) {
+            return value < 0.0 ? 0 : static_cast<int>(value + 0.5);
+        }
+
+    }  // namespace
+
+    void OrderManager::configure(const LevelDef& level) {
+        _level = level;
+        reset();
+    }
+
+    void OrderManager::reset() {
+        _orders.clear();
+        _nextOrderId = 1;
+        _score = 0;
+        _completed = 0;
+        _failed = 0;
+        _started = false;
+        _lastElapsed = 0.0;
+        _nextSpawnAt = 0.0;  // 开局第一帧就出单
+        _rngState = 2026u ^ static_cast<std::uint32_t>(_level.index + 1) * 2654435761u;
+    }
+
+    std::uint32_t OrderManager::nextRandom() {
+        std::uint32_t x = _rngState;
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        _rngState = x;
+        return x;
+    }
+
+    int OrderManager::activeCount() const {
+        int count = 0;
+        for (const auto& order : _orders) {
+            if (order.isActive()) {
+                ++count;
+            }
+        }
+        return count;
+    }
+
+    std::vector<const Order*> OrderManager::activeOrders() const {
+        std::vector<const Order*> result;
+        result.reserve(_orders.size());
+        for (const auto& order : _orders) {
+            if (order.isActive()) {
+                result.push_back(&order);
+            }
+        }
+        return result;
+    }
+
+    void OrderManager::spawn() {
+        if (_level.pool.empty()) {
+            return;
+        }
+        const std::size_t index = static_cast<std::size_t>(nextRandom() % _level.pool.size());
+        const OrderRecipeDef& recipe = _level.pool[index];
+
+        _orders.emplace_back(_nextOrderId++, recipe, _level.orderTimeLimit);
+        if (onOrderSpawned) {
+            onOrderSpawned(_orders.back());
+        }
+    }
+
+    void OrderManager::advance(double elapsedSeconds) {
+        if (!_started) {
+            _started = true;
+            _lastElapsed = elapsedSeconds;
+        }
+
+        const double now = elapsedSeconds > _lastElapsed ? elapsedSeconds : _lastElapsed;
+        const double dt = now - _lastElapsed;
+        _lastElapsed = now;
+
+        // 1) 扣时间、判超时
+        for (auto& order : _orders) {
+            if (!order.isActive()) {
+                continue;
+            }
+            order.tick(dt);
+            if (order.remaining() <= 0.0) {
+                order.fail("超时");
+                ++_failed;
+                if (onOrderFailed) {
+                    onOrderFailed(order);
+                }
+            }
+        }
+
+        // 2) 按间隔补单（数量有上限）
+        if (now >= _nextSpawnAt) {
+            if (activeCount() < _level.maxActiveOrders) {
+                spawn();
+            }
+            _nextSpawnAt = now + _level.spawnInterval;
+        }
+    }
+
+    int OrderManager::scoreFor(const Order& order) const {
+        int base = 10;
+        if (const OrderRecipeDef* recipe = findOrderRecipe(_level, order.recipe().id)) {
+            base = recipe->baseScore;
+        }
+        const int bonus = roundToInt(5.0 * order.ratio());
+        return base + bonus;
+    }
+
+    SubmitOutcome OrderManager::submit(const DishResult& dish) {
+        SubmitOutcome outcome;
+        outcome.recipeId = dish.recipeId;
+
+        if (dish.status == DishStatus::EmptyPlate) {
+            outcome.failure = Failure::InvalidDish;
+            outcome.message = "空盘子不能出餐";
+            return outcome;
+        }
+        if (dish.status == DishStatus::Incomplete) {
+            outcome.failure = Failure::InvalidDish;
+            outcome.message = "这道菜还没做完";
+            return outcome;
+        }
+        if (dish.status != DishStatus::Complete) {
+            outcome.failure = Failure::InvalidDish;
+            outcome.message = dish.message.empty() ? "这不是一道能出餐的菜" : dish.message;
+            return outcome;
+        }
+
+        // 同菜品多张订单：剩余时间最少优先；相同则先出的先结算。
+        Order* best = nullptr;
+        for (auto& order : _orders) {
+            if (!order.matches(dish.recipeId)) {
+                continue;
+            }
+            if (best == nullptr || order.remaining() < best->remaining() ||
+                (order.remaining() == best->remaining() && order.id() < best->id())) {
+                best = &order;
+            }
+        }
+
+        if (best == nullptr) {
+            outcome.failure = Failure::NoMatchingOrder;
+            outcome.message = "没有点这道菜的订单";
+            return outcome;
+        }
+
+        const int gained = scoreFor(*best);
+        best->complete();
+        _score += gained;
+        ++_completed;
+
+        outcome.accepted = true;
+        outcome.orderId = best->id();
+        outcome.score = gained;
+        outcome.message = "交付成功 +" + std::to_string(gained);
+        if (onOrderCompleted) {
+            onOrderCompleted(*best);
+        }
+        return outcome;
+    }
+
+    double OrderManager::levelRemaining(double elapsedSeconds) const {
+        const double remaining = _level.timeLimit - elapsedSeconds;
+        return remaining > 0.0 ? remaining : 0.0;
+    }
+
+    bool OrderManager::levelFinished(double elapsedSeconds) const {
+        return elapsedSeconds >= _level.timeLimit;
+    }
+
+    bool OrderManager::passed() const {
+        return _score >= _level.targetScore;
+    }
+
+}  // namespace kitchen

@@ -40,6 +40,9 @@ list(APPEND GAME_SOURCE
      Classes/scene/KitchenScene.cpp
      Classes/ui/MenuScene.cpp
      Classes/ui/PauseLayer.cpp
+     Classes/order/LevelConfig.cpp
+     Classes/order/Order.cpp
+     Classes/order/OrderManager.cpp
      )
 list(APPEND GAME_HEADER
      Classes/AppDelegate.h
@@ -52,6 +55,9 @@ list(APPEND GAME_HEADER
      Classes/common/RecipeDefinitions.h # 菜谱函数在头文件内定义，不需要对应的 .cpp。
      Classes/ui/MenuScene.h
      Classes/ui/PauseLayer.h
+     Classes/order/LevelConfig.h
+     Classes/order/Order.h
+     Classes/order/OrderManager.h
      )
 
 # 下面按目标平台补充程序入口和平台专用文件。
@@ -135,6 +141,9 @@ if(MSVC)
             Classes/scene/KitchenScene.cpp
             Classes/ui/MenuScene.cpp
             Classes/ui/PauseLayer.cpp
+            Classes/order/LevelConfig.cpp
+            Classes/order/Order.cpp
+            Classes/order/OrderManager.cpp
             proj.win32/main.cpp)
 
         get_filename_component(game_cpp_name "${game_cpp}" NAME)
