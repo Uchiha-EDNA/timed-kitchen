@@ -23,7 +23,8 @@
  ****************************************************************************/
 
 #include "AppDelegate.h"
-#include "scene/KitchenScene.h"
+// #include "scene/KitchenScene.h"
+#include "ui/MenuScene.h"
 
 // #define USE_AUDIO_ENGINE 1（音频启用的宏定义，若需要音频可以加）
 // #define USE_SIMPLE_AUDIO_ENGINE 1
@@ -119,7 +120,8 @@ bool AppDelegate::applicationDidFinishLaunching() {
   register_all_packages();
 
   // 创建一个KitchenScene
-  auto scene = KitchenScene::createScene();
+  // auto scene = KitchenScene::createScene();
+  auto scene = MenuScene::createScene();
 
   // 运行厨房的场景
   director->runWithScene(scene);
