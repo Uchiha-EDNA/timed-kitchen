@@ -1,5 +1,4 @@
-#pragma once
-#ifndef KITCHEN_ORDER_LEVEL_CONFIG_H
+ï»¿#ifndef KITCHEN_ORDER_LEVEL_CONFIG_H
 #define KITCHEN_ORDER_LEVEL_CONFIG_H
 
 #include <string>
@@ -7,31 +6,36 @@
 
 namespace kitchen {
 
-    // ¶©µ¥ÀïµÄÒ»µÀ²Ë£ºid ±ØĞëÓë RecipeDefinitions.h ÀïµÄ recipeId Ò»ÖÂ¡£
+    // è®¢å•é‡Œçš„ä¸€é“èœã€‚
+    // id å¿…é¡»ä¸ common/RecipeDefinitions.h é‡Œçš„ recipeId å®Œå…¨ä¸€è‡´ï¼Œ
+    // å¦åˆ™ B çš„ inspectDish æ°¸è¿œå¯¹ä¸ä¸Šï¼Œè®¢å•æ°¸è¿œåŒ¹é…ä¸åˆ°ã€‚
     struct OrderRecipeDef {
         std::string id;        // "salmon" / "salmon_sushi"
-        std::string name;      // ½çÃæÏÔÊ¾
-        std::string steps;     // ¼Ó¹¤ÌáÊ¾
-        int baseScore = 10;    // »ù´¡·Ö
+        std::string name;      // ç•Œé¢æ˜¾ç¤º
+        std::string steps;     // åŠ å·¥æç¤º
+        int baseScore = 10;    // åŸºç¡€åˆ†
     };
 
-    // Ò»¹ØµÄÊıÖµÅäÖÃ¡£
+    // ä¸€å…³çš„æ•°å€¼ä¸èœè°±é…ç½®ã€‚
     struct LevelDef {
         int index = 0;
         std::string id;                 // "level_1"
-        std::string title;              // ¹Ø¿¨Ñ¡ÔñÒ³ÏÔÊ¾
-        double timeLimit = 180.0;       // ¹Ø¿¨×ÜÊ±³¤£¨Ãë£©
-        int targetScore = 80;           // ´ï±ê·Ö
-        int maxActiveOrders = 2;        // Í¬Ê±×î¶à¼¸ÕÅ¶©µ¥
-        double spawnInterval = 8.0;     // Ã¿¸ô¶àÉÙÃë³¢ÊÔ³öÒ»µ¥
-        double orderTimeLimit = 45.0;   // µ¥ÕÅ¶©µ¥µ¹¼ÆÊ±£¨Ãë£©
-        std::vector<OrderRecipeDef> pool;  // ±¾¹Ø¿ÉÄÜ³öÏÖµÄ²Ë
+        std::string title;              // å…³å¡é€‰æ‹©é¡µæ˜¾ç¤º
+        std::string cuisine;            // èœç³»ä¸»é¢˜ï¼Œä¾‹å¦‚â€œæ—¥å¼â€ï¼›çº¯å±•ç¤ºç”¨
+
+        double timeLimit = 180.0;       // å…³å¡æ€»æ—¶é•¿ï¼ˆç§’ï¼‰
+        int targetScore = 80;           // è¾¾æ ‡åˆ†
+        int maxActiveOrders = 2;        // åŒæ—¶æœ€å¤šå‡ å¼ è®¢å•
+        double spawnInterval = 8.0;     // æ¯éš”å¤šå°‘ç§’å°è¯•å‡ºä¸€å•
+        double orderTimeLimit = 45.0;   // å•å¼ è®¢å•å€’è®¡æ—¶ï¼ˆç§’ï¼‰
+
+        std::vector<OrderRecipeDef> pool;  // æœ¬å…³å¯èƒ½å‡ºç°çš„èœ
     };
 
-    // Èı¹ØÅäÖÃ¡£
+    // ä¸‰å…³é…ç½®ã€‚
     std::vector<LevelDef> defaultLevels();
 
-    // °´ id ²é±¾¹Ø²ËÆ×£¬ÕÒ²»µ½·µ»Ø nullptr¡£
+    // æŒ‰ id æŸ¥æœ¬å…³èœè°±ï¼Œæ‰¾ä¸åˆ°è¿”å› nullptrã€‚
     const OrderRecipeDef* findOrderRecipe(const LevelDef& level, const std::string& recipeId);
 
 }  // namespace kitchen

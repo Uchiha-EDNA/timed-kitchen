@@ -43,6 +43,9 @@ list(APPEND GAME_SOURCE
      Classes/order/LevelConfig.cpp
      Classes/order/Order.cpp
      Classes/order/OrderManager.cpp
+     Classes/order/RoundController.cpp
+     Classes/order/OrdersHUD.cpp
+     Classes/order/ResultLayer.cpp
      )
 list(APPEND GAME_HEADER
      Classes/AppDelegate.h
@@ -58,6 +61,9 @@ list(APPEND GAME_HEADER
      Classes/order/LevelConfig.h
      Classes/order/Order.h
      Classes/order/OrderManager.h
+     Classes/order/RoundController.h
+     Classes/order/OrdersHUD.h
+     Classes/order/ResultLayer.h
      )
 
 # 下面按目标平台补充程序入口和平台专用文件。
@@ -144,6 +150,9 @@ if(MSVC)
             Classes/order/LevelConfig.cpp
             Classes/order/Order.cpp
             Classes/order/OrderManager.cpp
+            Classes/order/RoundController.cpp
+            Classes/order/OrdersHUD.cpp
+            Classes/order/ResultLayer.cpp
             proj.win32/main.cpp)
 
         get_filename_component(game_cpp_name "${game_cpp}" NAME)

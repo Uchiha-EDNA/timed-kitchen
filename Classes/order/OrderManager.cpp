@@ -47,7 +47,7 @@ namespace kitchen {
             }
         }
         return count;
-    }
+    }//active订单会有数量限制
 
     std::vector<const Order*> OrderManager::activeOrders() const {
         std::vector<const Order*> result;
@@ -58,7 +58,7 @@ namespace kitchen {
             }
         }
         return result;
-    }
+    }//返回指向active的order的指针的数组，指针可以修改，但是指向的order不可以修改
 
     void OrderManager::spawn() {
         if (_level.pool.empty()) {
@@ -71,9 +71,10 @@ namespace kitchen {
         if (onOrderSpawned) {
             onOrderSpawned(_orders.back());
         }
-    }
+    }//向池子里加入一道菜
 
-    void OrderManager::advance(double elapsedSeconds) {
+    void OrderManager::advance(double elapsedSeconds)//传入当前游戏时间
+    {
         if (!_started) {
             _started = true;
             _lastElapsed = elapsedSeconds;
@@ -111,10 +112,10 @@ namespace kitchen {
         int base = 10;
         if (const OrderRecipeDef* recipe = findOrderRecipe(_level, order.recipe().id)) {
             base = recipe->baseScore;
-        }
-        const int bonus = roundToInt(5.0 * order.ratio());
+        }//基础得分
+        const int bonus = roundToInt(5.0 * order.ratio());//剩余时间附加分
         return base + bonus;
-    }
+    }//计算完成某一道菜的分数
 
     SubmitOutcome OrderManager::submit(const DishResult& dish) {
         SubmitOutcome outcome;

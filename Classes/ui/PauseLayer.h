@@ -3,13 +3,17 @@
 
 #include "cocos2d.h"
 
-class KitchenScene;   // 全局命名空间里的场景类（A 写的）
+class KitchenScene;
+namespace kitchen {
+    class RoundController;
+}
 
-// 游戏内暂停层：右上角“暂停”按钮 + 半透明面板（继续 / 重新开始 / 返回菜单）
 class PauseLayer : public cocos2d::Layer {
 public:
     CREATE_FUNC(PauseLayer);
     bool init() override;
+
+    void bind(kitchen::RoundController* controller);
 
 private:
     void showPausePanel();
@@ -19,6 +23,7 @@ private:
     void onBackToMenu();
     KitchenScene* kitchenScene() const;
 
+    kitchen::RoundController* _controller = nullptr;
     cocos2d::Node* _panel = nullptr;
     cocos2d::EventListenerTouchOneByOne* _maskListener = nullptr;
     bool _paused = false;
