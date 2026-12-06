@@ -1,5 +1,6 @@
 ﻿#include "KitchenScene.h"
 #include "player/Player.h"
+#include <utility>
 
 USING_NS_CC;
 
@@ -44,11 +45,11 @@ bool KitchenScene::init() {
       FileUtils::getInstance()->getStringFromFile( // 读取JSON
           "maps/japanese-kitchen-layout.json");
   auto background =
-      Sprite::create("maps/japanese-kitchen-plates-v2.png"); // 加载厨房地图
+      Sprite::create("maps/japanese-kitchen-no-plates.png"); // 加载厨房地图
   if (!_layout.parse(json, error) || !background) {
     const std::string message =
         !error.empty() ? error
-                       : "Cannot load maps/japanese-kitchen-plates-v2.png";
+                       : "Cannot load maps/japanese-kitchen-no-plates.png";
     CCLOG("Kitchen initialization failed: %s", message.c_str());
     auto label = Label::createWithSystemFont(message, "Arial", 18);
     label->setPosition(center);
@@ -80,6 +81,9 @@ bool KitchenScene::init() {
   _world->addChild(_highlight, 2);
   _player = Player::create();
   _world->addChild(_player, 5);
+
+  _plateView.mount(_world, _player, _layout.height); // 移动玩家，手持盘一起移动
+
   _debug = DrawNode::create(); // 辅助线
   _world->addChild(_debug, 10);
 
@@ -204,7 +208,7 @@ void KitchenScene::refreshTarget() {
   }
   if (selected != _selected) {
     _selected = selected;
-    _hint->setString(selected < 0 // 如果选中的工位发生变化，更新左上角提示
+    _hint->setString(selected < 0
                          ? u8"走近工位并面向它，查看交互提示。"
                          : u8"已选中：" + _layout.stations[selected].label +
                                u8"  |  按 E / F 交互");
@@ -273,8 +277,19 @@ void KitchenScene::interact(kitchen::InteractionAction action) {
     - “玩家真正拿着的那个物品”。
     一起交给 B。
   */
+  if (request.action == kitchen::InteractionAction::PickOrPlace &&
+      _player->heldItem().kind == kitchen::ItemKind::Empty &&
+      _plateView.isEmptySource(request.stationId)) {
+    _hint->setString(u8"这摞盘子已取完。");
+    return;
+  }
   const auto result = _interactionHandler(request, _player->heldItem());
   //
+  if (result.success && _cleanPlateCountProvider) {
+    _plateView.sync(_cleanPlateCountProvider(), request.stationId,
+                    _player->heldItem());
+  }
+
   _hint->setString(result.message.empty()
                        ? (result.success ? u8"操作成功。" : u8"操作失败。")
                        : result.message);
@@ -303,6 +318,9 @@ void KitchenScene::setGameplayPaused(bool paused) {
 void KitchenScene::resetRoundView() {
   if (_player)
     _player->clearHeldItem();
+
+  _plateView.reset(_cleanPlateCountProvider ? _cleanPlateCountProvider() : 0);
+
   resetPlayer();
 } // 只处理 A 这部分视图和玩家状态
 
@@ -313,6 +331,9 @@ void KitchenScene::setStationInteractionHandler(
 } // 保存回调，并没有立即执行它
 // 以后玩家按 E/F，才会在 interact() 中调用
 
+void KitchenScene::setCleanPlateCountProvider(std::function<int()> provider) {
+  _cleanPlateCountProvider = std::move(provider);
+}
 // 保存 C 提供的时间读取函数
 void KitchenScene::setGameFrameProvider(kitchen::GameFrameProvider provider) {
   _frameProvider = std::move(provider);

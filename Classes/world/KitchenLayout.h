@@ -1,4 +1,4 @@
-#ifndef KITCHEN_LAYOUT_H
+ï»¿#ifndef KITCHEN_LAYOUT_H
 #define KITCHEN_LAYOUT_H
 
 #include <string>
@@ -6,32 +6,32 @@
 
 namespace kitchen {
 
-// Ò»¸ö¶şÎ¬µã»òÕß£¡¶şÎ¬·½Ïò£¡
+// ä¸€ä¸ªäºŒç»´ç‚¹æˆ–è€…ï¼äºŒç»´æ–¹å‘ï¼
 struct Point {
-  float x = 0;       // ºá×ø±ê»ò·½ÏòµÄºáÏò·ÖÁ¿
-  float y = 0;       // ×İ×ø±ê»ò·½ÏòµÄ×İÏò·ÖÁ¿
-  Point() = default; // Ä¬ÈÏµÃµ½£¨0£¬0£©
+  float x = 0;       // æ¨ªåæ ‡æˆ–æ–¹å‘çš„æ¨ªå‘åˆ†é‡
+  float y = 0;       // çºµåæ ‡æˆ–æ–¹å‘çš„çºµå‘åˆ†é‡
+  Point() = default; // é»˜è®¤å¾—åˆ°ï¼ˆ0ï¼Œ0ï¼‰
   Point(float px, float py) : x(px), y(py) {}
 };
-// Ò»¸öÖá¶Ô³Æ¾ØĞÎ
+// ä¸€ä¸ªè½´å¯¹ç§°çŸ©å½¢
 struct Box {
   float x = 0;
-  float y = 0;      //(x,y)ÊÇ¾ØĞÎ×óÏÂ½ÇµÄ×ø±ê
-  float width = 0;  // ¿í
-  float height = 0; // ¸ß
+  float y = 0;      //(x,y)æ˜¯çŸ©å½¢å·¦ä¸‹è§’çš„åæ ‡
+  float width = 0;  // å®½
+  float height = 0; // é«˜
 };
-// µØÍ¼ÉÏµÄÒ»¸ö¹¤Î»
+// åœ°å›¾ä¸Šçš„ä¸€ä¸ªå·¥ä½
 struct Station {
-  std::string id; // Î¨Ò»±äÁ¿Ãû£¬riceArea,emptyArea,etc.£¬Çø·ÖÄÄÒ»¸ö¹¤Î»
-  std::string label; // ¸øÍæ¼Ò¿´µÄ
+  std::string id;    // å”¯ä¸€å˜é‡åï¼ŒriceArea,emptyArea,etc.ï¼ŒåŒºåˆ†å“ªä¸€ä¸ªå·¥ä½
+  std::string label; // ç»™ç©å®¶çœ‹çš„
   std::string
-      kind; // ¹¤Î»ÀàĞÍµÄ×Ö·û´®£¬Çø·ÖÊÇÄÄÒ»Àà¹¤Î»£¬±ÈÈçplate_01ºÍ02¶¼ÊÇplate
-  std::string sourceIngredient; // È¡²ÄÇøÌá¹©µÄÊ³²Ä
-  Box bounds;                   // »ù´¡¾ØĞÎµÄ·¶Î§
+      kind; // å·¥ä½ç±»å‹çš„å­—ç¬¦ä¸²ï¼ŒåŒºåˆ†æ˜¯å“ªä¸€ç±»å·¥ä½ï¼Œæ¯”å¦‚plate_01å’Œ02éƒ½æ˜¯plate
+  std::string sourceIngredient; // å–æåŒºæä¾›çš„é£Ÿæ
+  Box bounds;                   // åŸºç¡€çŸ©å½¢çš„èŒƒå›´
   std::vector<Point>
-      outline; // ÓëÌ¨ÃæÍ¸ÊÓĞÎ×´¶ÔÓ¦µÄ¶à±ßĞÎÂÖÀª£¨ÊÕ¼¯µãÁ¬³ÉÏß£©£¬ÓÃÀ´»­Ñ¡¿òµÄ
-  Point interaction; // Íæ¼Ò¿¿½üºó¿ÉÒÔ²Ù×÷Õâ¸ö¹¤Î»µÄµã£¬Ö÷ÒªÊÇ¼ÆËãÍæ¼ÒÊÇ·ñ¿¿½ü
-  Point facing;      // ²Ù×÷Õâ¸ö¹¤Î»ÒªÇóµÄ³¯Ïò
+      outline; // ä¸å°é¢é€è§†å½¢çŠ¶å¯¹åº”çš„å¤šè¾¹å½¢è½®å»“ï¼ˆæ”¶é›†ç‚¹è¿æˆçº¿ï¼‰ï¼Œç”¨æ¥ç”»é€‰æ¡†çš„
+  Point interaction; // ç©å®¶é è¿‘åå¯ä»¥æ“ä½œè¿™ä¸ªå·¥ä½çš„ç‚¹ï¼Œä¸»è¦æ˜¯è®¡ç®—ç©å®¶æ˜¯å¦é è¿‘
+  Point facing;      // æ“ä½œè¿™ä¸ªå·¥ä½è¦æ±‚çš„æœå‘
 };
 
 class KitchenLayout {
@@ -42,14 +42,14 @@ public:
              float radius) const;
   int findStation(Point position, Point facing, float range) const;
 
-  float width = 0; // µØÍ¼Ô­Ê¼µÄ³ß´ç
+  float width = 0; // åœ°å›¾åŸå§‹çš„å°ºå¯¸
   float height = 0;
-  float playerRadius = 18;       // Íæ¼Ò½Åµ×²úÉúÅö×²µÄÔ²°ë¾¶
-  float playerSpeed = 260;       // ÒÆ¶¯ËÙ¶È£¬/¸öµØÍ¼µ¥Î»
-  Point spawn;                   // Íæ¼Ò³öÉúµã
-  std::vector<Point> floor;      // ¿ÉĞĞ×ßÇøÓòµÄ¶à±ßĞÎ¶¥µã
-  std::vector<Box> obstacles;    // ¶îÍâµÄ¾ØĞÎÅö×²Îï
-  std::vector<Station> stations; // ËùÓĞµÄ¹¤Î»´ó¼¯ºÏ£¡
+  float playerRadius = 18;       // ç©å®¶è„šåº•äº§ç”Ÿç¢°æ’çš„åœ†åŠå¾„
+  float playerSpeed = 260;       // ç§»åŠ¨é€Ÿåº¦ï¼Œ/ä¸ªåœ°å›¾å•ä½
+  Point spawn;                   // ç©å®¶å‡ºç”Ÿç‚¹
+  std::vector<Point> floor;      // å¯è¡Œèµ°åŒºåŸŸçš„å¤šè¾¹å½¢é¡¶ç‚¹
+  std::vector<Box> obstacles;    // é¢å¤–çš„çŸ©å½¢ç¢°æ’ç‰©
+  std::vector<Station> stations; // æ‰€æœ‰çš„å·¥ä½å¤§é›†åˆï¼
 };
 
 } // namespace kitchen
