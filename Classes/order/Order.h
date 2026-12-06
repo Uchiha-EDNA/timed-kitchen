@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #ifndef KITCHEN_ORDER_ORDER_H
 #define KITCHEN_ORDER_ORDER_H
 
@@ -14,7 +14,7 @@ namespace kitchen {
         Failed,
     };
 
-    // Ò»ÕÅ¶©µ¥£ºÊ²Ã´²Ë¡¢»¹Ê£¶àÉÙÃë¡¢×îºóÊÇÊ²Ã´½á¾Ö¡£
+    // ä¸€å¼ è®¢å•ï¼šä»€ä¹ˆèœã€è¿˜å‰©å¤šå°‘ç§’ã€æœ€åæ˜¯ä»€ä¹ˆç»“å±€ã€‚
     class Order {
     public:
         Order(int id, const OrderRecipeDef& recipe, double limitSeconds);
@@ -24,7 +24,7 @@ namespace kitchen {
 
         double limit() const { return _limit; }
         double remaining() const { return _remaining; }
-        double ratio() const;  // Ê£Óà±ÈÀı 0~1£¬»­½ø¶ÈÌõÓÃ
+        double ratio() const;  // å‰©ä½™æ¯”ä¾‹ 0~1ï¼Œç”»è¿›åº¦æ¡ç”¨
 
         OrderState state() const { return _state; }
         bool isActive() const { return _state == OrderState::Active; }
@@ -33,7 +33,7 @@ namespace kitchen {
 
         void tick(double dt);
 
-        // ÕâÕÅ¶©µ¥Òª²»ÒªÕâµÀ²Ë£¨Ö»ÓĞ»î¶¯ÖĞµÄ¶©µ¥²ÅÆ¥Åä£©¡£
+        // è¿™å¼ è®¢å•è¦ä¸è¦è¿™é“èœï¼ˆåªæœ‰æ´»åŠ¨ä¸­çš„è®¢å•æ‰åŒ¹é…ï¼‰ã€‚
         bool matches(const std::string& recipeId) const;
 
         void complete();

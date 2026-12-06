@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #ifndef KITCHEN_ORDER_ORDER_MANAGER_H
 #define KITCHEN_ORDER_ORDER_MANAGER_H
 
@@ -13,26 +13,26 @@
 
 namespace kitchen {
 
-    // Ò»´Î½»¸¶ÅĞ¶¨µÄ½á¹û¡£
+    // ä¸€æ¬¡äº¤ä»˜åˆ¤å®šçš„ç»“æœã€‚
     struct SubmitOutcome {
         bool accepted = false;
         int orderId = -1;
         int score = 0;
         std::string recipeId;
         Failure failure = Failure::None;
-        std::string message;  // ÖĞÎÄÌáÊ¾£¬Ö±½ÓÏÔÊ¾
+        std::string message;  // ä¸­æ–‡æç¤ºï¼Œç›´æ¥æ˜¾ç¤º
     };
 
-    // ¶©µ¥³Ø + ½»¸¶Æ¥Åä + ¼Æ·Ö¡£´¿ C++£¬²»ÒÀÀµÒıÇæ¡£
+    // è®¢å•æ±  + äº¤ä»˜åŒ¹é… + è®¡åˆ†ã€‚çº¯ C++ï¼Œä¸ä¾èµ–å¼•æ“ã€‚
     class OrderManager {
     public:
         void configure(const LevelDef& level);
         void reset();
 
-        // Ã¿Ö¡µ÷ÓÃ£¬´«Èë¡°µ±Ç°ÓÎÏ·Ê±¼ä£¨Ãë£©¡±¡£
+        // æ¯å¸§è°ƒç”¨ï¼Œä¼ å…¥â€œå½“å‰æ¸¸æˆæ—¶é—´ï¼ˆç§’ï¼‰â€ã€‚
         void advance(double elapsedSeconds);
 
-        // ½»¸¶ÅĞ¶¨¡£Ö»ÈÏ DishStatus::Complete¡£
+        // äº¤ä»˜åˆ¤å®šã€‚åªè®¤ DishStatus::Completeã€‚
         SubmitOutcome submit(const DishResult& dish);
 
         const std::vector<Order>& orders() const { return _orders; }
@@ -48,7 +48,7 @@ namespace kitchen {
         bool levelFinished(double elapsedSeconds) const;
         bool passed() const;
 
-        // ÊÂ¼ş£ºHUD ¶©ÔÄ£¬ÓÃÀ´µ¯ÌáÊ¾¡¢Ë¢ĞÂ¿¨Æ¬¡£
+        // äº‹ä»¶ï¼šHUD è®¢é˜…ï¼Œç”¨æ¥å¼¹æç¤ºã€åˆ·æ–°å¡ç‰‡ã€‚
         std::function<void(const Order&)> onOrderSpawned;
         std::function<void(const Order&)> onOrderCompleted;
         std::function<void(const Order&)> onOrderFailed;

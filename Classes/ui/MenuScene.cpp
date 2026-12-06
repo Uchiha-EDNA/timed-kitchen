@@ -1,10 +1,11 @@
-#include "order/LevelConfig.h"
+ï»¿#include "order/LevelConfig.h"
 #include "order/OrdersHUD.h"
 #include "order/RoundController.h"
 #include "ui/MenuScene.h"
 #include <string>
-#include "scene/KitchenScene.h"   // µÚÒ»¹ØÒª½ø A µÄ³¡¾°
+#include "scene/KitchenScene.h"   // ç¬¬ä¸€å…³è¦è¿› A çš„åœºæ™¯
 #include "ui/PauseLayer.h"
+#include "order/BackendHost.h"
 
 USING_NS_CC;
 
@@ -36,19 +37,19 @@ void MenuScene::showStartPage() {
     clearPage();
     const Size size = Director::getInstance()->getVisibleSize();
 
-    auto title = Label::createWithSystemFont("ÏÞÊ±²ÍÌü", kFont, 72);
+    auto title = Label::createWithSystemFont("é™æ—¶é¤åŽ…", kFont, 72);
     title->setPosition(Vec2(size.width * 0.5f, size.height * 0.68f));
     _page->addChild(title);
 
     auto startItem = MenuItemLabel::create(
-        Label::createWithSystemFont("¿ªÊ¼ÓÎÏ·", kFont, 40),
+        Label::createWithSystemFont("å¼€å§‹æ¸¸æˆ", kFont, 40),
         [this](Ref*) { showLevelPage(); });
     auto menu = Menu::create(startItem, nullptr);
     menu->setPosition(Vec2(size.width * 0.5f, size.height * 0.36f));
     _page->addChild(menu);
 
     auto quitItem = MenuItemLabel::create(
-        Label::createWithSystemFont("ÍË³ö", kFont, 24),
+        Label::createWithSystemFont("é€€å‡º", kFont, 24),
         [](Ref*) { Director::getInstance()->end(); });
     auto quitMenu = Menu::create(quitItem, nullptr);
     quitMenu->setPosition(Vec2(size.width * 0.5f, size.height * 0.20f));
@@ -59,7 +60,7 @@ void MenuScene::showLevelPage() {
     clearPage();
     const Size size = Director::getInstance()->getVisibleSize();
 
-    auto title = Label::createWithSystemFont("Ñ¡Ôñ¹Ø¿¨", kFont, 52);
+    auto title = Label::createWithSystemFont("é€‰æ‹©å…³å¡", kFont, 52);
     title->setPosition(Vec2(size.width * 0.5f, size.height * 0.78f));
     _page->addChild(title);
 
@@ -67,7 +68,7 @@ void MenuScene::showLevelPage() {
     menu->setPosition(Vec2(size.width * 0.5f, size.height * 0.50f));
     for (int i = 0; i < 3; ++i) {
         const int index = i;
-        auto label = Label::createWithSystemFont("µÚ " + std::to_string(i + 1) + " ¹Ø", kFont, 32);
+        auto label = Label::createWithSystemFont("ç¬¬ " + std::to_string(i + 1) + " å…³", kFont, 32);
         auto item = MenuItemLabel::create(label, [this, index](Ref*) { enterLevel(index); });
         menu->addChild(item);
     }
@@ -75,7 +76,7 @@ void MenuScene::showLevelPage() {
     _page->addChild(menu);
 
     auto backItem = MenuItemLabel::create(
-        Label::createWithSystemFont("·µ»Ø", kFont, 22),
+        Label::createWithSystemFont("è¿”å›ž", kFont, 22),
         [this](Ref*) { showStartPage(); });
     auto backMenu = Menu::create(backItem, nullptr);
     backMenu->setPosition(Vec2(80.f, 40.f));
@@ -91,11 +92,15 @@ void MenuScene::enterLevel(int index) {
     cocos2d::Scene* rawScene = KitchenScene::createScene();
     auto* scene = static_cast<KitchenScene*>(rawScene);
 
-    // 1) Ê±ÖÓÓë¹æÔò
+    // 1) æ—¶é’Ÿä¸Žè§„åˆ™
     auto* controller = kitchen::RoundController::create(scene, levels[index]);
     rawScene->addChild(controller, 900);
 
-    // 2) ½çÃæ
+    // 2) B çš„åŠ å·¥ç³»ç»Ÿï¼ˆå¿…é¡»æ—©äºŽ startRoundï¼Œå› ä¸ºå®ƒè¦è¢« resetï¼‰
+    auto* backendHost = BackendHost::create(scene, controller);
+    rawScene->addChild(backendHost, 850);
+
+    // 3) ç•Œé¢
     auto* hud = kitchen::OrdersHUD::create();
     hud->bind(controller);
     rawScene->addChild(hud, 1000);
@@ -104,7 +109,7 @@ void MenuScene::enterLevel(int index) {
     pauseLayer->bind(controller);
     rawScene->addChild(pauseLayer, 1100);
 
-    // 3) ¿ª¾Ö
+    // 4) å¼€å±€ï¼šä¼šä¾æ¬¡åš reset åŽç«¯ã€æ¸…ç©ºè®¢å•ã€é‡ç½®è§’è‰²è§†å›¾
     controller->startRound();
 
     Director::getInstance()->replaceScene(TransitionFade::create(0.3f, rawScene));

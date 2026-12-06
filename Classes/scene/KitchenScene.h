@@ -20,6 +20,7 @@ public:
   void setStationInteractionHandler(kitchen::InteractionHandler handler);
   void setGameFrameProvider(kitchen::GameFrameProvider provider);
   const kitchen::KitchenLayout& layout() const { return _layout; }
+  int selectedStation() const { return _selected; }   // C 用来告诉 B 玩家当前站哪个工位
   CREATE_FUNC(KitchenScene);
 
 private:
