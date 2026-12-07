@@ -3,9 +3,10 @@
 
 #include "cocos2d.h"
 #include "common/KitchenContracts.h"
+#include "cooking/CookingProgressView.h"
+#include "order/LevelConfig.h"
 #include "scene/PlateStackView.h"
 #include "world/KitchenLayout.h"
-#include "cooking/CookingProgressView.h"
 #include <array>
 #include <functional>
 #include <set>
@@ -15,6 +16,7 @@ class Player;
 class KitchenScene : public cocos2d::Scene {
 public:
   static cocos2d::Scene *createScene();
+  static KitchenScene *createForStage(const kitchen::KitchenStage &stage);
   bool init() override;
   void update(float dt) override;
   void setGameplayPaused(bool paused);
@@ -31,8 +33,7 @@ public:
   // 由后台提供工位状态查询函数，以及红条持续时间。
   void setStationSnapshotProvider(
       kitchen::CookingProgressView::SnapshotProvider provider,
-      double burnWarningSeconds
-  );
+      double burnWarningSeconds);
 
   const kitchen::KitchenLayout &layout() const { return _layout; }
   int selectedStation() const {
@@ -41,6 +42,7 @@ public:
   CREATE_FUNC(KitchenScene);
 
 private:
+  bool initForStage(const kitchen::KitchenStage &stage);
   void onKeyPressed(cocos2d::EventKeyboard::KeyCode key);
   void refreshTarget();
   void refreshDebug();
@@ -49,7 +51,7 @@ private:
   // 刷新全部加工工位的进度和状态图标。
   void refreshCookingProgress();
 
-  kitchen::CookingProgressView* _cookingProgressView = nullptr;
+  kitchen::CookingProgressView *_cookingProgressView = nullptr;
   kitchen::CookingProgressView::SnapshotProvider _stationSnapshotProvider;
 
   double _burnWarningSeconds = 5.0;

@@ -3,6 +3,7 @@
 
 #include "cocos2d.h"
 #include "common/KitchenContracts.h"
+#include "order/LevelConfig.h"
 #include <array>
 
 // 玩家节点的位置表示脚底中心，四张人物图片共用同一个移动位置。
@@ -10,6 +11,7 @@ class Player : public cocos2d::Node { // 继承Node
 public:
   // 预先加载四个方向的图片，移动时只切换显示，不反复读取文件。
   bool init() override;
+  static Player *createForStage(const kitchen::KitchenStage &stage);
 
   // 根据移动方向同时更新交互朝向、人物图片和脚边箭头。
   void setFacing(cocos2d::Vec2 direction);
@@ -36,7 +38,11 @@ public:
 private:
   // 数组下标分别对应正面、背面、左侧图、右侧图。
   enum ViewIndex { FrontView, BackView, LeftView, RightView, ViewCount };
+  bool initForStage(const kitchen::KitchenStage &stage);
   void showView(ViewIndex index);
+
+  std::array<cocos2d::Vec2, ViewCount> _heldOffsets{};
+  std::array<int, ViewCount> _heldLayers{};
 
   cocos2d::Node *_heldItemAnchor = nullptr;
   kitchen::Item _heldItem;                     // 玩家当前持物

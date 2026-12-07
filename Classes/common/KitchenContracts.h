@@ -12,8 +12,8 @@
 // 这里定义数据和接口；具体的切配、煮饭、洗盘、订单功能仍需各成员实现。
 namespace kitchen {
 
-// 食材种类：三文鱼和米饭，None 表示没有食材种类。
-enum class IngredientId { None, Salmon, Rice };
+// 食材种类，None 表示没有指定种类。
+enum class IngredientId { None, Salmon, Rice, Beef, Chicken, Bread };
 
 // 食材加工状态依次表示：原料、已切配、已煮熟、已烧焦
 enum class IngredientState { Raw, Cut, Cooked, Burnt };
@@ -40,7 +40,6 @@ struct Item {
 };
 
 // 工位类型名称与地图 JSON 的 kind 保持一致。
-// 空台、垃圾桶、出餐口、三文鱼取材区、米饭取材区、水槽、砧板、餐盘区、煮锅。
 enum class StationKind {
   emptyArea,
   bin,
@@ -50,7 +49,14 @@ enum class StationKind {
   sinkArea,
   cutArea,
   plate,
-  potArea
+  potArea,
+  beefArea,
+  chickenArea,
+  breadArea,
+  fryingPan,
+  deepFryer,
+  cup,
+  beverageArea
 };
 
 // A->B的工位定义

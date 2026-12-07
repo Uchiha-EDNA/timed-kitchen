@@ -1,4 +1,5 @@
 ﻿#include "KitchenScene.h"
+#include "common/KitchenBridge.h"
 #include "player/Player.h"
 #include <utility>
 
@@ -28,34 +29,35 @@ void drawStationOutline(DrawNode *node, const kitchen::Station &station,
 }
 } // namespace
 
-// AppDelegate 就是通过它创建当前游戏画面的
-// 调用宏生成的 KitchenScene::create()，返回初始化好的厨房场景
 Scene *KitchenScene::createScene() { return KitchenScene::create(); }
 
-// 搭建场景
-bool KitchenScene::init() {
+KitchenScene *KitchenScene::createForStage(const kitchen::KitchenStage &stage) {
+  auto *scene = new KitchenScene();
+  if (scene->initForStage(stage)) {
+    scene->autorelease();
+    return scene;
+  }
+  delete scene;
+  return nullptr;
+}
+
+bool KitchenScene::init() { return initForStage(kitchen::japaneseKitchen()); }
+
+bool KitchenScene::initForStage(const kitchen::KitchenStage &stage) {
   if (!Scene::init())
     return false;
   const auto visible = Director::getInstance()->getVisibleSize();
   const auto origin = Director::getInstance()->getVisibleOrigin();
   const auto center = origin + Vec2(visible.width / 2, visible.height / 2);
-  // 1、读取资源
+  // 当前关卡提供地图图片和地图数据。
   std::string error;
-  const std::string json =
-      FileUtils::getInstance()->getStringFromFile( // 读取JSON
-          "maps/japanese-kitchen-layout.json");
-  auto background =
-      Sprite::create("maps/japanese-kitchen-no-plates.png"); // 加载厨房地图
-  if (!_layout.parse(json, error) || !background) {
-    const std::string message =
-        !error.empty() ? error
-                       : "Cannot load maps/japanese-kitchen-no-plates.png";
-    CCLOG("Kitchen initialization failed: %s", message.c_str());
-    auto label = Label::createWithSystemFont(message, "Arial", 18);
-    label->setPosition(center);
-    label->setWidth(visible.width - 60);
-    addChild(label);
-    return true;
+  const auto json = FileUtils::getInstance()->getStringFromFile(stage.layout);
+  auto background = Sprite::create(stage.background);
+  std::vector<kitchen::StationDefinition> definitions;
+  if (!_layout.parse(json, error) || !background ||
+      !kitchen::makeStationDefinitions(_layout, definitions, error)) {
+    CCLOG("厨房地图加载失败：%s，%s", stage.background.c_str(), error.c_str());
+    return false;
   }
 
   // 2、建立地图坐标
@@ -79,11 +81,12 @@ bool KitchenScene::init() {
   // 背景 → 高亮 → 玩家 → 调试线
   _highlight = DrawNode::create(); // 黄色高亮
   _world->addChild(_highlight, 2);
-  _player = Player::create();
+  _player = Player::createForStage(stage);
+  if (!_player)
+    return false;
   _world->addChild(_player, 5);
 
-  _plateView.mount(_world, _player->getHeldItemAnchor(),
-                   _layout.height); // 移动玩家，手持盘一起移动
+  _plateView.mount(_world, _player->getHeldItemAnchor(), _layout);
 
   _debug = DrawNode::create(); // 辅助线
   _world->addChild(_debug, 10);

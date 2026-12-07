@@ -15,10 +15,18 @@ inline const char *texturePath(const Ingredient &ingredient) {
   };
   static constexpr Mapping textures[] = {
       {IngredientId::Rice, IngredientState::Raw, "ingredients/rice-raw.png"},
-      {IngredientId::Rice, IngredientState::Cooked, "ingredients/rice-cooked.png"},
-      {IngredientId::Rice, IngredientState::Burnt, "ingredients/rice-burnt.png"},
-      {IngredientId::Salmon, IngredientState::Raw, "ingredients/salmon-raw.png"},
-      {IngredientId::Salmon, IngredientState::Cut, "ingredients/salmon-cut.png"},
+      {IngredientId::Rice, IngredientState::Cooked,
+       "ingredients/rice-cooked.png"},
+      {IngredientId::Rice, IngredientState::Burnt,
+       "ingredients/rice-burnt.png"},
+      {IngredientId::Salmon, IngredientState::Raw,
+       "ingredients/salmon-raw.png"},
+      {IngredientId::Salmon, IngredientState::Cut,
+       "ingredients/salmon-cut.png"},
+      {IngredientId::Beef, IngredientState::Raw, "ingredients/beef-raw.png"},
+      {IngredientId::Chicken, IngredientState::Raw,
+       "ingredients/chicken-raw.png"},
+      {IngredientId::Bread, IngredientState::Raw, "ingredients/bread.png"},
   };
   for (const auto &entry : textures) {
     if (entry.id == ingredient.id && entry.state == ingredient.state)
@@ -29,7 +37,7 @@ inline const char *texturePath(const Ingredient &ingredient) {
 
 // 沿用 Sprite::create 的相对资源路径和贴图缓存，统一缩放以保留长宽比。
 inline cocos2d::Sprite *createFitted(const Ingredient &ingredient,
-                                    const cocos2d::Size &limit) {
+                                     const cocos2d::Size &limit) {
   const char *path = texturePath(ingredient);
   if (!path)
     return nullptr;

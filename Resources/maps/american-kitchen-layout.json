@@ -1,0 +1,608 @@
+{
+  "image_size": [
+    1536,
+    1024
+  ],
+  "spawn": [
+    764,
+    643
+  ],
+  "floor": [
+    [
+      226,
+      396
+    ],
+    [
+      1260,
+      396
+    ],
+    [
+      1364,
+      798
+    ],
+    [
+      166,
+      798
+    ]
+  ],
+  "obstacles": [
+    [
+      493,
+      396,
+      135,
+      199
+    ],
+    [
+      870,
+      573,
+      163,
+      225
+    ]
+  ],
+  "stations": [
+    {
+      "id": "beefArea",
+      "label": "牛肉取料区",
+      "kind": "beefArea",
+      "bounds": [
+        48,
+        344,
+        163,
+        110
+      ],
+      "interaction": [
+        250,
+        420
+      ],
+      "facing": [
+        -1,
+        0
+      ],
+      "outline": [
+        [
+          76,
+          344
+        ],
+        [
+          210,
+          344
+        ],
+        [
+          190,
+          454
+        ],
+        [
+          48,
+          454
+        ]
+      ],
+      "source_ingredient": "beef"
+    },
+    {
+      "id": "chickenArea",
+      "label": "鸡肉取料区",
+      "kind": "chickenArea",
+      "bounds": [
+        24,
+        450,
+        167,
+        115
+      ],
+      "interaction": [
+        238,
+        512
+      ],
+      "facing": [
+        -1,
+        0
+      ],
+      "outline": [
+        [
+          49,
+          450
+        ],
+        [
+          191,
+          450
+        ],
+        [
+          172,
+          565
+        ],
+        [
+          24,
+          565
+        ]
+      ],
+      "source_ingredient": "chicken"
+    },
+    {
+      "id": "breadArea",
+      "label": "面包胚取料区",
+      "kind": "breadArea",
+      "bounds": [
+        5,
+        562,
+        168,
+        118
+      ],
+      "interaction": [
+        225,
+        622
+      ],
+      "facing": [
+        -1,
+        0
+      ],
+      "outline": [
+        [
+          26,
+          562
+        ],
+        [
+          173,
+          562
+        ],
+        [
+          155,
+          680
+        ],
+        [
+          5,
+          680
+        ]
+      ],
+      "source_ingredient": "bread"
+    },
+    {
+      "id": "fryingPan",
+      "label": "左煎锅",
+      "kind": "fryingPan",
+      "bounds": [
+        891,
+        207,
+        126,
+        104
+      ],
+      "interaction": [
+        953,
+        426
+      ],
+      "facing": [
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "fryingPan_02",
+      "label": "右煎锅",
+      "kind": "fryingPan",
+      "bounds": [
+        1017,
+        207,
+        128,
+        104
+      ],
+      "interaction": [
+        1079,
+        426
+      ],
+      "facing": [
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "deepFryer",
+      "label": "左炸锅",
+      "kind": "deepFryer",
+      "bounds": [
+        303,
+        797,
+        162,
+        111
+      ],
+      "interaction": [
+        385,
+        770
+      ],
+      "facing": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "deepFryer_02",
+      "label": "右炸锅",
+      "kind": "deepFryer",
+      "bounds": [
+        465,
+        797,
+        156,
+        111
+      ],
+      "interaction": [
+        545,
+        770
+      ],
+      "facing": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "cup",
+      "label": "杯子",
+      "kind": "cup",
+      "bounds": [
+        1176,
+        798,
+        175,
+        123
+      ],
+      "interaction": [
+        1248,
+        768
+      ],
+      "facing": [
+        0,
+        1
+      ],
+      "outline": [
+        [
+          1176,
+          798
+        ],
+        [
+          1326,
+          798
+        ],
+        [
+          1351,
+          921
+        ],
+        [
+          1194,
+          921
+        ]
+      ]
+    },
+    {
+      "id": "beverageArea",
+      "label": "饮料机",
+      "kind": "beverageArea",
+      "bounds": [
+        1280,
+        245,
+        129,
+        170
+      ],
+      "interaction": [
+        1247,
+        434
+      ],
+      "facing": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "bin",
+      "label": "垃圾桶",
+      "kind": "bin",
+      "bounds": [
+        228,
+        213,
+        146,
+        111
+      ],
+      "interaction": [
+        304,
+        425
+      ],
+      "facing": [
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "sinkArea",
+      "label": "北侧水槽",
+      "kind": "sinkArea",
+      "bounds": [
+        499,
+        309,
+        133,
+        109
+      ],
+      "interaction": [
+        654,
+        442
+      ],
+      "facing": [
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "sinkArea_02",
+      "label": "南侧水槽",
+      "kind": "sinkArea",
+      "bounds": [
+        878,
+        681,
+        150,
+        116
+      ],
+      "interaction": [
+        1061,
+        744
+      ],
+      "facing": [
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "plate_01",
+      "label": "北侧取盘台",
+      "kind": "plate",
+      "bounds": [
+        493,
+        415,
+        135,
+        110
+      ],
+      "interaction": [
+        654,
+        515
+      ],
+      "facing": [
+        -1,
+        0
+      ],
+      "item_display": [
+        562,
+        484,
+        36
+      ]
+    },
+    {
+      "id": "plate_02",
+      "label": "南侧取盘台",
+      "kind": "plate",
+      "bounds": [
+        873,
+        573,
+        142,
+        110
+      ],
+      "interaction": [
+        1054,
+        624
+      ],
+      "facing": [
+        -1,
+        0
+      ],
+      "item_display": [
+        944,
+        637,
+        36
+      ]
+    },
+    {
+      "id": "servingArea",
+      "label": "出餐口",
+      "kind": "servingArea",
+      "bounds": [
+        1345,
+        432,
+        170,
+        198
+      ],
+      "interaction": [
+        1260,
+        535
+      ],
+      "facing": [
+        1,
+        0
+      ],
+      "outline": [
+        [
+          1345,
+          432
+        ],
+        [
+          1438,
+          432
+        ],
+        [
+          1515,
+          613
+        ],
+        [
+          1412,
+          630
+        ]
+      ],
+      "item_display": [
+        1431,
+        533,
+        25
+      ]
+    },
+    {
+      "id": "emptyArea_01",
+      "label": "后方空台一",
+      "kind": "emptyArea",
+      "bounds": [
+        367,
+        212,
+        142,
+        102
+      ],
+      "interaction": [
+        430,
+        426
+      ],
+      "facing": [
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "emptyArea_02",
+      "label": "后方空台二",
+      "kind": "emptyArea",
+      "bounds": [
+        628,
+        212,
+        132,
+        102
+      ],
+      "interaction": [
+        693,
+        426
+      ],
+      "facing": [
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "emptyArea_03",
+      "label": "后方空台三",
+      "kind": "emptyArea",
+      "bounds": [
+        760,
+        212,
+        132,
+        102
+      ],
+      "interaction": [
+        826,
+        426
+      ],
+      "facing": [
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "emptyArea_04",
+      "label": "后方空台四",
+      "kind": "emptyArea",
+      "bounds": [
+        1143,
+        212,
+        132,
+        102
+      ],
+      "interaction": [
+        1203,
+        426
+      ],
+      "facing": [
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "emptyArea_05",
+      "label": "左侧下方空台",
+      "kind": "emptyArea",
+      "bounds": [
+        0,
+        680,
+        160,
+        117
+      ],
+      "interaction": [
+        209,
+        739
+      ],
+      "facing": [
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "emptyArea_06",
+      "label": "前方空台一",
+      "kind": "emptyArea",
+      "bounds": [
+        140,
+        798,
+        160,
+        122
+      ],
+      "interaction": [
+        227,
+        767
+      ],
+      "facing": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "emptyArea_07",
+      "label": "前方空台二",
+      "kind": "emptyArea",
+      "bounds": [
+        621,
+        798,
+        136,
+        121
+      ],
+      "interaction": [
+        685,
+        767
+      ],
+      "facing": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "emptyArea_08",
+      "label": "前方空台三",
+      "kind": "emptyArea",
+      "bounds": [
+        757,
+        798,
+        136,
+        121
+      ],
+      "interaction": [
+        813,
+        767
+      ],
+      "facing": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "emptyArea_09",
+      "label": "前方空台四",
+      "kind": "emptyArea",
+      "bounds": [
+        1038,
+        798,
+        155,
+        121
+      ],
+      "interaction": [
+        1109,
+        767
+      ],
+      "facing": [
+        0,
+        1
+      ]
+    }
+  ]
+}

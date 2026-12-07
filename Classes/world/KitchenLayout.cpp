@@ -169,6 +169,21 @@ bool KitchenLayout::parse(const std::string &json, std::string &error) {
                          {b.x, b.y + b.height}};
     }
 
+    if (value.HasMember("item_display")) {
+      const auto &display = value["item_display"];
+      if (!display.IsArray() || display.Size() != 3 || !display[0].IsNumber() ||
+          !display[1].IsNumber() || !display[2].IsNumber())
+        return fail("工位物品显示参数应包含横坐标、纵坐标和半径");
+      const float x = display[0].GetFloat();
+      const float y = display[1].GetFloat();
+      const float radius = display[2].GetFloat();
+      if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(radius) ||
+          x < 0 || x > next.width || y < 0 || y > next.height || radius <= 0)
+        return fail("工位物品显示的位置或半径无效");
+      station.itemDisplay = Point(x, next.height - y);
+      station.itemRadius = radius;
+    }
+
     station.interaction = point(value["interaction"]);
     station.facing = // 检查工位朝向是否是零向量，并进行归一化
         Point(value["facing"][0].GetFloat(), -value["facing"][1].GetFloat());

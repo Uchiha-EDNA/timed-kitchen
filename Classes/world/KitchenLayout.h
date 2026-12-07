@@ -30,6 +30,8 @@ struct Station {
   Box bounds;                   // 基础矩形的范围
   std::vector<Point>
       outline; // 与台面透视形状对应的多边形轮廓（收集点连成线），用来画选框的
+  Point itemDisplay;    // 可选的物品绘制位置，使用地图坐标。
+  float itemRadius = 0; // 大于零时使用绘制位置与半径。
   Point interaction; // 玩家靠近后可以操作这个工位的点，主要是计算玩家是否靠近
   Point facing;      // 操作这个工位要求的朝向
 };

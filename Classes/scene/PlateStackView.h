@@ -6,15 +6,22 @@
 #include "world/KitchenLayout.h"
 #include <cstddef>
 #include <string>
+#include <vector>
 // 定义了一个负责显示餐盘的类：在地图上画两堆干净盘，也在厨师身上画手持盘
 //  把共用库存画成两个盘堆，并在角色身上显示实际持有的餐盘。
 class PlateStackView {
 public:
   // 把绘图节点挂到厨师和地图上
   void mount(cocos2d::Node *world, cocos2d::Node *heldItemAnchor,
-             float mapHeight) {
-    _mapHeight = mapHeight;                // 保存地图高度，用来转换地图的纵坐标
-    _stacks = cocos2d::DrawNode::create(); // 用来画地图上的两堆盘子
+             const kitchen::KitchenLayout &layout) {
+    for (const auto &station : layout.stations) {
+      if (station.kind == "plate") {
+        const float radius =
+            station.itemRadius > 0 ? station.itemRadius : 34.0f;
+        _plateStacks.push_back({station.id, stationCenter(station), radius, 0});
+      }
+    }
+    _stacks = cocos2d::DrawNode::create();    // 用来画地图上的两堆盘子
     _counterPlates = cocos2d::Node::create(); // 集中管理台面餐盘图形的父节点
     // 放盘子相当于把那只盘子的图形添加到这个父节点下面，同时用emptyArea的编号识别
     _heldVisual = cocos2d::DrawNode::create(); // 用来显示厨师手上的食材或盘子
@@ -24,13 +31,14 @@ public:
     world->addChild(_counterPlates, 1);
     heldItemAnchor->addChild(
         _heldVisual); // 使用角色自己的坐标，角色移动时盘子会一起移动
-    // 1 和 3
-    // 是节点在各自父节点下的绘制层级。它们用于和同一个父节点下的其他子节点排前后
+    // 每个节点的层级相对于各自的父节点。
   }
   // cleanPlateCount 接收加工系统提供的干净盘总数
   void reset(int cleanPlateCount) { // 根据有的干净盘子数量重新分堆
-    _shown[0] = (cleanPlateCount + 1) / 2;
-    _shown[1] = cleanPlateCount / 2;
+    const int count = static_cast<int>(_plateStacks.size());
+    for (int i = 0; i < count; ++i)
+      _plateStacks[i].shown =
+          cleanPlateCount / count + (i < cleanPlateCount % count);
     redrawStacks();                     // 根据分好的数画盘堆
     refreshHeldVisual(kitchen::Item{}); // 默认空物品刷新
     if (_counterPlates) {
@@ -46,25 +54,21 @@ public:
 
     if (auto *oldPlate = _counterPlates->getChildByName(station.id))
       _counterPlates->removeChild(oldPlate);
+    const auto center = stationCenter(station);
+    if (item.kind == kitchen::ItemKind::Ingredient) {
+      auto *ingredient = kitchen::ingredientSprites::createFitted(
+          item.ingredient, cocos2d::Size(48.0f, 36.0f));
+      if (ingredient) {
+        ingredient->setName(station.id);
+        ingredient->setPosition(center);
+        _counterPlates->addChild(ingredient);
+      }
+      return;
+    }
     if (item.kind != kitchen::ItemKind::Plate)
       return;
 
-    // 已解析的台面轮廓使用地图坐标。取顶点平均值，盘子落在台面中间。
-    cocos2d::Vec2 center(station.bounds.x + station.bounds.width / 2.0f,
-                         station.bounds.y + station.bounds.height / 2.0f);
-    // 有台面轮廓时，用顶点的平均坐标作为盘子中心
-    if (!station.outline.empty()) {
-      center = cocos2d::Vec2::ZERO;
-      for (const auto &vertex : station.outline)
-        center += cocos2d::Vec2(vertex.x, vertex.y);
-      center *= 1.0f / static_cast<float>(station.outline.size());
-    }
-    float radius = 28.0f;
-    if (station.kind == "servingArea") {
-      // 当前日式地图的木托盘中心，纵坐标从图片坐标转换为地图坐标。
-      center = cocos2d::Vec2(1450.0f, _mapHeight - 487.0f);
-      radius = 23.0f;
-    }
+    const float radius = station.itemRadius > 0 ? station.itemRadius : 28.0f;
     auto *plate = cocos2d::DrawNode::create();
     plate->setName(station.id);
     plate->setPosition(center);
@@ -107,43 +111,51 @@ public:
 
   // 查询当前盘堆是否已空
   bool isEmptySource(const std::string &stationId) const {
-    const int index = stackIndex(stationId); // 将工位编号转化为_shown的数组下标
-    return index >= 0 && _shown[index] == 0;
+    for (const auto &stack : _plateStacks) {
+      if (stack.stationId == stationId)
+        return stack.shown == 0;
+    }
+    return false;
   }
 
-  // 交互成功后，用加工系统实际产生的库存变化更新画面。
+  // 只在实际取盘或归还后更新对应的盘堆。
   void sync(int stockPlateCount, const std::string &stationId,
             const kitchen::Item &heldItem) {
-    // 水槽和台面的拾取、放置也需要更新厨师手里的盘子。
     refreshHeldVisual(heldItem);
-
-    // 只有取盘口的交互才更新盘堆数量。
-    const int stationIndex = stackIndex(stationId);
-    if (stationIndex < 0)
+    int displayed = 0;
+    for (const auto &stack : _plateStacks)
+      displayed += stack.shown;
+    const int change = stockPlateCount - displayed;
+    if (change == 0)
       return;
-
-    const int change = stockPlateCount - (_shown[0] + _shown[1]);
-    if (change != 0) {
-      // 每次取盘或还盘只更新当前操作的那一摞。
-      _shown[stationIndex] += change;
-      redrawStacks();
-    } else if (change < 0) {
-      const int requested = -change;
-      const int takenHere =
-          _shown[stationIndex] < requested ? _shown[stationIndex] : requested;
-      _shown[stationIndex] -= takenHere;
-      _shown[1 - stationIndex] -= requested - takenHere;
-      redrawStacks();
+    for (auto &stack : _plateStacks) {
+      if (stack.stationId == stationId) {
+        stack.shown += change;
+        redrawStacks();
+        return;
+      }
     }
   }
 
 private:
-  static int stackIndex(const std::string &stationId) {
-    if (stationId == "plate_01")
-      return 0;
-    if (stationId == "plate_02")
-      return 1;
-    return -1;
+  struct PlateStack {
+    std::string stationId;
+    cocos2d::Vec2 center;
+    float radius;
+    int shown;
+  };
+
+  static cocos2d::Vec2 stationCenter(const kitchen::Station &station) {
+    if (station.itemRadius > 0)
+      return cocos2d::Vec2(station.itemDisplay.x, station.itemDisplay.y);
+    if (station.outline.empty()) {
+      return cocos2d::Vec2(station.bounds.x + station.bounds.width / 2.0f,
+                           station.bounds.y + station.bounds.height / 2.0f);
+    }
+    auto center = cocos2d::Vec2::ZERO;
+    for (const auto &point : station.outline)
+      center += cocos2d::Vec2(point.x, point.y);
+    return center * (1.0f / static_cast<float>(station.outline.size()));
   }
 
   // 从下往上画盘底、盘沿和盘心，叠放时能看见每只盘子的边缘。
@@ -167,19 +179,15 @@ private:
     _stacks->clear();
     using cocos2d::Color4F;
     using cocos2d::Vec2;
-    // 两个坐标是底层盘的中心。Y 从原图的左上原点转换为地图的左下原点。
-    const Vec2 bases[] = {Vec2(1340.0f, _mapHeight - 367.0f),
-                          Vec2(1451.0f, _mapHeight - 707.0f)};
-    const float radii[] = {35.0f, 42.0f};
-    for (int index = 0; index < 2; ++index) {
-      if (_shown[index] == 0)
+    for (const auto &stack : _plateStacks) {
+      if (stack.shown == 0)
         continue;
-      _stacks->drawSolidCircle(bases[index] - Vec2(0.0f, 4.0f),
-                               radii[index] + 2.0f, 0, 32, 1.0f, 0.55f,
+      _stacks->drawSolidCircle(stack.center - Vec2(0.0f, 4.0f),
+                               stack.radius + 2.0f, 0, 32, 1.0f, 0.55f,
                                Color4F(0.24f, 0.13f, 0.07f, 0.35f));
-      for (int layer = 0; layer < _shown[index]; ++layer) {
-        drawPlate(_stacks, bases[index] + Vec2(0.0f, 7.0f * layer),
-                  radii[index]);
+      for (int layer = 0; layer < stack.shown; ++layer) {
+        drawPlate(_stacks, stack.center + Vec2(0.0f, 7.0f * layer),
+                  stack.radius);
       }
     }
   }
@@ -275,6 +283,5 @@ private:
   cocos2d::DrawNode *_stacks = nullptr;
   cocos2d::Node *_counterPlates = nullptr;
   cocos2d::DrawNode *_heldVisual = nullptr;
-  float _mapHeight = 0.0f;
-  int _shown[2] = {0, 0}; // 两堆在画面上的数量，合计与 B 的共用库存相同。
+  std::vector<PlateStack> _plateStacks; // 位置与工位编号随地图加载。
 };
