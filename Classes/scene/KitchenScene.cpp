@@ -82,7 +82,8 @@ bool KitchenScene::init() {
   _player = Player::create();
   _world->addChild(_player, 5);
 
-  _plateView.mount(_world, _player, _layout.height); // 移动玩家，手持盘一起移动
+  _plateView.mount(_world, _player->getHeldItemAnchor(),
+                   _layout.height); // 移动玩家，手持盘一起移动
 
   _debug = DrawNode::create(); // 辅助线
   _world->addChild(_debug, 10);
@@ -289,7 +290,10 @@ void KitchenScene::interact(kitchen::InteractionAction action) {
     _plateView.sync(_cleanPlateCountProvider(), request.stationId,
                     _player->heldItem());
   }
-  if (result.success && station.kind == "emptyArea" && _stationItemProvider) {
+  // 出餐成功后读取出餐口的脏盘
+  const bool showsStationPlate =
+      station.kind == "emptyArea" || station.kind == "servingArea";
+  if (result.success && showsStationPlate && _stationItemProvider) {
     _plateView.syncCounterPlate(station, _stationItemProvider(station.id));
   }
   _hint->setString(result.message.empty()

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "cocos2d.h"
 #include "common/KitchenContracts.h"
@@ -9,7 +9,8 @@
 class PlateStackView {
 public:
   // 把绘图节点挂到厨师和地图上
-  void mount(cocos2d::Node *world, cocos2d::Node *player, float mapHeight) {
+  void mount(cocos2d::Node *world, cocos2d::Node *heldItemAnchor,
+             float mapHeight) {
     _mapHeight = mapHeight;                // 保存地图高度，用来转换地图的纵坐标
     _stacks = cocos2d::DrawNode::create(); // 用来画地图上的两堆盘子
     _counterPlates = cocos2d::Node::create(); // 集中管理台面餐盘图形的父节点
@@ -19,8 +20,8 @@ public:
     world->addChild(_stacks,
                     1); // 画在stack上的盘堆使用地图坐标，留在各自的台面位置
     world->addChild(_counterPlates, 1);
-    player->addChild(_heldPlate,
-                     3); // 使用角色自己的坐标，角色移动时盘子会一起移动
+    heldItemAnchor->addChild(
+        _heldPlate); // 使用角色自己的坐标，角色移动时盘子会一起移动
     // 1 和 3
     // 是节点在各自父节点下的绘制层级。它们用于和同一个父节点下的其他子节点排前后
   }
@@ -56,10 +57,15 @@ public:
         center += cocos2d::Vec2(vertex.x, vertex.y);
       center *= 1.0f / static_cast<float>(station.outline.size());
     }
-
+    float radius = 28.0f;
+    if (station.kind == "servingArea") {
+      // 当前日式地图的木托盘中心，纵坐标从图片坐标转换为地图坐标。
+      center = cocos2d::Vec2(1450.0f, _mapHeight - 487.0f);
+      radius = 23.0f;
+    }
     auto *plate = cocos2d::DrawNode::create();
     plate->setName(station.id);
-    drawPlate(plate, center, 28.0f, item.dirtyPlate);
+    drawPlate(plate, center, radius, item.dirtyPlate);
     _counterPlates->addChild(plate);
   }
 
@@ -147,9 +153,8 @@ private:
       return;
     _heldPlate->clear();
     if (heldItem.kind == kitchen::ItemKind::Plate) {
-      // 这是相对于厨师脚底的位置，跟着角色节点一起移动。
-      drawPlate(_heldPlate, cocos2d::Vec2(42.0f, 105.0f), 26.0f,
-                heldItem.dirtyPlate);
+      // 相对于厨师脚底的位置，跟着角色节点一起移动。
+      drawPlate(_heldPlate, cocos2d::Vec2::ZERO, 26.0f, heldItem.dirtyPlate);
     }
   }
 

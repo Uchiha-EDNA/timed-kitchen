@@ -15,6 +15,7 @@ public:
   void setFacing(cocos2d::Vec2 direction);
   // 返回当前朝向的一个副本，判断玩家是否面向工位
   cocos2d::Vec2 getFacing() const { return _facing; }
+  cocos2d::Node *getHeldItemAnchor() const { return _heldItemAnchor; }
 
   // 保留一格持物接口，供角色、加工系统和订单系统继续共用
   // 返回可修改的引用，ysw可以通过它改变玩家拿着的东西
@@ -37,6 +38,7 @@ private:
   enum ViewIndex { FrontView, BackView, LeftView, RightView, ViewCount };
   void showView(ViewIndex index);
 
+  cocos2d::Node *_heldItemAnchor = nullptr;
   kitchen::Item _heldItem;                     // 玩家当前持物
   cocos2d::Vec2 _facing = cocos2d::Vec2(0, 1); // 当前实际朝向
   cocos2d::DrawNode *_arrow = nullptr;         // 显示真实交互方向的黄色箭头
