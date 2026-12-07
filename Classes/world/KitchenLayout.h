@@ -45,7 +45,7 @@ public:
   float width = 0; // 地图原始的尺寸
   float height = 0;
   float playerRadius = 18;       // 玩家脚底产生碰撞的圆半径
-  float playerSpeed = 260;       // 移动速度，/个地图单位
+  float playerSpeed = 320;       // 移动速度，/个地图单位
   Point spawn;                   // 玩家出生点
   std::vector<Point> floor;      // 可行走区域的多边形顶点
   std::vector<Box> obstacles;    // 额外的矩形碰撞物

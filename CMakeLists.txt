@@ -74,6 +74,7 @@ list(APPEND GAME_HEADER
      Classes/cooking/KitchenSystem.h
      Classes/order/BackendHost.h
      Classes/scene/PlateStackView.h
+     Classes/scene/IngredientSprites.h
      Classes/cooking/CookingProgressView.h
      )
 

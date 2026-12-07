@@ -88,11 +88,10 @@ bool KitchenScene::init() {
   _debug = DrawNode::create(); // 辅助线
   _world->addChild(_debug, 10);
   // 进度条与地图使用同一个坐标系，随地图一起缩放。
-  _cookingProgressView =
-      kitchen::CookingProgressView::create(_layout);
+  _cookingProgressView = kitchen::CookingProgressView::create(_layout);
 
   if (_cookingProgressView == nullptr) {
-      return false;
+    return false;
   }
 
   _world->addChild(_cookingProgressView, 20);
@@ -171,7 +170,7 @@ void KitchenScene::onKeyPressed(EventKeyboard::KeyCode key) {
 }
 // 每帧更新玩家移动（！！当前没有推进 B 的加工系统）
 void KitchenScene::update(float dt) {
-    refreshCookingProgress();
+  refreshCookingProgress();
   if (!_player || _paused || !_focused)
     return; // 如果没有玩家、场景暂停或窗口失焦，就返回
 
@@ -367,21 +366,26 @@ void KitchenScene::setGameFrameProvider(kitchen::GameFrameProvider provider) {
 
 void KitchenScene::setStationSnapshotProvider(
     kitchen::CookingProgressView::SnapshotProvider provider,
-    double burnWarningSeconds
-) {
-    _stationSnapshotProvider = std::move(provider);
-    _burnWarningSeconds = burnWarningSeconds;
+    double burnWarningSeconds) {
+  _stationSnapshotProvider = std::move(provider);
+  _burnWarningSeconds = burnWarningSeconds;
 
-    refreshCookingProgress();
+  refreshCookingProgress();
 }
 
 void KitchenScene::refreshCookingProgress() {
-    if (_cookingProgressView == nullptr) {
-        return;
-    }
+  if (_cookingProgressView == nullptr) {
+    return;
+  }
 
-    _cookingProgressView->refresh(
-        _stationSnapshotProvider,
-        _burnWarningSeconds
-    );
+  _cookingProgressView->refresh(_stationSnapshotProvider, _burnWarningSeconds);
+  // 放入、拿走或切配完成后，按后台工位状态更新砧板食材。
+  if (_stationSnapshotProvider) {
+    for (const auto &station : _layout.stations) {
+      if (station.kind == "cutArea") {
+        _plateView.syncCutBoard(station,
+                                _stationSnapshotProvider(station.id).item);
+      }
+    }
+  }
 }
