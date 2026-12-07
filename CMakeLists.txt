@@ -72,6 +72,7 @@ list(APPEND GAME_HEADER
      Classes/cooking/Station.h
      Classes/cooking/KitchenSystem.h
      Classes/order/BackendHost.h
+     Classes/scene/PlateStackView.h
      )
 
 # 下面按目标平台补充程序入口和平台专用文件。
