@@ -289,7 +289,9 @@ void KitchenScene::interact(kitchen::InteractionAction action) {
     _plateView.sync(_cleanPlateCountProvider(), request.stationId,
                     _player->heldItem());
   }
-
+  if (result.success && station.kind == "emptyArea" && _stationItemProvider) {
+    _plateView.syncCounterPlate(station, _stationItemProvider(station.id));
+  }
   _hint->setString(result.message.empty()
                        ? (result.success ? u8"操作成功。" : u8"操作失败。")
                        : result.message);
@@ -334,6 +336,12 @@ void KitchenScene::setStationInteractionHandler(
 void KitchenScene::setCleanPlateCountProvider(std::function<int()> provider) {
   _cleanPlateCountProvider = std::move(provider);
 }
+
+// 刷新台面
+void KitchenScene::setStationItemProvider(StationItemProvider provider) {
+  _stationItemProvider = std::move(provider);
+}
+
 // 保存 C 提供的时间读取函数
 void KitchenScene::setGameFrameProvider(kitchen::GameFrameProvider provider) {
   _frameProvider = std::move(provider);

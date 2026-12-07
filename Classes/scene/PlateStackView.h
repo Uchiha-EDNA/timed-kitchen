@@ -2,6 +2,7 @@
 
 #include "cocos2d.h"
 #include "common/KitchenContracts.h"
+#include "world/KitchenLayout.h"
 #include <string>
 // 定义了一个负责显示餐盘的类：在地图上画两堆干净盘，也在厨师身上画手持盘
 //  把共用库存画成两个盘堆，并在角色身上显示实际持有的餐盘。
@@ -11,24 +12,60 @@ public:
   void mount(cocos2d::Node *world, cocos2d::Node *player, float mapHeight) {
     _mapHeight = mapHeight;                // 保存地图高度，用来转换地图的纵坐标
     _stacks = cocos2d::DrawNode::create(); // 用来画地图上的两堆盘子
+    _counterPlates = cocos2d::Node::create(); // 集中管理台面餐盘图形的父节点
+    // 放盘子相当于把那只盘子的图形添加到这个父节点下面，同时用emptyArea的编号识别
     _heldPlate = cocos2d::DrawNode::create(); // 用来画厨师手上的盘子
     // 父节点不同
     world->addChild(_stacks,
                     1); // 画在stack上的盘堆使用地图坐标，留在各自的台面位置
+    world->addChild(_counterPlates, 1);
     player->addChild(_heldPlate,
                      3); // 使用角色自己的坐标，角色移动时盘子会一起移动
+    // 1 和 3
+    // 是节点在各自父节点下的绘制层级。它们用于和同一个父节点下的其他子节点排前后
   }
   // cleanPlateCount 接收加工系统提供的干净盘总数
   void reset(int cleanPlateCount) { // 根据有的干净盘子数量重新分堆
     _shown[0] = (cleanPlateCount + 1) / 2;
     _shown[1] = cleanPlateCount / 2;
-    redrawStacks();
-    drawHeldPlate(kitchen::Item{});
+    redrawStacks();                 // 根据分好的数画盘堆
+    drawHeldPlate(kitchen::Item{}); // 默认空物品刷新
+    if (_counterPlates) {
+      _counterPlates->removeAllChildren();
+    }
   }
 
-  // 查询当前盘堆
+  // 按工位编号刷新该台面上的盘子。其他台面的图形保留。
+  void syncCounterPlate(const kitchen::Station &station,
+                        const kitchen::Item &item) {
+    if (!_counterPlates)
+      return;
+
+    if (auto *oldPlate = _counterPlates->getChildByName(station.id))
+      _counterPlates->removeChild(oldPlate);
+    if (item.kind != kitchen::ItemKind::Plate)
+      return;
+
+    // 已解析的台面轮廓使用地图坐标。取顶点平均值，盘子落在台面中间。
+    cocos2d::Vec2 center(station.bounds.x + station.bounds.width / 2.0f,
+                         station.bounds.y + station.bounds.height / 2.0f);
+    // 有台面轮廓时，用顶点的平均坐标作为盘子中心
+    if (!station.outline.empty()) {
+      center = cocos2d::Vec2::ZERO;
+      for (const auto &vertex : station.outline)
+        center += cocos2d::Vec2(vertex.x, vertex.y);
+      center *= 1.0f / static_cast<float>(station.outline.size());
+    }
+
+    auto *plate = cocos2d::DrawNode::create();
+    plate->setName(station.id);
+    drawPlate(plate, center, 28.0f, item.dirtyPlate);
+    _counterPlates->addChild(plate);
+  }
+
+  // 查询当前盘堆是否已空
   bool isEmptySource(const std::string &stationId) const {
-    const int index = stackIndex(stationId);
+    const int index = stackIndex(stationId); // 将工位编号转化为_shown的数组下标
     return index >= 0 && _shown[index] == 0;
   }
 
@@ -117,6 +154,7 @@ private:
   }
 
   cocos2d::DrawNode *_stacks = nullptr;
+  cocos2d::Node *_counterPlates = nullptr;
   cocos2d::DrawNode *_heldPlate = nullptr;
   float _mapHeight = 0.0f;
   int _shown[2] = {0, 0}; // 两堆在画面上的数量，合计与 B 的共用库存相同。

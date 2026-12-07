@@ -23,6 +23,9 @@ public:
   void setGameFrameProvider(kitchen::GameFrameProvider provider);
 
   void setCleanPlateCountProvider(std::function<int()> provider);
+  // 读取工位物品的接口
+  using StationItemProvider = std::function<kitchen::Item(const std::string &)>;
+  void setStationItemProvider(StationItemProvider provider);
 
   const kitchen::KitchenLayout &layout() const { return _layout; }
   int selectedStation() const {
@@ -38,6 +41,7 @@ private:
 
   PlateStackView _plateView;
   std::function<int()> _cleanPlateCountProvider;
+  StationItemProvider _stationItemProvider;
 
   kitchen::KitchenLayout _layout;          // 当前地图数据
   Player *_player = nullptr;               // 玩家对象
