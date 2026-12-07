@@ -5,6 +5,7 @@
 #include "common/KitchenContracts.h"
 #include "scene/PlateStackView.h"
 #include "world/KitchenLayout.h"
+#include "cooking/CookingProgressView.h"
 #include <array>
 #include <functional>
 #include <set>
@@ -24,6 +25,12 @@ public:
 
   void setCleanPlateCountProvider(std::function<int()> provider);
 
+  // 由后台提供工位状态查询函数，以及红条持续时间。
+  void setStationSnapshotProvider(
+      kitchen::CookingProgressView::SnapshotProvider provider,
+      double burnWarningSeconds
+  );
+
   const kitchen::KitchenLayout &layout() const { return _layout; }
   int selectedStation() const {
     return _selected;
@@ -35,6 +42,14 @@ private:
   void refreshTarget();
   void refreshDebug();
   void interact(kitchen::InteractionAction action);
+
+  // 刷新全部加工工位的进度和状态图标。
+  void refreshCookingProgress();
+
+  kitchen::CookingProgressView* _cookingProgressView = nullptr;
+  kitchen::CookingProgressView::SnapshotProvider _stationSnapshotProvider;
+
+  double _burnWarningSeconds = 5.0;
 
   PlateStackView _plateView;
   std::function<int()> _cleanPlateCountProvider;

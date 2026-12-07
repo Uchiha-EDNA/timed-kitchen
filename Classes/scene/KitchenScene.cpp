@@ -86,6 +86,15 @@ bool KitchenScene::init() {
 
   _debug = DrawNode::create(); // 辅助线
   _world->addChild(_debug, 10);
+  // 进度条与地图使用同一个坐标系，随地图一起缩放。
+  _cookingProgressView =
+      kitchen::CookingProgressView::create(_layout);
+
+  if (_cookingProgressView == nullptr) {
+      return false;
+  }
+
+  _world->addChild(_cookingProgressView, 20);
 
   // 4、创建顶部提示界面
   auto bar = LayerColor::create(Color4B(20, 25, 31, 220), visible.width,
@@ -161,6 +170,7 @@ void KitchenScene::onKeyPressed(EventKeyboard::KeyCode key) {
 }
 // 每帧更新玩家移动（！！当前没有推进 B 的加工系统）
 void KitchenScene::update(float dt) {
+    refreshCookingProgress();
   if (!_player || _paused || !_focused)
     return; // 如果没有玩家、场景暂停或窗口失焦，就返回
 
@@ -293,6 +303,8 @@ void KitchenScene::interact(kitchen::InteractionAction action) {
   _hint->setString(result.message.empty()
                        ? (result.success ? u8"操作成功。" : u8"操作失败。")
                        : result.message);
+  // 按 E 取走物品或按 F 开始加工后，立即刷新显示。
+  refreshCookingProgress();
 }
 
 // 把角色恢复到地图出生位置：不会清空玩家手持物
@@ -322,6 +334,8 @@ void KitchenScene::resetRoundView() {
   _plateView.reset(_cleanPlateCountProvider ? _cleanPlateCountProvider() : 0);
 
   resetPlayer();
+  // 后台重置完成后，清除上一局留下的进度条和图标。
+  refreshCookingProgress();
 } // 只处理 A 这部分视图和玩家状态
 
 // 保存 B 提供的交互函数
@@ -337,4 +351,25 @@ void KitchenScene::setCleanPlateCountProvider(std::function<int()> provider) {
 // 保存 C 提供的时间读取函数
 void KitchenScene::setGameFrameProvider(kitchen::GameFrameProvider provider) {
   _frameProvider = std::move(provider);
+}
+
+void KitchenScene::setStationSnapshotProvider(
+    kitchen::CookingProgressView::SnapshotProvider provider,
+    double burnWarningSeconds
+) {
+    _stationSnapshotProvider = std::move(provider);
+    _burnWarningSeconds = burnWarningSeconds;
+
+    refreshCookingProgress();
+}
+
+void KitchenScene::refreshCookingProgress() {
+    if (_cookingProgressView == nullptr) {
+        return;
+    }
+
+    _cookingProgressView->refresh(
+        _stationSnapshotProvider,
+        _burnWarningSeconds
+    );
 }

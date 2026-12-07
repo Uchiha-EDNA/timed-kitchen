@@ -60,9 +60,11 @@ namespace kitchen {
         if (!validDuration(settings_.cutSeconds) ||
             !validDuration(settings_.cookSeconds) ||
             !validDuration(settings_.washSeconds) ||
-            !validDuration(settings_.burnDelaySeconds)) {
+            !validDuration(settings_.burnDelaySeconds) ||
+            !validDuration(settings_.burnWarningSeconds) ||
+            settings_.burnWarningSeconds > settings_.burnDelaySeconds) {
             throw std::invalid_argument(
-                "切配、煮饭、洗盘和烧焦等待时间必须是有限正数"
+                "加工时间必须为有限正数，红色警示时间不能超过烧焦总等待时间"
             );
         }
     }

@@ -31,6 +31,18 @@ bool BackendHost::init(::KitchenScene *scene,
     // 向场景提供当前共用的干净餐盘库存。
     _scene->setCleanPlateCountProvider(
         [this]() { return _system ? _system->cleanPlateCount() : 0; });
+    // 向场景提供工位状态，供进度条和完成、烧焦图标读取。
+    _scene->setStationSnapshotProvider(
+        [this](const std::string& stationId)
+        -> kitchen::StationSnapshot {
+            if (!_system) {
+                return kitchen::StationSnapshot{};
+            }
+
+            return _system->snapshot(stationId);
+        },
+        _system->settings().burnWarningSeconds
+    );
     // A 在玩家按 E/F 时调用它；这里转给 B。
     _scene->setStationInteractionHandler(
         [this](const kitchen::InteractionRequest &request,

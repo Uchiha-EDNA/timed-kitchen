@@ -50,6 +50,7 @@ list(APPEND GAME_SOURCE
      Classes/cooking/Station.cpp
      Classes/cooking/KitchenSystem.cpp
      Classes/order/BackendHost.cpp
+     Classes/cooking/CookingProgressView.cpp
      )
 list(APPEND GAME_HEADER
      Classes/AppDelegate.h
@@ -73,6 +74,7 @@ list(APPEND GAME_HEADER
      Classes/cooking/KitchenSystem.h
      Classes/order/BackendHost.h
      Classes/scene/PlateStackView.h
+     Classes/cooking/CookingProgressView.h
      )
 
 # 下面按目标平台补充程序入口和平台专用文件。
@@ -166,6 +168,7 @@ if(MSVC)
             Classes/cooking/Station.cpp
             Classes/cooking/KitchenSystem.cpp
             Classes/order/BackendHost.cpp
+            Classes/cooking/CookingProgressView.cpp
             proj.win32/main.cpp)
 
         get_filename_component(game_cpp_name "${game_cpp}" NAME)
