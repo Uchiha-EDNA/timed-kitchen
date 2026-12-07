@@ -82,7 +82,8 @@ bool KitchenScene::init() {
   _player = Player::create();
   _world->addChild(_player, 5);
 
-  _plateView.mount(_world, _player, _layout.height); // 移动玩家，手持盘一起移动
+  _plateView.mount(_world, _player->getHeldItemAnchor(),
+                   _layout.height); // 移动玩家，手持盘一起移动
 
   _debug = DrawNode::create(); // 辅助线
   _world->addChild(_debug, 10);
@@ -299,7 +300,12 @@ void KitchenScene::interact(kitchen::InteractionAction action) {
     _plateView.sync(_cleanPlateCountProvider(), request.stationId,
                     _player->heldItem());
   }
-
+  // 出餐成功后读取出餐口的脏盘
+  const bool showsStationPlate =
+      station.kind == "emptyArea" || station.kind == "servingArea";
+  if (result.success && showsStationPlate && _stationItemProvider) {
+    _plateView.syncCounterPlate(station, _stationItemProvider(station.id));
+  }
   _hint->setString(result.message.empty()
                        ? (result.success ? u8"操作成功。" : u8"操作失败。")
                        : result.message);
@@ -348,6 +354,12 @@ void KitchenScene::setStationInteractionHandler(
 void KitchenScene::setCleanPlateCountProvider(std::function<int()> provider) {
   _cleanPlateCountProvider = std::move(provider);
 }
+
+// 刷新台面
+void KitchenScene::setStationItemProvider(StationItemProvider provider) {
+  _stationItemProvider = std::move(provider);
+}
+
 // 保存 C 提供的时间读取函数
 void KitchenScene::setGameFrameProvider(kitchen::GameFrameProvider provider) {
   _frameProvider = std::move(provider);

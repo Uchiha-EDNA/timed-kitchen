@@ -15,16 +15,19 @@ struct ViewSpec {
   float visibleTop;    // 原图从上向下计数的人物顶部位置。
   float visibleBottom; // 原图中的人物脚底位置。
   float footCenterX;   // 原图中鞋底范围的中心横坐标。
+  Vec2 heldItemOffset; // 持物位置相对于角色脚底的偏移。
+  int heldItemZ;       // 持物在角色内部的绘制层级。
 }; // 用于处理四张PNG不同的透明留白
 
 // 四张原图的透明留白不同，分别调整脚底锚点，并统一可见高度。
 // 正面、背面、左侧、右侧四张图片的参数表
 const ViewSpec kViewSpecs[] = {
-    {"characters/chef-front.png", 126.0f, 1420.0f, 501.5f},
-    {"characters/chef-back.png", 125.0f, 1415.0f, 505.5f},
-    {"characters/chef-left.png", 120.0f, 1420.0f, 466.0f},
-    {"characters/chef-right.png", 128.0f, 1417.0f, 510.0f},
-};
+    {"characters/chef-front.png", 126.0f, 1420.0f, 501.5f, Vec2(0, 79), 3},
+    {"characters/chef-back.png", 125.0f, 1415.0f, 505.5f, Vec2(55, 82), 0},
+    {"characters/chef-left.png", 120.0f, 1420.0f, 466.0f, Vec2(-41, 76), 3},
+    {"characters/chef-right.png", 128.0f, 1417.0f, 510.0f, Vec2(44, 76), 3},
+}; // 人物图片的层级是 1，背面用 0 让身体挡住一部分盘子，其他方向用 3
+   // 把盘子画在人物前面
 
 } // namespace
 
@@ -86,6 +89,8 @@ bool Player::init() {
 
   _arrow = DrawNode::create(); // 创建黄色箭头
   addChild(_arrow, 2);
+  _heldItemAnchor = Node::create();
+  addChild(_heldItemAnchor, 3);
   setFacing(_facing); // 按初始朝向显示对应图片
   return true;
   // 图片只在初始化时加载，移动时只是切换可见状态，不会每一帧重新读取PNG
@@ -106,6 +111,9 @@ void Player::showView(ViewIndex index) {
     _missingView->setVisible(_views[index] ==
                              nullptr); // 如果指定图片缺失，显示缺图提示
   }
+  const auto &spec = kViewSpecs[index];
+  _heldItemAnchor->setPosition(spec.heldItemOffset);
+  _heldItemAnchor->setLocalZOrder(spec.heldItemZ);
   _currentView = static_cast<int>(index); // 更新 _currentView
 }
 

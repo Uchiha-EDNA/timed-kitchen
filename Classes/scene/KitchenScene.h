@@ -24,6 +24,9 @@ public:
   void setGameFrameProvider(kitchen::GameFrameProvider provider);
 
   void setCleanPlateCountProvider(std::function<int()> provider);
+  // 读取工位物品的接口
+  using StationItemProvider = std::function<kitchen::Item(const std::string &)>;
+  void setStationItemProvider(StationItemProvider provider);
 
   // 由后台提供工位状态查询函数，以及红条持续时间。
   void setStationSnapshotProvider(
@@ -53,6 +56,7 @@ private:
 
   PlateStackView _plateView;
   std::function<int()> _cleanPlateCountProvider;
+  StationItemProvider _stationItemProvider;
 
   kitchen::KitchenLayout _layout;          // 当前地图数据
   Player *_player = nullptr;               // 玩家对象

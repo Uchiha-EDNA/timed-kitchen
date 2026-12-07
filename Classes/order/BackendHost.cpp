@@ -43,6 +43,10 @@ bool BackendHost::init(::KitchenScene *scene,
         },
         _system->settings().burnWarningSeconds
     );
+    // 接入B的查询函数，读取该工位上实际存放的物品
+    _scene->setStationItemProvider([this](const std::string& stationId) {
+        return _system ? _system->snapshot(stationId).item : kitchen::Item{};
+        });
     // A 在玩家按 E/F 时调用它；这里转给 B。
     _scene->setStationInteractionHandler(
         [this](const kitchen::InteractionRequest &request,
