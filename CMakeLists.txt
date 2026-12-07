@@ -1,28 +1,28 @@
-# ´ËÅäÖÃÔ´×Ô Cocos2d-x ¹¤³ÌÄ£°å£¬Ô­Ê¼°æÈ¨¼°Ğí¿ÉÈ«ÎÄ±£´æÔÚ LICENSE.cocos-template.txt¡£
-# ¸´ÖÆ»ò·Ö·¢±¾ÅäÖÃÊ±£¬ÇëÒ»²¢±£ÁôËæ¸½µÄÔ­Ê¼Ğí¿ÉÎÄ¼ş¡£
-# ºÏ²¢ A µÄ½ÇÉ«¡¢µØÍ¼¡¢³¡¾°¼°±àÒëĞŞ¸´£¬²¢¼ÓÈë B µÄ²ËÆ×Ê¶±ğ´úÂë¡£
+ï»¿# æ­¤é…ç½®æºè‡ª Cocos2d-x å·¥ç¨‹æ¨¡æ¿ï¼ŒåŸå§‹ç‰ˆæƒåŠè®¸å¯å…¨æ–‡ä¿å­˜åœ¨ LICENSE.cocos-template.txtã€‚
+# å¤åˆ¶æˆ–åˆ†å‘æœ¬é…ç½®æ—¶ï¼Œè¯·ä¸€å¹¶ä¿ç•™éšé™„çš„åŸå§‹è®¸å¯æ–‡ä»¶ã€‚
+# åˆå¹¶ A çš„è§’è‰²ã€åœ°å›¾ã€åœºæ™¯åŠç¼–è¯‘ä¿®å¤ï¼Œå¹¶åŠ å…¥ B çš„èœè°±è¯†åˆ«ä»£ç ã€‚
 
-# Ä£°åÉùÃ÷µÄ×îµÍ CMake °æ±¾£»±¾»úÊ¹ÓÃ CMake 4.x Ê±ÈÔÑØÓÃÖ®Ç°µÄ²ßÂÔ¼æÈİ²ÎÊı¡£
+# æ¨¡æ¿å£°æ˜çš„æœ€ä½ CMake ç‰ˆæœ¬ï¼›æœ¬æœºä½¿ç”¨ CMake 4.x æ—¶ä»æ²¿ç”¨ä¹‹å‰çš„ç­–ç•¥å…¼å®¹å‚æ•°ã€‚
 cmake_minimum_required(VERSION 3.6)
 
-# ½â¾ö·½°¸ÖĞµÄÓÎÏ·ÏîÄ¿Ãû³Æ£¬Ò²ÊÇÉú³ÉµÄ³ÌĞòÃû³Æ¡£
+# è§£å†³æ–¹æ¡ˆä¸­çš„æ¸¸æˆé¡¹ç›®åç§°ï¼Œä¹Ÿæ˜¯ç”Ÿæˆçš„ç¨‹åºåç§°ã€‚
 set(APP_NAME KitchenGame)
 
 project(${APP_NAME})
 
-# ÒıÇæÄ¿Â¼Î»ÓÚ¹¤³Ì¸ùÄ¿Â¼µÄ cocos2d ×ÓÎÄ¼ş¼Ğ¡£
+# å¼•æ“ç›®å½•ä½äºå·¥ç¨‹æ ¹ç›®å½•çš„ cocos2d å­æ–‡ä»¶å¤¹ã€‚
 set(COCOS2DX_ROOT_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cocos2d)
 set(CMAKE_MODULE_PATH ${COCOS2DX_ROOT_PATH}/cmake/Modules/)
 
-# ÔØÈë Cocos2d-x µÄ¹¹½¨¹æÔò£¬È»ºó°ÑÒıÇæ×÷Îª×ÓÏîÄ¿¼ÓÈë¡£
+# è½½å…¥ Cocos2d-x çš„æ„å»ºè§„åˆ™ï¼Œç„¶åæŠŠå¼•æ“ä½œä¸ºå­é¡¹ç›®åŠ å…¥ã€‚
 include(CocosBuildSet)
 add_subdirectory(${COCOS2DX_ROOT_PATH}/cocos ${ENGINE_BINARY_PATH}/cocos/core)
 
-# ·Ö±ğ¼ÇÂ¼ÓÎÏ·Ô´ÎÄ¼ş¡¢Í·ÎÄ¼şºÍ×ÊÔ´Ä¿Â¼¡£
+# åˆ†åˆ«è®°å½•æ¸¸æˆæºæ–‡ä»¶ã€å¤´æ–‡ä»¶å’Œèµ„æºç›®å½•ã€‚
 set(GAME_SOURCE)
 set(GAME_HEADER)
 
-# Resources ´æ·ÅµØÍ¼¡¢Í¼Æ¬¡¢×ÖÌåµÈ×ÊÔ´£¬ÔËĞĞÊ±ĞèÒª¸´ÖÆµ½³ÌĞòÄ¿Â¼¡£
+# Resources å­˜æ”¾åœ°å›¾ã€å›¾ç‰‡ã€å­—ä½“ç­‰èµ„æºï¼Œè¿è¡Œæ—¶éœ€è¦å¤åˆ¶åˆ°ç¨‹åºç›®å½•ã€‚
 set(GAME_RES_FOLDER
     "${CMAKE_CURRENT_SOURCE_DIR}/Resources"
     )
@@ -30,8 +30,8 @@ if(APPLE OR WINDOWS)
     cocos_mark_multi_resources(common_res_files RES_TO "Resources" FOLDERS ${GAME_RES_FOLDER})
 endif()
 
-# ÏÂÃæÁĞ³öÓÎÏ·´úÂë£»ĞÂÔö .cpp ±ØĞë¼ÓÈëÔ´ÎÄ¼şÁĞ±í£¬Í·ÎÄ¼şÁĞ±í·½±ãÔÚ VS ÖĞ²é¿´¡£
-# Í¬Ê±±àÒë A µÄ³¡¾°¹¦ÄÜÓë B µÄ²ËÆ×Ê¶±ğ¹¦ÄÜ¡£
+# ä¸‹é¢åˆ—å‡ºæ¸¸æˆä»£ç ï¼›æ–°å¢ .cpp å¿…é¡»åŠ å…¥æºæ–‡ä»¶åˆ—è¡¨ï¼Œå¤´æ–‡ä»¶åˆ—è¡¨æ–¹ä¾¿åœ¨ VS ä¸­æŸ¥çœ‹ã€‚
+# åŒæ—¶ç¼–è¯‘ A çš„åœºæ™¯åŠŸèƒ½ä¸ B çš„èœè°±è¯†åˆ«åŠŸèƒ½ã€‚
 list(APPEND GAME_SOURCE
     Classes/AppDelegate.cpp
      Classes/HelloWorldScene.cpp
@@ -50,6 +50,7 @@ list(APPEND GAME_SOURCE
      Classes/cooking/Station.cpp
      Classes/cooking/KitchenSystem.cpp
      Classes/order/BackendHost.cpp
+     Classes/cooking/CookingProgressView.cpp
      )
 list(APPEND GAME_HEADER
      Classes/AppDelegate.h
@@ -59,7 +60,7 @@ list(APPEND GAME_HEADER
      Classes/scene/KitchenScene.h
      Classes/common/KitchenContracts.h
      Classes/common/KitchenBridge.h
-     Classes/common/RecipeDefinitions.h # ²ËÆ×º¯ÊıÔÚÍ·ÎÄ¼şÄÚ¶¨Òå£¬²»ĞèÒª¶ÔÓ¦µÄ .cpp¡£
+     Classes/common/RecipeDefinitions.h # èœè°±å‡½æ•°åœ¨å¤´æ–‡ä»¶å†…å®šä¹‰ï¼Œä¸éœ€è¦å¯¹åº”çš„ .cppã€‚
      Classes/ui/MenuScene.h
      Classes/ui/PauseLayer.h
      Classes/order/LevelConfig.h
@@ -73,11 +74,12 @@ list(APPEND GAME_HEADER
      Classes/cooking/KitchenSystem.h
      Classes/order/BackendHost.h
      Classes/scene/PlateStackView.h
+     Classes/cooking/CookingProgressView.h
      )
 
-# ÏÂÃæ°´Ä¿±êÆ½Ì¨²¹³ä³ÌĞòÈë¿ÚºÍÆ½Ì¨×¨ÓÃÎÄ¼ş¡£
+# ä¸‹é¢æŒ‰ç›®æ ‡å¹³å°è¡¥å……ç¨‹åºå…¥å£å’Œå¹³å°ä¸“ç”¨æ–‡ä»¶ã€‚
 if(ANDROID)
-    # Android Ê¹ÓÃ¹²Ïí¿â£¬Ãû³ÆĞèÒªÓë AndroidManifest.xml µÄÅäÖÃÒ»ÖÂ¡£
+    # Android ä½¿ç”¨å…±äº«åº“ï¼Œåç§°éœ€è¦ä¸ AndroidManifest.xml çš„é…ç½®ä¸€è‡´ã€‚
     set(APP_NAME MyGame)
     list(APPEND GAME_SOURCE
          proj.android/app/jni/hellocpp/main.cpp
@@ -128,7 +130,7 @@ elseif(APPLE)
     list(APPEND GAME_SOURCE ${common_res_files})
 endif()
 
-# »ã×Ü´úÂëÎÄ¼ş£¬²¢°´Æ½Ì¨´´½¨¿ÉÖ´ĞĞ³ÌĞò»ò¹²Ïí¿â¡£
+# æ±‡æ€»ä»£ç æ–‡ä»¶ï¼Œå¹¶æŒ‰å¹³å°åˆ›å»ºå¯æ‰§è¡Œç¨‹åºæˆ–å…±äº«åº“ã€‚
 set(all_code_files
     ${GAME_HEADER}
     ${GAME_SOURCE}
@@ -141,11 +143,11 @@ else()
     target_link_libraries(${APP_NAME} -Wl,--whole-archive cpp_android_spec -Wl,--no-whole-archive)
 endif()
 
-# °ÑÓÎÏ·Óë cocos2d ÒıÇæ¿âÁ´½Ó¡£
+# æŠŠæ¸¸æˆä¸ cocos2d å¼•æ“åº“é“¾æ¥ã€‚
 target_link_libraries(${APP_NAME} cocos2d)
 
 if(MSVC)
-    # ÈÃ MSVC °´ UTF-8 ¶ÁÈ¡Ô´Âë£¬²¢½«ÆÕÍ¨×Ö·û´®±àÂëÎª UTF-8¡£
+    # è®© MSVC æŒ‰ UTF-8 è¯»å–æºç ï¼Œå¹¶å°†æ™®é€šå­—ç¬¦ä¸²ç¼–ç ä¸º UTF-8ã€‚
     target_compile_options(${APP_NAME} PRIVATE /utf-8)
 
     foreach(game_cpp IN ITEMS
@@ -166,6 +168,7 @@ if(MSVC)
             Classes/cooking/Station.cpp
             Classes/cooking/KitchenSystem.cpp
             Classes/order/BackendHost.cpp
+            Classes/cooking/CookingProgressView.cpp
             proj.win32/main.cpp)
 
         get_filename_component(game_cpp_name "${game_cpp}" NAME)
@@ -175,13 +178,13 @@ if(MSVC)
     endforeach()
 endif()
 
-# °Ñ Classes ¼ÓÈëÍ·ÎÄ¼şËÑË÷Â·¾¶£¬Ê¹ common/KitchenContracts.h ÕâÀàÒıÓÃÄÜ¹»ÕÒµ½ÎÄ¼ş¡£
+# æŠŠ Classes åŠ å…¥å¤´æ–‡ä»¶æœç´¢è·¯å¾„ï¼Œä½¿ common/KitchenContracts.h è¿™ç±»å¼•ç”¨èƒ½å¤Ÿæ‰¾åˆ°æ–‡ä»¶ã€‚
 target_include_directories(${APP_NAME}
         PRIVATE Classes
         PRIVATE ${COCOS2DX_ROOT_PATH}/cocos/audio/include/
 )
 
-# ÅäÖÃÓÎÏ·×ÊÔ´¡¢Apple Ó¦ÓÃĞÅÏ¢ºÍ Windows ÔËĞĞÊ±ÒÀÀµ¡£
+# é…ç½®æ¸¸æˆèµ„æºã€Apple åº”ç”¨ä¿¡æ¯å’Œ Windows è¿è¡Œæ—¶ä¾èµ–ã€‚
 setup_cocos_app_config(${APP_NAME})
 if(APPLE)
     set_target_properties(${APP_NAME} PROPERTIES RESOURCE "${APP_UI_RES}")
@@ -199,7 +202,7 @@ elseif(WINDOWS)
     cocos_copy_target_dll(${APP_NAME})
 endif()
 
-# ×ÀÃæ°æ±¾½« Resources ¸´ÖÆµ½Éú³É³ÌĞòÅÔ±ß£¬ĞŞ¸Ä×ÊÔ´ºóÓ¦ÖØĞÂÉú³É¡£
+# æ¡Œé¢ç‰ˆæœ¬å°† Resources å¤åˆ¶åˆ°ç”Ÿæˆç¨‹åºæ—è¾¹ï¼Œä¿®æ”¹èµ„æºååº”é‡æ–°ç”Ÿæˆã€‚
 if(LINUX OR WINDOWS)
     set(APP_RES_DIR "$<TARGET_FILE_DIR:${APP_NAME}>/Resources")
     cocos_copy_target_res(${APP_NAME} COPY_TO ${APP_RES_DIR} FOLDERS ${GAME_RES_FOLDER})

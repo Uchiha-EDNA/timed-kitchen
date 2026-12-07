@@ -11,10 +11,11 @@ namespace kitchen {
 
     //加工参数统一放在这里，单位为秒=========================================================
     struct CookingSettings {
-        double cutSeconds = 3.0;
-        double cookSeconds = 6.0;
-        double washSeconds = 4.0;
-        double burnDelaySeconds = 8.0;
+        double cutSeconds = 3.0;         //切菜所需时间。
+        double cookSeconds = 6.0;        //煮饭所需时间。
+        double washSeconds = 4.0;        //洗盘所需时间。
+        double burnDelaySeconds = 10.0;   //煮熟后到烧焦的总等待时间。
+        double burnWarningSeconds = 5.0; //烧焦前最后五秒显示红条。
     };
 
     //所有工位的共同父类，只处理物品和加工规则=================================================
