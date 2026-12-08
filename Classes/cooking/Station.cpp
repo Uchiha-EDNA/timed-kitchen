@@ -87,18 +87,7 @@ const char *sourcePickupMessage(IngredientId id) {
   }
 }
 
-// 规则待确认的工位仍走现有交互入口，并提供明确的失败反馈。
-class PendingStation final : public CookingStation {
-public:
-  using CookingStation::CookingStation;
 
-  ActionResult pickOrPlace(Item &) override {
-    return fail(Failure::NotReady, "该工位的操作规则待接入");
-  }
-  ActionResult startProcess(const GameFrame &) override {
-    return fail(Failure::NotReady, "该工位的操作规则待接入");
-  }
-};
 
 } // namespace
 
@@ -132,8 +121,7 @@ ActionResult IngredientSourceStation::pickOrPlace(Item &heldItem) {
   return succeed(message);
 }
 
-//==================== 餐盘供应点(归还或者取出一个盘子)
-//================================
+//==================== 餐盘供应点(归还或者取出一个盘子) ================================
 ActionResult PlateSourceStation::pickOrPlace(Item &heldItem) {
   if (cleanPlateCount_ < 0 || cleanPlateCount_ > kTotalPlateCount) {
     return fail(Failure::BackendUnavailable, "餐盘库存状态异常");
@@ -179,80 +167,71 @@ ActionResult PlateSourceStation::pickOrPlace(Item &heldItem) {
 }
 
 //==================== 普通台面与装盘 ========================
-ActionResult CounterStation::pickOrPlace(Item &heldItem) {
-  // 烧焦食材只能带去垃圾桶，不能放回普通台面
-  if (isBurntIngredient(heldItem)) {
-    return fail(Failure::WrongItem, "烧焦食材只能丢入垃圾桶");
-  }
+ActionResult CounterStation::pickOrPlace(Item& heldItem) {
+    //食物烧焦了
+    if (isBurntIngredient(heldItem)) {
+        return fail(Failure::WrongItem, u8"烧焦食材只能丢入垃圾桶");
+    }
+    //台面为空
+    if (state_.item.kind == ItemKind::Empty) {
+        if (heldItem.kind == ItemKind::Empty) {
+            return fail(Failure::EmptyHand, u8"台面为空，手里也没有物品");
+        }
+        if (heldItem.kind != ItemKind::Ingredient &&
+            heldItem.kind != ItemKind::Plate &&
+            heldItem.kind != ItemKind::Cup) {
+            return fail(Failure::WrongItem, u8"该物品不能放在台面上");
+        }
+        state_.item = std::move(heldItem);
+        heldItem = Item{};
+        return succeed(u8"已将物品放到台面");
+    }
 
-  // 桌面上为空时
-  if (state_.item.kind == ItemKind::Empty) {
     if (heldItem.kind == ItemKind::Empty) {
-      return fail(Failure::EmptyHand, "台面为空，手里也没有物品");
+        heldItem = std::move(state_.item);
+        state_ = StationSnapshot{};
+        return succeed(u8"已取走台面上的物品");
     }
 
-    if (heldItem.kind != ItemKind::Ingredient &&
-        heldItem.kind != ItemKind::Plate) {
-      return fail(Failure::WrongItem, "该物品不能放在台面上");
+    if (state_.item.kind == ItemKind::Plate &&
+        heldItem.kind == ItemKind::Ingredient) {
+        const ActionResult checked =
+            recipes_.canAddToPlate(state_.item, heldItem.ingredient);
+        if (!checked.success) {
+            return checked;
+        }
+        state_.item.contents.push_back(heldItem.ingredient);
+        heldItem = Item{};
+        return succeed(u8"食材已加入餐盘");
     }
 
-    state_.item = std::move(heldItem);
-    heldItem = Item{};
-
-    return succeed("已将物品放到台面");
-  }
-
-  if (heldItem.kind == ItemKind::Empty) {
-    heldItem = std::move(state_.item);
-    state_ = StationSnapshot{};
-
-    return succeed("已取走台面上的物品");
-  }
-
-  // 台面已有餐盘、玩家拿着食材时，尝试把食材加入餐盘
-  if (state_.item.kind == ItemKind::Plate &&
-      heldItem.kind == ItemKind::Ingredient) {
-    // 判断玩家手里的食材，能不能加入台面上的餐盘
-    const ActionResult checked =
-        recipes_.canAddToPlate(state_.item, heldItem.ingredient);
-
-    if (!checked.success) {
-      return checked;
-    }
-
-    state_.item.contents.push_back(heldItem.ingredient);
-    heldItem = Item{};
-
-    return succeed("食材已加入餐盘");
-  }
-
-  return fail(Failure::Occupied, "台面已被占用，请先取走原物品");
+    return fail(Failure::Occupied, u8"台面已被占用，请先取走原物品");
 }
 
+
 //==================== 垃圾桶 ========================
-ActionResult BinStation::pickOrPlace(Item &heldItem) {
-  if (heldItem.kind == ItemKind::Empty) {
-    return fail(Failure::EmptyHand, "手里没有可丢弃的物品");
-  }
-
-  if (heldItem.kind == ItemKind::Plate) {
-    if (heldItem.contents.empty()) {
-      return fail(Failure::NotReady, "餐盘已经为空");
+ActionResult BinStation::pickOrPlace(Item& heldItem) {
+    if (heldItem.kind == ItemKind::Empty) {
+        return fail(Failure::EmptyHand, u8"手里没有可丢弃的物品");
     }
-
-    // 只丢弃食物，保留餐盘，也保留原来的清洁状态。
-    heldItem.contents.clear();
-
-    return succeed(heldItem.dirtyPlate ? "已清空食物，餐盘仍需清洗"
-                                       : "已清空盘内食物");
-  }
-
-  if (heldItem.kind != ItemKind::Ingredient) {
-    return fail(Failure::WrongItem, "该物品不能丢弃");
-  }
-
-  heldItem = Item{};
-  return succeed("已丢弃食材");
+    if (heldItem.kind == ItemKind::Plate) {
+        if (heldItem.contents.empty()) {
+            return fail(Failure::NotReady, u8"餐盘已经为空");
+        }
+        heldItem.contents.clear();
+        return succeed(heldItem.dirtyPlate ? u8"食物已清空，餐盘仍需清洗"
+            : u8"已清空盘内食物");
+    }
+    if (heldItem.kind == ItemKind::Cup) {
+        //一次性杯子连同饮料一起丢弃
+        heldItem = Item{};
+        return succeed(u8"已丢弃一次性杯子");
+    }
+    if (heldItem.kind != ItemKind::Ingredient) {
+        return fail(Failure::WrongItem, u8"该物品不能丢弃");
+    }
+    heldItem = Item{};
+    return succeed(u8"已丢弃食材");
 }
 
 // ==================== 人工加工：切菜和洗盘 ========================
@@ -569,128 +548,304 @@ void PotStation::reset() {
 }
 
 //=================== 出餐与脏盘回收 ============================
-ActionResult ServingStation::pickOrPlace(Item &heldItem) {
-  // 空手按E：回收出餐后留下的脏盘
-  if (heldItem.kind == ItemKind::Empty) {
+ActionResult AutoCookingStation::pickOrPlace(Item& heldItem) {
     if (state_.item.kind == ItemKind::Empty) {
-      return fail(Failure::NotReady, "出餐口暂时没有可回收的脏盘");
+        if (heldItem.kind == ItemKind::Empty) {
+            return fail(Failure::EmptyHand, u8"请先拿取原料或空杯");
+        }
+       
+        const ActionResult checked = validateInput(heldItem);
+        
+        if (!checked.success) {
+            return checked;
+        }
+
+        const bool present = playerPresent_;
+        reset();
+        playerPresent_ = present;
+        state_.item = std::move(heldItem);
+        heldItem = Item{};
+        return succeed(u8"物品已放入，按 F 开始加工");
     }
 
-    if (state_.item.kind != ItemKind::Plate || !state_.item.dirtyPlate) {
-      return fail(Failure::BackendUnavailable, "出餐口的餐盘状态异常");
+    if (heldItem.kind != ItemKind::Empty) {
+        return fail(Failure::HandsFull, u8"请先空出双手再取物品");
+    }
+    if (state_.phase == ProcessingPhase::Processing) {
+        return fail(Failure::NotReady, u8"正在加工，请等待完成");
     }
 
+    const bool burnt = state_.phase == ProcessingPhase::Burnt;
     heldItem = std::move(state_.item);
-    state_ = StationSnapshot{};
+    const bool present = playerPresent_;
+    reset();
+    playerPresent_ = present;
+    return succeed(burnt ? u8"已取出烧焦食物，请丢入垃圾桶"
+        : u8"已取走工位上的物品");
+}
 
-    return succeed("已取回脏盘，请到水槽清洗");
-  }
+ActionResult AutoCookingStation::startProcess(const GameFrame& frame) {
+    if (frame.paused) {
+        return fail(Failure::Paused, u8"游戏已暂停");
+    }
+    if (!validFrame(frame)) {
+        return fail(Failure::NotReady, u8"游戏时间无效");
+    }
+    if (!validDuration(duration_) ||
+        (canBurn_ && !validDuration(burnDelay_))) {
+        return fail(Failure::BackendUnavailable, u8"加工时间配置无效");
+    }
+    if (state_.item.kind == ItemKind::Empty) {
+        return fail(Failure::EmptyHand, u8"请先按 E 放入物品");
+    }
+    if (state_.phase == ProcessingPhase::Processing) {
+        return fail(Failure::Busy, u8"加工已启动，不会重新计时");
+    }
+    if (state_.phase == ProcessingPhase::Ready ||
+        state_.phase == ProcessingPhase::Burnt) {
+        return fail(Failure::NotReady, u8"加工已结束，请先取走物品");
+    }
+    const ActionResult checked = validateInput(state_.item);
+    if (!checked.success) {
+        return checked;
+    }
 
-  // 当前结构只能保存一个盘子，不能用新脏盘覆盖旧脏盘
-  if (state_.item.kind != ItemKind::Empty) {
-    return fail(Failure::Occupied, "请先取走出餐口中的脏盘");
-  }
+    startedAt_ = frame.elapsedSeconds;
+    lastTime_ = frame.elapsedSeconds;
+    roundId_ = frame.roundId;
+    lastTick_ = frame.tick;
+    state_.phase = ProcessingPhase::Processing;
+    state_.progress = 0.0f;
+    state_.secondsUntilBurnt = 0.0;
+    return succeed(u8"加工已启动，可以离开工位");
+}
 
-  if (heldItem.kind != ItemKind::Plate) {
-    return fail(Failure::WrongItem, "请拿着装好菜品的餐盘出餐");
-  }
+void AutoCookingStation::update(const GameFrame& frame) {
+    if (state_.phase != ProcessingPhase::Processing &&
+        state_.phase != ProcessingPhase::Ready) {
+        return;
+    }
+    if (!validFrame(frame) || frame.roundId != roundId_ ||
+        frame.tick <= lastTick_ || frame.elapsedSeconds < lastTime_) {
+        return;
+    }
+    if (frame.paused && frame.elapsedSeconds != lastTime_) {
+        return;
+    }
 
-  const DishResult dish = recipes_.inspect(heldItem);
+    lastTime_ = frame.elapsedSeconds;
+    lastTick_ = frame.tick;
+    if (frame.paused) {
+        return;
+    }
 
-  if (dish.status != DishStatus::Complete) {
-    return fail(Failure::InvalidDish, dish.message);
-  }
+    const double elapsed = frame.elapsedSeconds - startedAt_;
+    if (elapsed + 1e-9 < duration_) {
+        state_.progress = static_cast<float>(elapsed / duration_);
+        state_.secondsUntilBurnt = 0.0;
+        return;
+    }
 
-  if (!submitHandler_) {
-    return fail(Failure::BackendUnavailable, "尚未连接订单系统");
-  }
+    // 完成转换只执行一次；一帧跨过完成和烧焦时仍能得到正确结果。
+    if (state_.phase == ProcessingPhase::Processing) {
+        finishWork(state_.item);
+    }
+    state_.progress = 1.0f;
+    state_.phase = ProcessingPhase::Ready;
 
-  // 先准备好回收盘和提示，C接受后只执行状态提交
-  StationSnapshot returned;
-  returned.item.kind = ItemKind::Plate;
-  returned.item.dirtyPlate = true;
+    if (!canBurn_) {
+        state_.secondsUntilBurnt = 0.0;
+        return;
+    }
 
-  ActionResult accepted = succeed("出餐成功，空手按 E 可取回脏盘");
+    const double waiting = (std::max)(0.0, elapsed - duration_);
+    if (waiting >= burnDelay_) {
+        state_.item.ingredient.state = IngredientState::Burnt;
+        state_.phase = ProcessingPhase::Burnt;
+        state_.secondsUntilBurnt = 0.0;
+    }
+    else {
+        state_.secondsUntilBurnt = burnDelay_ - waiting;
+    }
+}
 
-  // 这里只调用一次，C 负责匹配一张订单并计分
-  const ActionResult decision = submitHandler_(dish);
+void AutoCookingStation::reset() {
+    CookingStation::reset();
+    startedAt_ = 0.0;
+    lastTime_ = 0.0;
+    roundId_ = 0;
+    lastTick_ = 0;
+}
 
-  if (!decision.success) {
-    // 失败时玩家餐盘和出餐口都保持原状
-    return decision;
-  }
+ActionResult FryingPanStation::validateInput(const Item& item) const {
+    if (item.kind != ItemKind::Ingredient ||
+        item.ingredient.id != IngredientId::Beef ||
+        item.ingredient.state != IngredientState::Raw) {
+        return fail(Failure::WrongItem, u8"煎锅只接受生牛肉饼");
+    }
+    return succeed(u8"可以煎牛肉");
+}
 
-  state_ = std::move(returned);
-  heldItem = Item{};
+void FryingPanStation::finishWork(Item& item) {
+    item.ingredient.state = IngredientState::Cooked;
+}
 
-  return accepted;
+ActionResult DeepFryerStation::validateInput(const Item& item) const {
+    if (item.kind != ItemKind::Ingredient ||
+        item.ingredient.id != IngredientId::Chicken ||
+        item.ingredient.state != IngredientState::Raw) {
+        return fail(Failure::WrongItem, u8"炸锅只接受生鸡肉");
+    }
+    return succeed(u8"可以炸鸡");
+}
+
+void DeepFryerStation::finishWork(Item& item) {
+    item.ingredient.state = IngredientState::Cooked;
+}
+
+ActionResult BeverageStation::validateInput(const Item& item) const {
+    if (item.kind != ItemKind::Cup || item.drink != DrinkId::None) {
+        return fail(Failure::WrongItem, u8"饮料机只接受空杯");
+    }
+    return succeed(u8"可以接饮料");
+}
+
+void BeverageStation::finishWork(Item& item) {
+    item.drink = DrinkId::Cola;
+}
+
+ActionResult CupSourceStation::pickOrPlace(Item& heldItem) {
+    if (heldItem.kind != ItemKind::Empty) {
+        return fail(Failure::HandsFull, u8"请先空出双手再取杯子");
+    }
+    heldItem = Item{};
+    heldItem.kind = ItemKind::Cup;
+    return succeed(u8"已取得一个空杯");
+}
+
+ActionResult ServingStation::pickOrPlace(Item &heldItem) {
+  //空手按E：回收出餐后留下的脏盘
+    if (heldItem.kind == ItemKind::Empty) {
+        if (state_.item.kind == ItemKind::Empty) {
+            return fail(Failure::NotReady, u8"出餐口没有可回收的脏盘");
+        }
+        if (state_.item.kind != ItemKind::Plate || !state_.item.dirtyPlate) {
+            return fail(Failure::BackendUnavailable, u8"出餐口的餐盘状态异常");
+        }
+        heldItem = std::move(state_.item);
+        state_ = StationSnapshot{};
+        return succeed(u8"已取回脏盘，请到水槽清洗");
+    }
+
+    //已有脏盘时先回收，防止覆盖并丢失餐盘
+    if (state_.item.kind != ItemKind::Empty) {
+        return fail(Failure::Occupied, u8"请先取走出餐口中的脏盘");
+    }
+    if (heldItem.kind != ItemKind::Plate && heldItem.kind != ItemKind::Cup) {
+        return fail(Failure::WrongItem, u8"请使用餐盘或满杯饮料出餐");
+    }
+
+    const DishResult dish = recipes_.inspect(heldItem);
+    if (dish.status != DishStatus::Complete) {
+        return fail(Failure::InvalidDish, dish.message);
+    }
+    if (!submitHandler_) {
+        return fail(Failure::BackendUnavailable, u8"尚未连接订单系统");
+    }
+
+    const bool usesPlate = heldItem.kind == ItemKind::Plate;
+    StationSnapshot returned;
+    if (usesPlate) {
+        returned.item.kind = ItemKind::Plate;
+        returned.item.dirtyPlate = true;
+    }
+    ActionResult accepted = succeed(
+        usesPlate ? u8"出餐成功，空手按 E 取回脏盘"
+        : u8"饮料出餐成功，一次性杯子已消耗");
+
+    // 回调失败时不修改玩家物品和出餐口。
+    const ActionResult decision = submitHandler_(dish);
+    if (!decision.success) {
+        return decision;
+    }
+
+    state_ = std::move(returned);
+    heldItem = Item{};
+    return accepted;
 }
 
 //==================== 工位工厂 ======================================
-std::unique_ptr<CookingStation> makeStation(const StationDefinition &definition,
-                                            const RecipeBook &recipes,
-                                            SubmitDishHandler &submitHandler,
-                                            int &cleanPlateCount,
-                                            const CookingSettings &settings) {
-  if (definition.id.empty() || cleanPlateCount < 0 ||
-      cleanPlateCount > kTotalPlateCount) {
-    return nullptr;
-  }
+std::unique_ptr<CookingStation> makeStation(
+    const StationDefinition& definition,
+    const RecipeBook& recipes,
+    SubmitDishHandler& submitHandler,
+    int& cleanPlateCount,
+    const CookingSettings& settings) {
+    if (definition.id.empty() ||
+        cleanPlateCount < 0 || cleanPlateCount > kTotalPlateCount) {
+        return nullptr;
+    }
 
-  if (!validDuration(settings.cutSeconds) ||
-      !validDuration(settings.cookSeconds) ||
-      !validDuration(settings.washSeconds) ||
-      !validDuration(settings.burnDelaySeconds)) {
-    return nullptr;
-  }
+    if (!validDuration(settings.cutSeconds) ||
+        !validDuration(settings.cookSeconds) ||
+        !validDuration(settings.washSeconds) ||
+        !validDuration(settings.burnDelaySeconds) ||
+        !validDuration(settings.burnWarningSeconds) ||
+        !validDuration(settings.panCookSeconds) ||
+        !validDuration(settings.deepFrySeconds) ||
+        !validDuration(settings.beverageFillSeconds) ||
+        settings.burnWarningSeconds > settings.burnDelaySeconds) {
+        return nullptr;
+    }
 
-  const IngredientId source = sourceIngredientFor(definition.kind);
-  if (definition.sourceIngredient != IngredientId::None &&
-      definition.sourceIngredient != source) {
-    return nullptr;
-  }
-  if (source != IngredientId::None) {
-    return std::unique_ptr<CookingStation>(
-        new IngredientSourceStation(definition, source));
-  }
+    const IngredientId source = sourceIngredientFor(definition.kind);
+    if (definition.sourceIngredient != IngredientId::None &&
+        definition.sourceIngredient != source) {
+        return nullptr;
+    }
+    if (source != IngredientId::None) {
+        return std::unique_ptr<CookingStation>(
+            new IngredientSourceStation(definition, source));
+    }
 
-  switch (definition.kind) {
-  case StationKind::emptyArea:
-    return std::unique_ptr<CookingStation>(
-        new CounterStation(definition, recipes));
-
-  case StationKind::bin:
-    return std::unique_ptr<CookingStation>(new BinStation(definition));
-
-  case StationKind::servingArea:
-    return std::unique_ptr<CookingStation>(
-        new ServingStation(definition, recipes, submitHandler));
-
-  case StationKind::sinkArea:
-    return std::unique_ptr<CookingStation>(
-        new SinkStation(definition, settings.washSeconds));
-
-  case StationKind::cutArea:
-    return std::unique_ptr<CookingStation>(
-        new CutStation(definition, settings.cutSeconds));
-
-  case StationKind::plate:
-    // 两个取盘口都引用 KitchenSystem 中同一个库存变量
-    return std::unique_ptr<CookingStation>(
-        new PlateSourceStation(definition, cleanPlateCount));
-
-  case StationKind::potArea:
-    return std::unique_ptr<CookingStation>(new PotStation(
-        definition, settings.cookSeconds, settings.burnDelaySeconds));
-
-  case StationKind::fryingPan:
-  case StationKind::deepFryer:
-  case StationKind::cup:
-  case StationKind::beverageArea:
-    return std::unique_ptr<CookingStation>(new PendingStation(definition));
-
-  default:
-    return nullptr;
-  }
+    switch (definition.kind) {
+        case StationKind::emptyArea:
+            return std::unique_ptr<CookingStation>(
+                new CounterStation(definition, recipes));
+        case StationKind::bin:
+            return std::unique_ptr<CookingStation>(new BinStation(definition));
+        case StationKind::servingArea:
+            return std::unique_ptr<CookingStation>(
+                new ServingStation(definition, recipes, submitHandler));
+        case StationKind::sinkArea:
+            return std::unique_ptr<CookingStation>(
+                new SinkStation(definition, settings.washSeconds));
+        case StationKind::cutArea:
+            return std::unique_ptr<CookingStation>(
+                new CutStation(definition, settings.cutSeconds));
+        case StationKind::plate:
+            return std::unique_ptr<CookingStation>(
+                new PlateSourceStation(definition, cleanPlateCount));
+        case StationKind::potArea:
+            return std::unique_ptr<CookingStation>(
+                new PotStation(definition, settings.cookSeconds,
+                    settings.burnDelaySeconds));
+        case StationKind::fryingPan:
+            return std::unique_ptr<CookingStation>(
+                new FryingPanStation(definition, settings.panCookSeconds,
+                    settings.burnDelaySeconds));
+        case StationKind::deepFryer:
+            return std::unique_ptr<CookingStation>(
+                new DeepFryerStation(definition, settings.deepFrySeconds,
+                    settings.burnDelaySeconds));
+        case StationKind::cup:
+            return std::unique_ptr<CookingStation>(
+                new CupSourceStation(definition));
+        case StationKind::beverageArea:
+            return std::unique_ptr<CookingStation>(
+                new BeverageStation(definition, settings.beverageFillSeconds));
+        default:
+            return nullptr;
+    }
 }
 } // namespace kitchen

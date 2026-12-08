@@ -40,106 +40,104 @@ namespace kitchen {
         return nullptr;
     }
 
-    bool CookingProgressView::initWithLayout(
-        const KitchenLayout& layout
-    ) {
+    bool CookingProgressView::initWithLayout(const KitchenLayout& layout) {
         if (!cocos2d::Node::init()) {
             return false;
         }
 
         for (const auto& station : layout.stations) {
+            //只为需要经过加工时间的工位建立进度显示
             const bool supported =
                 station.kind == "cutArea" ||
                 station.kind == "potArea" ||
-                station.kind == "sinkArea";
+                station.kind == "sinkArea" ||
+                station.kind == "fryingPan" ||
+                station.kind == "deepFryer" ||
+                station.kind == "beverageArea";
 
             if (!supported) {
                 continue;
             }
 
             Entry entry;
-            entry.canBurn = station.kind == "potArea";
+            entry.canBurn =
+                station.kind == "potArea" ||
+                station.kind == "fryingPan" ||
+                station.kind == "deepFryer";
             entry.drawing = cocos2d::DrawNode::create();
-
             if (entry.drawing == nullptr) {
                 return false;
             }
 
-            //解析后的bounds已经是游戏坐标，不要再次翻转纵坐标
-            //将进度条放在工位上方，随后可根据实际画面调整偏移量
-            entry.drawing->setPosition(
-                cocos2d::Vec2(
-                    station.bounds.x + station.bounds.width * 0.5f,
-                    station.bounds.y + station.bounds.height + 26.0f
-                )
-            );
+            //地图解析后已经转为游戏坐标，不需要再次翻转纵坐标
+            //进度条放在工位上方，跟随地图一起缩放
+            entry.drawing->setPosition(cocos2d::Vec2(
+                station.bounds.x + station.bounds.width * 0.5f,
+                station.bounds.y + station.bounds.height + 26.0f));
 
             addChild(entry.drawing);
             entries_.emplace(station.id, entry);
         }
-
         return true;
     }
 
     void CookingProgressView::refresh(
-        const SnapshotProvider& provider,
-        double burnWarningSeconds
-    ) {
+        const SnapshotProvider& provider, double burnWarningSeconds) {
         const cocos2d::Color4F green(0.20f, 0.90f, 0.30f, 1.0f);
         const cocos2d::Color4F red(1.0f, 0.20f, 0.15f, 1.0f);
 
         for (auto& pair : entries_) {
             Entry& entry = pair.second;
             auto* drawing = entry.drawing;
+            if (drawing == nullptr) {
+                continue;
+            }
 
-            //每次重新根据后台状态绘制，避免上一份食物的图标残留
+            //每帧根据后台重画，取走物品或重开后不会残留旧图标
             drawing->clear();
-
             if (!provider) {
                 continue;
             }
 
             const StationSnapshot state = provider(pair.first);
-
-            //物品被取走或关卡重开后，不再显示进度和图标
             if (state.item.kind == ItemKind::Empty) {
                 continue;
             }
 
             switch (state.phase) {
                 case ProcessingPhase::Idle:
-                    //放入物品但尚未按 F，不显示加工进度
+                    //已放入物品，尚未按 F 开始加工
                     break;
 
                 case ProcessingPhase::Processing:
-                    //人工加工离开范围后，后台进度不变，绿条自然保持不动
+                    //后台暂停或人工加工中断时，进度不变，绿条也保持不动
                     drawBar(drawing, state.progress, green);
                     break;
 
                 case ProcessingPhase::Ready:
-                    //完成勾表示当前物品已经可以取用
+                    //完成勾表示物品已经可以取走
                     drawCheck(drawing);
 
-                    //只有煮锅在烧焦前的最后一段时间显示红条
+                    //只有会烧焦的工位显示红条
+                    //饮料机的烧焦剩余时间为零，也不会误显示满格红条
                     if (entry.canBurn &&
                         std::isfinite(burnWarningSeconds) &&
                         burnWarningSeconds > 0.0 &&
                         std::isfinite(state.secondsUntilBurnt) &&
                         state.secondsUntilBurnt >= 0.0 &&
                         state.secondsUntilBurnt <= burnWarningSeconds) {
-                        const float warningProgress = static_cast<float>(
-                            1.0 -
-                            state.secondsUntilBurnt / burnWarningSeconds
-                            );
-
-                        drawBar(drawing, warningProgress, red);
+                        const float progress = static_cast<float>(
+                            1.0 - state.secondsUntilBurnt / burnWarningSeconds);
+                        drawBar(drawing, progress, red);
                     }
                     break;
 
                 case ProcessingPhase::Burnt:
-                    //烧焦后，红条保持满格，并用叉替代完成勾
-                    drawBar(drawing, 1.0f, red);
-                    drawCross(drawing);
+                    //烧焦后显示满格红条和红叉，替代完成勾
+                    if (entry.canBurn) {
+                        drawBar(drawing, 1.0f, red);
+                        drawCross(drawing);
+                    }
                     break;
 
                 default:

@@ -54,18 +54,26 @@ namespace kitchen {
 	}//namespace
 
     //==================== 创建加工系统 ========================
-    KitchenSystem::KitchenSystem(
-        const CookingSettings& settings
-    ) : settings_(settings) {
+    KitchenSystem::KitchenSystem(const CookingSettings& settings)
+        : settings_(settings) {
+        // 保存并检查整套加工配置，具体工位会在 reset() 中由工厂创建。
+        // 所有时长都必须是有限正数，避免除零、无效进度或永远无法完成。
         if (!validDuration(settings_.cutSeconds) ||
             !validDuration(settings_.cookSeconds) ||
             !validDuration(settings_.washSeconds) ||
             !validDuration(settings_.burnDelaySeconds) ||
             !validDuration(settings_.burnWarningSeconds) ||
-            settings_.burnWarningSeconds > settings_.burnDelaySeconds) {
+            !validDuration(settings_.panCookSeconds) ||
+            !validDuration(settings_.deepFrySeconds) ||
+            !validDuration(settings_.beverageFillSeconds)) {
             throw std::invalid_argument(
-                "加工时间必须为有限正数，红色警示时间不能超过烧焦总等待时间"
-            );
+                u8"所有加工时间、烧焦等待时间和红条持续时间都必须是有限正数");
+        }
+
+        // 红条属于做熟后的等待阶段，不能长于整个烧焦等待时间。
+        if (settings_.burnWarningSeconds > settings_.burnDelaySeconds) {
+            throw std::invalid_argument(
+                u8"红色警示时间不能超过做熟后到烧焦的总等待时间");
         }
     }
 
@@ -201,8 +209,8 @@ namespace kitchen {
             return;
         }
 
-        //每个工位自行决定如何加工：
-        //人工工位检查玩家是否在场，煮锅则独立推进
+        //切菜和洗盘由工位检查玩家是否在场
+        //煮锅、煎锅、炸锅和饮料机启动后可以独立推进
         for (auto& entry : stations_) {
             entry.second->update(frame);
         }
@@ -223,12 +231,10 @@ namespace kitchen {
         return found->second->snapshot();
     }
 
-    DishResult KitchenSystem::inspectDish(
-        const Item& plate
-    ) const {
-        // 复用 RecipeBook 对脏盘、食材状态、数量和配方的检查。
-        // 查询不会消费餐盘，也不会提交订单。
-        return recipes_.inspect(plate);
+    DishResult KitchenSystem::inspectDish(const Item& item) const {
+        //统一交给菜谱系统识别：餐盘检查食材组合，杯子检查饮料
+        //本函数只查询，不消耗物品、不修改工位，也不调用订单提交回调
+        return recipes_.inspect(item);
     }
 
     //==================== 初始化与重新开始 ======================
