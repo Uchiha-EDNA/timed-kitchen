@@ -28,7 +28,7 @@ namespace kitchen {
     private:
         struct Entry {
             cocos2d::DrawNode* drawing = nullptr;
-            bool canBurn = false; //当前仅煮锅需要显示烧焦警示
+            bool canBurn = false; //煮锅、煎锅、炸锅为真；其他加工工位不会烧焦
         };
 
         bool initWithLayout(const KitchenLayout& layout);

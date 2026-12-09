@@ -9,13 +9,16 @@ namespace kitchen {
     //整局共有六个盘子，包括库存、手持、台面和加工工位中的盘子===================================
     constexpr int kTotalPlateCount = 6;
 
-    //加工参数统一放在这里，单位为秒=========================================================
+    //加工时长参数统一放在这里，单位为秒=========================================================
     struct CookingSettings {
-        double cutSeconds = 3.0;         //切菜所需时间。
-        double cookSeconds = 6.0;        //煮饭所需时间。
-        double washSeconds = 4.0;        //洗盘所需时间。
-        double burnDelaySeconds = 10.0;   //煮熟后到烧焦的总等待时间。
-        double burnWarningSeconds = 5.0; //烧焦前最后五秒显示红条。
+        double cutSeconds = 3.0;           // 切菜时间。
+        double cookSeconds = 6.0;          // 煮饭时间。
+        double washSeconds = 4.0;          // 洗盘时间。
+        double burnDelaySeconds = 10.0;    // 做熟后到烧焦的总等待时间。
+        double burnWarningSeconds = 5.0;   // 烧焦前显示红条的时间。
+        double panCookSeconds = 8.0;       // 煎牛肉时间，可根据试玩调整。
+        double deepFrySeconds = 10.0;      // 炸鸡时间，可根据试玩调整。
+        double beverageFillSeconds = 3.0;  // 接饮料时间。
     };
 
     //所有工位的共同父类，只处理物品和加工规则=================================================
@@ -73,7 +76,7 @@ namespace kitchen {
         IngredientId ingredient_;
     };
 
-    //有限6个餐盘供应================= ======================================================
+    //有限6个餐盘供应=======================================================================
     class PlateSourceStation final :public CookingStation {
     public:
         PlateSourceStation(const StationDefinition& definition,
@@ -204,6 +207,82 @@ namespace kitchen {
 
         std::uint64_t roundId_ = 0;
         std::uint64_t lastTick_ = 0;
+    };
+
+    //自动加工父类：启动后允许离开，统一处理进度和可选的烧焦逻辑
+    class AutoCookingStation : public CookingStation {
+    public:
+        ActionResult pickOrPlace(Item& heldItem) override;
+        ActionResult startProcess(const GameFrame& frame) override;
+        void update(const GameFrame& frame) override;
+        void reset() override;
+
+    protected:
+        AutoCookingStation(const StationDefinition& definition,
+            double duration, double burnDelay, bool canBurn)
+            : CookingStation(definition), duration_(duration),
+            burnDelay_(burnDelay), canBurn_(canBurn) {
+        }
+
+        virtual ActionResult validateInput(const Item& item) const = 0;
+        virtual void finishWork(Item& item) = 0;
+
+    private:
+        double duration_;
+        double burnDelay_;
+        bool canBurn_;
+        double startedAt_ = 0.0;
+        double lastTime_ = 0.0;
+        std::uint64_t roundId_ = 0;
+        std::uint64_t lastTick_ = 0;
+    };
+
+    //煎锅只接受生牛肉，煎熟后未及时取走会烧焦
+    class FryingPanStation final : public AutoCookingStation {
+    public:
+        FryingPanStation(const StationDefinition& definition,
+            double duration = 8.0, double burnDelay = 10.0)
+            : AutoCookingStation(definition, duration, burnDelay, true) {
+        }
+
+    protected:
+        ActionResult validateInput(const Item& item) const override;
+        void finishWork(Item& item) override;
+    };
+
+    //炸锅只接受生鸡肉，炸熟后未及时取走会烧焦
+    class DeepFryerStation final : public AutoCookingStation {
+    public:
+        DeepFryerStation(const StationDefinition& definition,
+            double duration = 10.0, double burnDelay = 10.0)
+            : AutoCookingStation(definition, duration, burnDelay, true) {
+        }
+
+    protected:
+        ActionResult validateInput(const Item& item) const override;
+        void finishWork(Item& item) override;
+    };
+
+    //饮料机接受空杯，完成后装满可乐，不会烧焦
+    class BeverageStation final : public AutoCookingStation {
+    public:
+        BeverageStation(const StationDefinition& definition, double duration = 3.0)
+            : AutoCookingStation(definition, duration, 0.0, false) {
+        }
+
+    protected:
+        ActionResult validateInput(const Item& item) const override;
+        void finishWork(Item& item) override;
+    };
+
+    //一次性空杯无限供应，不占用餐盘库存
+    class CupSourceStation final : public CookingStation {
+    public:
+        explicit CupSourceStation(const StationDefinition& definition)
+            : CookingStation(definition) {
+        }
+
+        ActionResult pickOrPlace(Item& heldItem) override;
     };
 
     //出餐成功后玩家空手，原餐盘转为出餐口中的脏盘=================================================

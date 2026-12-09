@@ -24,8 +24,11 @@ struct Ingredient {
   IngredientState state = IngredientState::Raw; // 当前加工状态。
 };
 
-// 物品类别依次表示：空位、单份食材、餐盘。
-enum class ItemKind { Empty, Ingredient, Plate };
+// 物品类别依次表示：空位、单份食材、餐盘、杯子
+enum class ItemKind { Empty, Ingredient, Plate, Cup };
+
+// 杯内饮料类型：None 表示空杯，Cola 表示已接满可乐。
+enum class DrinkId { None, Cola };
 
 // 一个手持物或工位物品
 struct Item {
@@ -34,6 +37,7 @@ struct Item {
   std::vector<Ingredient>
       contents;            // 仅当 kind 为 Plate 时使用，记录盘内各份食材
   bool dirtyPlate = false; // 仅餐盘使用，true 为脏盘，false 为干净盘。
+  DrinkId drink = DrinkId::None;  // 仅当 kind 为 Cup 时使用,None 表示空杯，Cola 表示已经接满可乐
 
   // 玩家只有一个 Item 持物位置，装有多份食材的餐盘整体仍只占一个位置。
   // 清空物品时可以赋值 Item{}，同时清除旧食材、盘内内容和脏盘标记。
@@ -174,7 +178,7 @@ public:
   virtual StationSnapshot snapshot(const std::string &stationId) const = 0;
 
   // 识别餐盘是否满足菜谱要求，只查询，不消费餐盘，也不结算订单。
-  virtual DishResult inspectDish(const Item &plate) const = 0;
+  virtual DishResult inspectDish(const Item & item) const = 0;
 
   // 要求 B 根据地图工位定义初始化或重置系统。
   // 应清空旧工位状态、加工进度和计时信息。
