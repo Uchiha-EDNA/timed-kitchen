@@ -2,6 +2,7 @@
 
 #include "cocos2d.h"
 #include "common/KitchenContracts.h"
+#include "cooking/RecipeBook.h"
 #include "scene/IngredientSprites.h"
 #include "world/KitchenLayout.h"
 #include <cstddef>
@@ -9,6 +10,10 @@
 #include <vector>
 // 定义了一个负责显示餐盘的类：在地图上画两堆干净盘，也在厨师身上画手持盘
 //  把共用库存画成两个盘堆，并在角色身上显示实际持有的餐盘。
+/*
+* 精灵节点（Sprite）是 Cocos2d-x 用来把图片画到游戏里的对象
+  PNG 提供外观，Sprite 负责把它画在哪里、画多大，以及要不要旋转
+*/
 class PlateStackView {
 public:
   // 把绘图节点挂到厨师和地图上
@@ -55,6 +60,15 @@ public:
     if (auto *oldPlate = _counterPlates->getChildByName(station.id))
       _counterPlates->removeChild(oldPlate);
     const auto center = stationCenter(station);
+    if (item.kind == kitchen::ItemKind::Cup) {
+      if (auto *cup = kitchen::ingredientSprites::createCup(item)) {
+        cup->setName(station.id); // 按station.id删除旧图的代码
+        cup->setAnchorPoint(cocos2d::Vec2(0.5f, 0.0f)); // 将杯底落在台面中心
+        cup->setPosition(center);
+        _counterPlates->addChild(cup);
+      }
+      return;
+    }
     if (item.kind == kitchen::ItemKind::Ingredient) {
       auto *ingredient = kitchen::ingredientSprites::createFitted(
           item.ingredient, cocos2d::Size(48.0f, 36.0f));
@@ -77,15 +91,17 @@ public:
   }
 
   // 砧板从后台读出实际存放的食材。贴图相同的帧复用已有节点。
-  void syncStationIngredient(const kitchen::Station &station,
-                             const kitchen::Item &item) {
+  void syncStationItem(const kitchen::Station &station,
+                       const kitchen::Item &item) {
     if (!_counterPlates)
       return;
-
-    const char *path =
-        item.kind == kitchen::ItemKind::Ingredient
-            ? kitchen::ingredientSprites::texturePath(item.ingredient)
-            : nullptr;
+    const bool isCup = item.kind == kitchen::ItemKind::Cup;
+    const char *path = nullptr;
+    if (isCup) {
+      path = kitchen::ingredientSprites::cupTexturePath(item);
+    } else if (item.kind == kitchen::ItemKind::Ingredient) {
+      path = kitchen::ingredientSprites::texturePath(item.ingredient);
+    }
     if (auto *previous = _counterPlates->getChildByName(station.id)) {
       if (path && previous->getChildByName(path))
         return;
@@ -105,8 +121,9 @@ public:
                                                     station.itemRadius * 1.2f)
                                     : cocos2d::Size(62.0f, 39.0f);
     // 根据食材和尺寸创建
-    auto *sprite =
-        kitchen::ingredientSprites::createFitted(item.ingredient, limit);
+    auto *sprite = isCup
+                       ? kitchen::ingredientSprites::createCup(item)
+                       : kitchen::ingredientSprites::createFitted(path, limit);
     if (!sprite)
       return;
 
@@ -120,6 +137,8 @@ public:
           cocos2d::Vec2(station.bounds.x + station.bounds.width * 0.5f,
                         station.bounds.y + station.bounds.height * 0.60f));
     }
+    if (isCup)
+      sprite->setAnchorPoint(cocos2d::Vec2(0.5f, 0.0f));
     sprite->setName(path);
     display->addChild(sprite);
     _counterPlates->addChild(display);
@@ -255,7 +274,23 @@ private:
     const std::size_t count = plate.contents.size(); // 盘子里有几份食材
     if (count == 0 || drawSalmonSushi(node, radius, plate))
       return;
-
+    // 确认盘子里是一个完整的hamburger
+    if (count == 2) {
+      // inspect(plate) 检查盘中食材，得到识别结果 dish
+      const auto dish = kitchen::RecipeBook{}.inspect(plate);
+      if (dish.status == kitchen::DishStatus::Complete &&
+          dish.recipeId == "burger") {
+        // 汉堡的Sprite指针
+        auto *burger = kitchen::ingredientSprites::createFitted(
+            "ingredients/beef-bun.png", Size(radius * 1.60f, radius * 1.65f));
+        if (burger) {
+          burger->setAnchorPoint(Vec2(0.5f, 0.0f));
+          burger->setPosition(Vec2(0.0f, -radius * 0.23f));
+          node->addChild(burger, 1);
+          return; // 避免后面再画一遍牛肉和面包胚
+        }
+      }
+    }
     const std::size_t columns = count == 1 ? 1 : 2;
     const std::size_t rows = (count - 1) / columns + 1;
     const float slotWidth = radius * 1.56f / static_cast<float>(columns);
@@ -289,12 +324,18 @@ private:
   }
 
   void refreshHeldVisual(const kitchen::Item &heldItem) {
-    if (!_heldVisual)
+    if (!_heldVisual) // 厨师是否有持物节点
       return;
     _heldVisual->clear();
     _heldVisual->removeAllChildren();
     if (heldItem.kind == kitchen::ItemKind::Plate) {
       drawOccupiedPlate(_heldVisual, 26.0f, heldItem);
+    } else if (heldItem.kind ==
+               kitchen::ItemKind::Cup) { // 判断厨师手里拿着的是否是杯子
+      // 创建杯子的精灵节点，再检查返回的指针
+      if (auto *cup = kitchen::ingredientSprites::createCup(heldItem))
+        _heldVisual->addChild(cup, 1);
+      // 1 是杯子在 _heldVisual 内部的绘制层级，用来决定它和其他子节点谁先画
     } else if (heldItem.kind == kitchen::ItemKind::Ingredient) {
       // 食材直接画在现有持物挂点上，沿用角色朝向和遮挡。
       auto *sprite = kitchen::ingredientSprites::createFitted(
