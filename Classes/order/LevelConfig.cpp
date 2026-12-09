@@ -14,6 +14,11 @@ namespace {
 const OrderRecipeDef kSalmon{"salmon", "三文鱼", "切配三文鱼 -> 装盘", 10};
 const OrderRecipeDef kSalmonSushi{"salmon_sushi", "三文鱼寿司",
                                   "切三文鱼 + 煮米饭 -> 装盘", 14};
+// ---- 美式（第二关）----
+const OrderRecipeDef kBurger{ "burger", "汉堡", "煎牛肉 + 面包 -> 装盘", 14 };
+const OrderRecipeDef kCola{ "cola", "可乐", "取杯 + 饮料机接满", 8 };
+const OrderRecipeDef kFriedChicken{ "fried_chicken", "炸鸡",
+                                   "鸡肉 -> 深炸锅 -> 装盘", 12 };
 
 } // namespace
 
@@ -47,16 +52,18 @@ std::vector<LevelDef> defaultLevels() {
   levels.push_back(first);
 
   // 美式厨房先提供自由练习，订单池待美式菜谱确定后配置。
+  // 美式厨房：汉堡 / 可乐 / 炸鸡
   LevelDef second;
   second.index = 1;
   second.id = "level_2";
   second.title = "第二关：美式厨房";
   second.cuisine = "美式";
   second.timeLimit = 150.0;
-  second.targetScore = 110;
+  second.targetScore = 100;      // 三道菜平均 ~11 分，先按 100 试手感
   second.maxActiveOrders = 3;
   second.spawnInterval = 8.0;
   second.orderTimeLimit = 40.0;
+  second.pool = { kBurger, kCola, kFriedChicken };
   second.stage = {
       "maps/american-kitchen-no-plates.png",
       "maps/american-kitchen-layout.json",
