@@ -44,9 +44,8 @@ inline const char *texturePath(const Ingredient &ingredient) {
 }
 
 // 沿用 Sprite::create 的相对资源路径和贴图缓存，统一缩放以保留长宽比。
-inline cocos2d::Sprite *createFitted(const Ingredient &ingredient,
+inline cocos2d::Sprite *createFitted(const char *path,
                                      const cocos2d::Size &limit) {
-  const char *path = texturePath(ingredient);
   if (!path)
     return nullptr;
 
@@ -55,21 +54,23 @@ inline cocos2d::Sprite *createFitted(const Ingredient &ingredient,
     return nullptr;
 
   const auto size = sprite->getContentSize();
-  // 防止加入熟、焦鸡肉/牛肉图时，图片缩小
-  // const bool heated = ingredient.state == IngredientState::Cooked ||
-  //                     ingredient.state == IngredientState::Burnt;
-  // if (heated && ingredient.id == IngredientId::Beef) {
-  //   const cocos2d::Rect pixels(170.0f, 270.0f, 906.0f, 768.0f);
-  //   sprite->setTextureRect(CC_RECT_PIXELS_TO_POINTS(pixels));
-  // } else if (heated && ingredient.id == IngredientId::Chicken) {
-  //   const cocos2d::Rect pixels(130.0f, 278.0f, 1000.0f, 754.0f);
-  //   sprite->setTextureRect(CC_RECT_PIXELS_TO_POINTS(pixels));
-  // }
   const float scaleX = limit.width / size.width;
   const float scaleY = limit.height / size.height;
   sprite->setScale(scaleX < scaleY ? scaleX : scaleY);
   return sprite;
 }
+inline cocos2d::Sprite *createFitted(const Ingredient &ingredient,
+                                     const cocos2d::Size &limit) {
+  return createFitted(texturePath(ingredient), limit);
+}
 
+inline const char *cupTexturePath(const Item &cup) {
+  return cup.drink == DrinkId::Cola ? "ingredients/cola-glass.png"
+                                    : "ingredients/empty-glass.png";
+}
+// 读取Ttem::drink，让手上、桌上和饮料机里的杯子共用同一尺寸
+inline cocos2d::Sprite *createCup(const Item &cup) {
+  return createFitted(cupTexturePath(cup), cocos2d::Size(36.0f, 54.0f));
+}
 } // namespace ingredientSprites
 } // namespace kitchen

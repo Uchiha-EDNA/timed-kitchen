@@ -288,7 +288,8 @@
       "facing": [
         1,
         0
-      ]
+      ],
+      "item_display": [ 1351, 400, 26 ]
     },
     {
       "id": "bin",
@@ -326,6 +327,12 @@
       "facing": [
         -1,
         0
+      ],
+      "extra_approaches": [
+        {
+          "interaction": [ 467, 442 ],
+          "facing": [ 1, 0 ]
+        }
       ]
     },
     {
@@ -345,6 +352,12 @@
       "facing": [
         -1,
         0
+      ],
+      "extra_approaches": [
+        {
+          "interaction": [ 844, 744 ],
+          "facing": [ 1, 0 ]
+        }
       ]
     },
     {

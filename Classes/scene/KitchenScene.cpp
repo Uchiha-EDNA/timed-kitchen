@@ -377,20 +377,31 @@ void KitchenScene::setStationSnapshotProvider(
 
   refreshCookingProgress();
 }
-
+// 根据后台状态刷新两类画面
+// 1、加工进度条和状态显示      2、工位上实际摆放的食材或杯子
 void KitchenScene::refreshCookingProgress() {
-  if (_cookingProgressView == nullptr) {
+  // 确认进度视图已经创建
+  if (_cookingProgressView == nullptr) { // 负责显示加工进度的指针
     return;
   }
-
+  // 刷新加工状态
+  /*
+    _stationSnapshotProvider 是用来按工位 ID 查询后台状态的函数
+    _burnWarningSeconds 是烧焦预警使用的秒数阈值
+        例如传入 5.0，视图就可以用剩余时间和 5 秒比较，决定何时显示预警
+  */
   _cookingProgressView->refresh(_stationSnapshotProvider, _burnWarningSeconds);
   // 放入、拿走或切配完成后，按后台工位状态更新砧板食材。
-  if (_stationSnapshotProvider) {
+  if (_stationSnapshotProvider) { // 确认查询函数接入
     for (const auto &station : _layout.stations) {
       if (station.kind == "cutArea" || station.kind == "fryingPan" ||
-          station.kind == "deepFryer") {
+          station.kind == "deepFryer" || station.kind == "beverageArea") {
+        // 用工位 ID 查出物品，再同步贴图
+        // snapshot ：工位在查询时的状态记录
+        //  snapshot.item ：该工位当时存放的物品（画啥）
         const auto snapshot = _stationSnapshotProvider(station.id);
-        _plateView.syncStationIngredient(station, snapshot.item);
+        _plateView.syncStationItem(station, snapshot.item);
+        // station：画在何处
       }
     }
   }
