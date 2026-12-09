@@ -58,7 +58,7 @@ namespace kitchen {
             }
         }
         return result;
-    }//返回指向active的order的指针的数组，指针可以修改，但是指向的order不可以修改
+    }//返回指向active的order的指针的数组，指针可以修改，但是指向的order不可以修改（只读）
 
     void OrderManager::spawn() {
         if (_level.pool.empty()) {
