@@ -1,4 +1,4 @@
-ï»¿#include "order/OrderManager.h"
+#include "order/OrderManager.h"
 
 #include <algorithm>
 #include <cmath>
@@ -26,7 +26,7 @@ namespace kitchen {
         _failed = 0;
         _started = false;
         _lastElapsed = 0.0;
-        _nextSpawnAt = 0.0;  // å¼€å±€ç¬¬ä¸€å¸§å°±å‡ºå•
+        _nextSpawnAt = 0.0;  // ¿ª¾ÖµÚÒ»Ö¡¾Í³öµ¥
         _rngState = 2026u ^ static_cast<std::uint32_t>(_level.index + 1) * 2654435761u;
     }
 
@@ -47,7 +47,7 @@ namespace kitchen {
             }
         }
         return count;
-    }//activeè®¢å•ä¼šæœ‰æ•°é‡é™åˆ¶
+    }//active¶©µ¥»áÓĞÊıÁ¿ÏŞÖÆ
 
     std::vector<const Order*> OrderManager::activeOrders() const {
         std::vector<const Order*> result;
@@ -58,7 +58,7 @@ namespace kitchen {
             }
         }
         return result;
-    }//è¿”å›æŒ‡å‘activeçš„orderçš„æŒ‡é’ˆçš„æ•°ç»„ï¼ŒæŒ‡é’ˆå¯ä»¥ä¿®æ”¹ï¼Œä½†æ˜¯æŒ‡å‘çš„orderä¸å¯ä»¥ä¿®æ”¹
+    }//·µ»ØÖ¸ÏòactiveµÄorderµÄÖ¸ÕëµÄÊı×é£¬Ö¸Õë¿ÉÒÔĞŞ¸Ä£¬µ«ÊÇÖ¸ÏòµÄorder²»¿ÉÒÔĞŞ¸Ä£¨Ö»¶Á£©
 
     void OrderManager::spawn() {
         if (_level.pool.empty()) {
@@ -71,9 +71,9 @@ namespace kitchen {
         if (onOrderSpawned) {
             onOrderSpawned(_orders.back());
         }
-    }//å‘æ± å­é‡ŒåŠ å…¥ä¸€é“èœ
+    }//Ïò³Ø×ÓÀï¼ÓÈëÒ»µÀ²Ë
 
-    void OrderManager::advance(double elapsedSeconds)//ä¼ å…¥å½“å‰æ¸¸æˆæ—¶é—´
+    void OrderManager::advance(double elapsedSeconds)//´«Èëµ±Ç°ÓÎÏ·Ê±¼ä
     {
         if (!_started) {
             _started = true;
@@ -84,14 +84,14 @@ namespace kitchen {
         const double dt = now - _lastElapsed;
         _lastElapsed = now;
 
-        // 1) æ‰£æ—¶é—´ã€åˆ¤è¶…æ—¶
+        // 1) ¿ÛÊ±¼ä¡¢ÅĞ³¬Ê±
         for (auto& order : _orders) {
             if (!order.isActive()) {
                 continue;
             }
             order.tick(dt);
             if (order.remaining() <= 0.0) {
-                order.fail("è¶…æ—¶");
+                order.fail("³¬Ê±");
                 ++_failed;
                 if (onOrderFailed) {
                     onOrderFailed(order);
@@ -99,7 +99,7 @@ namespace kitchen {
             }
         }
 
-        // 2) æŒ‰é—´éš”è¡¥å•ï¼ˆæ•°é‡æœ‰ä¸Šé™ï¼‰
+        // 2) °´¼ä¸ô²¹µ¥£¨ÊıÁ¿ÓĞÉÏÏŞ£©
         if (now >= _nextSpawnAt) {
             if (activeCount() < _level.maxActiveOrders) {
                 spawn();
@@ -112,10 +112,10 @@ namespace kitchen {
         int base = 10;
         if (const OrderRecipeDef* recipe = findOrderRecipe(_level, order.recipe().id)) {
             base = recipe->baseScore;
-        }//åŸºç¡€å¾—åˆ†
-        const int bonus = roundToInt(5.0 * order.ratio());//å‰©ä½™æ—¶é—´é™„åŠ åˆ†
+        }//»ù´¡µÃ·Ö
+        const int bonus = roundToInt(5.0 * order.ratio());//Ê£ÓàÊ±¼ä¸½¼Ó·Ö
         return base + bonus;
-    }//è®¡ç®—å®ŒæˆæŸä¸€é“èœçš„åˆ†æ•°
+    }//¼ÆËãÍê³ÉÄ³Ò»µÀ²ËµÄ·ÖÊı
 
     SubmitOutcome OrderManager::submit(const DishResult& dish) {
         SubmitOutcome outcome;
@@ -123,21 +123,21 @@ namespace kitchen {
 
         if (dish.status == DishStatus::EmptyPlate) {
             outcome.failure = Failure::InvalidDish;
-            outcome.message = "ç©ºç›˜å­ä¸èƒ½å‡ºé¤";
+            outcome.message = "¿ÕÅÌ×Ó²»ÄÜ³ö²Í";
             return outcome;
         }
         if (dish.status == DishStatus::Incomplete) {
             outcome.failure = Failure::InvalidDish;
-            outcome.message = "è¿™é“èœè¿˜æ²¡åšå®Œ";
+            outcome.message = "ÕâµÀ²Ë»¹Ã»×öÍê";
             return outcome;
         }
         if (dish.status != DishStatus::Complete) {
             outcome.failure = Failure::InvalidDish;
-            outcome.message = dish.message.empty() ? "è¿™ä¸æ˜¯ä¸€é“èƒ½å‡ºé¤çš„èœ" : dish.message;
+            outcome.message = dish.message.empty() ? "Õâ²»ÊÇÒ»µÀÄÜ³ö²ÍµÄ²Ë" : dish.message;
             return outcome;
         }
 
-        // åŒèœå“å¤šå¼ è®¢å•ï¼šå‰©ä½™æ—¶é—´æœ€å°‘ä¼˜å…ˆï¼›ç›¸åŒåˆ™å…ˆå‡ºçš„å…ˆç»“ç®—ã€‚
+        // Í¬²ËÆ·¶àÕÅ¶©µ¥£ºÊ£ÓàÊ±¼ä×îÉÙÓÅÏÈ£»ÏàÍ¬ÔòÏÈ³öµÄÏÈ½áËã¡£
         Order* best = nullptr;
         for (auto& order : _orders) {
             if (!order.matches(dish.recipeId)) {
@@ -151,7 +151,7 @@ namespace kitchen {
 
         if (best == nullptr) {
             outcome.failure = Failure::NoMatchingOrder;
-            outcome.message = "æ²¡æœ‰ç‚¹è¿™é“èœçš„è®¢å•";
+            outcome.message = "Ã»ÓĞµãÕâµÀ²ËµÄ¶©µ¥";
             return outcome;
         }
 
@@ -163,7 +163,7 @@ namespace kitchen {
         outcome.accepted = true;
         outcome.orderId = best->id();
         outcome.score = gained;
-        outcome.message = "äº¤ä»˜æˆåŠŸ +" + std::to_string(gained);
+        outcome.message = "½»¸¶³É¹¦ +" + std::to_string(gained);
         if (onOrderCompleted) {
             onOrderCompleted(*best);
         }
