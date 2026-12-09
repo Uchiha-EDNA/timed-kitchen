@@ -195,6 +195,35 @@ bool KitchenLayout::parse(const std::string &json, std::string &error) {
     station.facing.y /= length;
     if (!next.canStand(station.interaction, next.playerRadius))
       return fail("工位的交互坐标不可达");
+
+    if (value.HasMember("extra_approaches")) { // 检查当前工位有没有额外站位字段
+      const auto &approaches = value["extra_approaches"];
+      if (!approaches.IsArray())
+        return fail("额外交互站位必须是一个数组");
+      // 逐条读取数组
+      for (const auto &entry : approaches.GetArray()) { // entry代表一条站位
+        if (!entry.IsObject() || !entry.HasMember("interaction") ||
+            !pair(entry["interaction"]) || !entry.HasMember("facing") ||
+            !pair(entry["facing"]))
+          return fail("额外交互站位需要有效的坐标和朝向");
+        // 将图片坐标转化为游戏坐标
+        StationApproach approach; // 创建待保存的站位
+        approach.interaction = point(entry["interaction"]);
+        approach.facing = Point(entry["facing"][0].GetFloat(),
+                                -entry["facing"][1].GetFloat());
+        // 检查是否站的下，再将朝向变为单位向量
+        const float length = std::hypot(approach.facing.x, approach.facing.y);
+        if (!std::isfinite(length) || length < 0.001f ||
+            !std::isfinite(approach.interaction.x) ||
+            !std::isfinite(approach.interaction.y) ||
+            !next.canStand(approach.interaction, next.playerRadius))
+          return fail("额外交互站位不可达或朝向无效");
+
+        approach.facing.x /= length;
+        approach.facing.y /= length;
+        station.extraApproaches.push_back(approach);
+      }
+    }
     next.stations.push_back(station);
   } // 检查交互点和出生点能否站人
   if (!next.canStand(next.spawn, next.playerRadius))
@@ -385,33 +414,42 @@ Point KitchenLayout::move(Point position, Point direction, float speed,
   // ATTENTION:这个函数只返回坐标。真正把人物放到新位置，是场景代码调用setPosition()完成的
 }
 // 查找当前可以交互的工位，返回工位在 stations 中的下标，找不到返回-1
-int KitchenLayout::findStation(Point position, Point facing,
-                               float range) const {
+int KitchenLayout::findStation(Point position, Point facing, float range,
+                               Point *selectedInteraction) const {
   int result = -1;
   float best = range * range;
-  for (size_t i = 0; i < stations.size(); ++i) {
+  for (size_t i = 0; i < stations.size(); ++i) { // i为工位的下标
     const auto &station = stations[i];
-    const float distance = squaredDistance(position, station.interaction);
-    if (distance > best || // 玩家距离工位交互点不超过 range
-        facing.x * station.facing.x + facing.y * station.facing.y < 0.5f)
-      // 朝向通过点积判断，玩家朝向与工位要求的朝向基本一致
-      // 允许大约 60 度以内的方向偏差
-      continue;
+    // side为当前工位的站位下标
+    for (size_t side = 0; side <= station.extraApproaches.size(); ++side) {
+      const StationApproach approach =
+          side == 0 ? StationApproach{station.interaction, station.facing}
+                    : station.extraApproaches[side - 1];
+      const float distance = squaredDistance(position, approach.interaction);
+      if (distance > best || // 1、玩家距离工位交互点不超过 range
+          facing.x * approach.facing.x + facing.y * approach.facing.y < 0.5f)
+        // 2、朝向通过点积判断，玩家朝向与工位要求的朝向基本一致
+        // 3、允许大约 60 度以内的方向偏差
+        continue;
 
-    bool reachable = true;
-    for (int step = 1; step <= 8; ++step) {
-      const float t = step / 8.0f;
-      if (!canStand( // 玩家到交互点之间的路径采样点可以通行
-              Point(position.x + (station.interaction.x - position.x) * t,
-                    position.y + (station.interaction.y - position.y) * t),
-              1)) {
-        reachable = false;
-        break;
+      bool reachable = true;
+      for (int step = 1; step <= 8; ++step) {
+        const float t = step / 8.0f;
+        if (!canStand( // 玩家到交互点之间的路径采样点可以通行
+                Point(position.x + (approach.interaction.x - position.x) * t,
+                      position.y + (approach.interaction.y - position.y) * t),
+                1)) {
+          reachable = false;
+          break;
+        }
       }
-    }
-    if (reachable) {
-      result = static_cast<int>(i);
-      best = distance; // 多个工位都符合条件时，选较近的一个
+      if (reachable) {
+        result = static_cast<int>(i);
+        best = distance; // 多个工位都符合条件时，选较近的一个
+        if (selectedInteraction)
+          *selectedInteraction =
+              approach.interaction; // 将当前最佳站位写回调用者提供的变量
+      }
     }
   }
   return result;

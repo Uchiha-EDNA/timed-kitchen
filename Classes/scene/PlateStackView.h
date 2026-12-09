@@ -77,8 +77,8 @@ public:
   }
 
   // 砧板从后台读出实际存放的食材。贴图相同的帧复用已有节点。
-  void syncCutBoard(const kitchen::Station &station,
-                    const kitchen::Item &item) {
+  void syncStationIngredient(const kitchen::Station &station,
+                             const kitchen::Item &item) {
     if (!_counterPlates)
       return;
 
@@ -93,17 +93,33 @@ public:
     }
     if (!path)
       return;
-
-    auto *sprite = kitchen::ingredientSprites::createFitted(
-        item.ingredient, cocos2d::Size(62.0f, 39.0f));
+    // 新增尺寸判断
+    // station.itemRadius 是工位为物品显示设置的参考半径
+    // JSON 里，"item_display": [x, y, radius] 的第三个值会存到这里
+    // 没有配置时，默认是 0
+    const bool hasDisplayPosition =
+        station.itemRadius > 0.0f; // 判断这个工位有没有自定义显示配置
+    // 计算贴图的宽高上限
+    const cocos2d::Size limit = hasDisplayPosition // 有无自定义配置
+                                    ? cocos2d::Size(station.itemRadius * 2.0f,
+                                                    station.itemRadius * 1.2f)
+                                    : cocos2d::Size(62.0f, 39.0f);
+    // 根据食材和尺寸创建
+    auto *sprite =
+        kitchen::ingredientSprites::createFitted(item.ingredient, limit);
     if (!sprite)
       return;
 
     auto *display = cocos2d::Node::create();
     display->setName(station.id);
-    display->setPosition(
-        cocos2d::Vec2(station.bounds.x + station.bounds.width * 0.5f,
-                      station.bounds.y + station.bounds.height * 0.60f));
+    if (hasDisplayPosition) { // 有自定义的配置
+      // 煎锅炸锅使用JSON中定义的几何中心
+      display->setPosition(stationCenter(station));
+    } else {
+      display->setPosition(
+          cocos2d::Vec2(station.bounds.x + station.bounds.width * 0.5f,
+                        station.bounds.y + station.bounds.height * 0.60f));
+    }
     sprite->setName(path);
     display->addChild(sprite);
     _counterPlates->addChild(display);
@@ -229,14 +245,15 @@ private:
   }
 
   // 盘心为局部原点。食材画在盘沿内，跟随盘子节点移动。
+  // 先画盘子，再根据plate.contents绘制盘子里的内容
   static void drawOccupiedPlate(cocos2d::DrawNode *node, float radius,
                                 const kitchen::Item &plate) {
     using cocos2d::Size;
     using cocos2d::Vec2;
     drawPlate(node, Vec2::ZERO, radius, plate.dirtyPlate);
 
-    const std::size_t count = plate.contents.size();
-    if (count == 0)
+    const std::size_t count = plate.contents.size(); // 盘子里有几份食材
+    if (count == 0 || drawSalmonSushi(node, radius, plate))
       return;
 
     const std::size_t columns = count == 1 ? 1 : 2;
@@ -245,9 +262,16 @@ private:
     const float slotHeight = radius * 0.72f / static_cast<float>(rows);
     const Size limit(slotWidth * 0.92f, slotHeight * 0.95f);
     for (std::size_t i = 0; i < count; ++i) {
+      const auto &ingredient = plate.contents[i];
+      // 检查盘子里只有一份食材，且这份食材就是面包胚
+      const bool singleBread =
+          count == 1 && ingredient.id == kitchen::IngredientId::Bread;
+      const Size itemLimit =
+          singleBread ? Size(radius * 1.28f, radius * 1.02f) : limit;
+
       auto *sprite =
-          kitchen::ingredientSprites::createFitted(plate.contents[i], limit);
-      if (count == 0 || drawSalmonSushi(node, radius, plate))
+          kitchen::ingredientSprites::createFitted(ingredient, itemLimit);
+      if (!sprite)
         continue;
 
       const std::size_t row = i / columns;

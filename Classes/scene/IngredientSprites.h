@@ -27,6 +27,14 @@ inline const char *texturePath(const Ingredient &ingredient) {
       {IngredientId::Chicken, IngredientState::Raw,
        "ingredients/chicken-raw.png"},
       {IngredientId::Bread, IngredientState::Raw, "ingredients/bread.png"},
+      {IngredientId::Beef, IngredientState::Cooked,
+       "ingredients/beef-cooked.png"},
+      {IngredientId::Beef, IngredientState::Burnt,
+       "ingredients/beef-burnt.png"},
+      {IngredientId::Chicken, IngredientState::Cooked,
+       "ingredients/chicken-cooked.png"},
+      {IngredientId::Chicken, IngredientState::Burnt,
+       "ingredients/chicken-burnt.png"}, // 【哪种食材、处于什么状态、用哪张图片】
   };
   for (const auto &entry : textures) {
     if (entry.id == ingredient.id && entry.state == ingredient.state)
@@ -47,6 +55,16 @@ inline cocos2d::Sprite *createFitted(const Ingredient &ingredient,
     return nullptr;
 
   const auto size = sprite->getContentSize();
+  // 防止加入熟、焦鸡肉/牛肉图时，图片缩小
+  // const bool heated = ingredient.state == IngredientState::Cooked ||
+  //                     ingredient.state == IngredientState::Burnt;
+  // if (heated && ingredient.id == IngredientId::Beef) {
+  //   const cocos2d::Rect pixels(170.0f, 270.0f, 906.0f, 768.0f);
+  //   sprite->setTextureRect(CC_RECT_PIXELS_TO_POINTS(pixels));
+  // } else if (heated && ingredient.id == IngredientId::Chicken) {
+  //   const cocos2d::Rect pixels(130.0f, 278.0f, 1000.0f, 754.0f);
+  //   sprite->setTextureRect(CC_RECT_PIXELS_TO_POINTS(pixels));
+  // }
   const float scaleX = limit.width / size.width;
   const float scaleY = limit.height / size.height;
   sprite->setScale(scaleX < scaleY ? scaleX : scaleY);

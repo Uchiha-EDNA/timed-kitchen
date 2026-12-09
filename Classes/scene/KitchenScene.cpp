@@ -209,14 +209,16 @@ void KitchenScene::update(float dt) {
 // 更新当前可交互工位
 void KitchenScene::refreshTarget() {
   // 根据玩家脚底位置和朝向调用 findStation()
+  kitchen::Point selectedInteraction;
   const int selected = _layout.findStation(pointOf(_player->getPosition()),
-                                           pointOf(_player->getFacing()), 105);
+                                           pointOf(_player->getFacing()), 105,
+                                           &selectedInteraction);
   // 查找范围使用 105 个地图单位
   _highlight->clear(); // 清除旧黄色高亮
   if (selected >= 0) { // 找到工位时，画出工位轮廓和交互点
     const auto &station = _layout.stations[selected];
     drawStationOutline(_highlight, station, Color4F(1, 0.85f, 0.10f, 1));
-    _highlight->drawSolidCircle(vectorOf(station.interaction), 5, 0, 16,
+    _highlight->drawSolidCircle(vectorOf(selectedInteraction), 5, 0, 16,
                                 Color4F(1, 0.85f, 0.10f, 1));
   }
   if (selected != _selected) {
@@ -385,9 +387,10 @@ void KitchenScene::refreshCookingProgress() {
   // 放入、拿走或切配完成后，按后台工位状态更新砧板食材。
   if (_stationSnapshotProvider) {
     for (const auto &station : _layout.stations) {
-      if (station.kind == "cutArea") {
-        _plateView.syncCutBoard(station,
-                                _stationSnapshotProvider(station.id).item);
+      if (station.kind == "cutArea" || station.kind == "fryingPan" ||
+          station.kind == "deepFryer") {
+        const auto snapshot = _stationSnapshotProvider(station.id);
+        _plateView.syncStationIngredient(station, snapshot.item);
       }
     }
   }

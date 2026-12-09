@@ -171,7 +171,8 @@
       "facing": [
         0,
         -1
-      ]
+      ],
+      "item_display": [ 951, 235, 27 ]
     },
     {
       "id": "fryingPan_02",
@@ -190,7 +191,8 @@
       "facing": [
         0,
         -1
-      ]
+      ],
+      "item_display": [ 1073, 235, 27 ]
     },
     {
       "id": "deepFryer",
@@ -209,7 +211,8 @@
       "facing": [
         0,
         1
-      ]
+      ],
+      "item_display": [ 382, 845, 33 ]
     },
     {
       "id": "deepFryer_02",
@@ -228,7 +231,8 @@
       "facing": [
         0,
         1
-      ]
+      ],
+      "item_display": [ 545, 845, 33 ]
     },
     {
       "id": "cup",
@@ -365,6 +369,16 @@
         562,
         484,
         36
+      ],
+      "extra_approaches": [
+        {
+          "interaction": [ 467, 515 ],
+          "facing": [ 1, 0 ]
+        },
+        {
+          "interaction": [ 560, 621 ],
+          "facing": [ 0, -1 ]
+        }
       ]
     },
     {
@@ -389,6 +403,16 @@
         944,
         637,
         36
+      ],
+      "extra_approaches": [
+        {
+          "interaction": [ 844, 624 ],
+          "facing": [ 1, 0 ]
+        },
+        {
+          "interaction": [ 944, 547 ],
+          "facing": [ 0, 1 ]
+        }
       ]
     },
     {

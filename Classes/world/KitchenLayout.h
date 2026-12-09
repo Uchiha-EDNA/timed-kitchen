@@ -20,6 +20,13 @@ struct Box {
   float width = 0;  // 宽
   float height = 0; // 高
 };
+
+// 接触到工位的方式
+struct StationApproach {
+  Point interaction; // 玩家可以站的位置
+  Point facing;      // 玩家站在这个位置时应面向的方向
+};
+
 // 地图上的一个工位
 struct Station {
   std::string id;    // 唯一变量名，riceArea,emptyArea,etc.，区分哪一个工位
@@ -30,6 +37,7 @@ struct Station {
   Box bounds;                   // 基础矩形的范围
   std::vector<Point>
       outline; // 与台面透视形状对应的多边形轮廓（收集点连成线），用来画选框的
+  std::vector<StationApproach> extraApproaches; // 额外可以接触到工位的位置
   Point itemDisplay;    // 可选的物品绘制位置，使用地图坐标。
   float itemRadius = 0; // 大于零时使用绘制位置与半径。
   Point interaction; // 玩家靠近后可以操作这个工位的点，主要是计算玩家是否靠近
@@ -42,7 +50,8 @@ public:
   bool canStand(Point position, float radius) const;
   Point move(Point position, Point direction, float speed, float dt,
              float radius) const;
-  int findStation(Point position, Point facing, float range) const;
+  int findStation(Point position, Point facing, float range,
+                  Point *selectedInteraction = nullptr) const;
 
   float width = 0; // 地图原始的尺寸
   float height = 0;
