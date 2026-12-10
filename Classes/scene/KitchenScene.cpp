@@ -395,7 +395,10 @@ void KitchenScene::refreshCookingProgress() {
   if (_stationSnapshotProvider) { // 确认查询函数接入
     for (const auto &station : _layout.stations) {
       if (station.kind == "cutArea" || station.kind == "fryingPan" ||
-          station.kind == "deepFryer" || station.kind == "beverageArea") {
+          station.kind == "deepFryer" || station.kind == "beverageArea" ||
+          station.kind == "beefCutArea" || station.kind == "wokArea" ||
+          station.kind == "herbalTeaArea" ||
+          (station.kind == "potArea" && station.itemRadius > 0)) {
         // 用工位 ID 查出物品，再同步贴图
         // snapshot ：工位在查询时的状态记录
         //  snapshot.item ：该工位当时存放的物品（画啥）

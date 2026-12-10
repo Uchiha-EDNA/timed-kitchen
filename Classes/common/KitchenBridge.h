@@ -17,6 +17,7 @@ inline bool makeStationDefinitions(const KitchenLayout &layout,
     IngredientId ingredient;
     const char *ingredientName;
   };
+  // 绑定取料口和可以取出的东西
   static constexpr StationType types[] = {
       {"emptyArea", StationKind::emptyArea, IngredientId::None, ""},
       {"bin", StationKind::bin, IngredientId::None, ""},
@@ -35,6 +36,13 @@ inline bool makeStationDefinitions(const KitchenLayout &layout,
       {"deepFryer", StationKind::deepFryer, IngredientId::None, ""},
       {"cup", StationKind::cup, IngredientId::None, ""},
       {"beverageArea", StationKind::beverageArea, IngredientId::None, ""},
+      {"wokBeefArea", StationKind::wokBeefArea, IngredientId::WokBeef,
+       "wok_beef"},
+      {"eggArea", StationKind::eggArea, IngredientId::Egg, "egg"},
+      {"beefCutArea", StationKind::beefCutArea, IngredientId::None, ""},
+      {"wokArea", StationKind::wokArea, IngredientId::None, ""},
+      {"herbalTeaArea", StationKind::herbalTeaArea, IngredientId::None, ""},
+      {"porcelainCup", StationKind::porcelainCup, IngredientId::None, ""},
   };
 
   std::vector<StationDefinition> definitions;

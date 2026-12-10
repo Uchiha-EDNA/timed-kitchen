@@ -1,0 +1,235 @@
+{
+  "image_size": [1536, 1024],
+  "spawn": [764, 643],
+  "floor": [[222, 393], [1339, 393], [1402, 786], [167, 786]],
+  "obstacles": [
+    [ 365, 438, 287, 175 ],
+    [ 500, 613, 156, 115 ],
+    [ 897, 438, 158, 93 ] ,
+    [ 904, 531, 300, 197 ]
+  ],
+  "stations": [
+    {
+      "id": "sinkArea",
+      "label": "后排水槽",
+      "kind": "sinkArea",
+      "bounds": [ 215, 215, 152, 104 ],
+      "interaction": [ 291, 423 ],
+      "facing": [ 0, -1 ]
+    },
+    {
+      "id": "riceArea",
+      "label": "生米取料区",
+      "kind": "riceArea",
+      "bounds": [ 636, 215, 132, 104 ],
+      "interaction": [ 699, 423 ],
+      "facing": [ 0, -1 ],
+      "source_ingredient": "rice"
+    },
+    {
+      "id": "plate_01",
+      "label": "后排取盘台",
+      "kind": "plate",
+      "bounds": [ 769, 215, 137, 104 ],
+      "interaction": [ 838, 423 ],
+      "facing": [ 0, -1 ],
+      "item_display": [ 839, 272, 43 ]
+    },
+    {
+      "id": "potArea",
+      "label": "后排煮锅",
+      "kind": "potArea",
+      "bounds": [ 1085, 215, 136, 105 ],
+      "interaction": [ 1157, 423 ],
+      "facing": [ 0, -1 ],
+      "item_display": [ 1158, 231, 32 ]
+    },
+    {
+      "id": "wokBeefArea",
+      "label": "生牛肉取料区",
+      "kind": "wokBeefArea",
+      "bounds": [ 38, 418, 146, 111 ],
+      "interaction": [ 243, 475 ],
+      "facing": [ -1, 0 ],
+      "source_ingredient": "wok_beef"
+    },
+    {
+      "id": "counter_west",
+      "label": "左侧空台",
+      "kind": "emptyArea",
+      "bounds": [ 15, 537, 166, 112 ],
+      "interaction": [ 232, 587 ],
+      "facing": [ -1, 0 ]
+    },
+    {
+      "id": "herbalTeaArea",
+      "label": "凉茶饮料机",
+      "kind": "herbalTeaArea",
+      "bounds": [ 365, 429, 146, 103 ],
+      "interaction": [ 335, 486 ],
+      "facing": [ 1, 0 ],
+      "item_display": [ 438, 508, 25 ],
+      "extra_approaches": [
+        {
+          "interaction": [ 432, 637 ],
+          "facing": [ 0, -1 ]
+        }
+      ]
+    },
+    {
+      "id": "beefCutArea",
+      "label": "牛肉砧板",
+      "kind": "beefCutArea",
+      "bounds": [ 502, 534, 152, 122 ],
+      "interaction": [ 680, 596 ],
+      "facing": [ -1, 0 ],
+      "item_display": [ 576, 587, 27 ],
+      "extra_approaches": [
+        {
+          "interaction": [ 475, 666 ],
+          "facing": [ 1, 0 ]
+        },
+        {
+          "interaction": [ 576, 753 ],
+          "facing": [ 0, -1 ]
+        }
+      ]
+    },
+    {
+      "id": "wokArea",
+      "label": "炒锅",
+      "kind": "wokArea",
+      "bounds": [ 897, 429, 157, 102 ],
+      "interaction": [ 869, 479 ],
+      "facing": [ 1, 0 ],
+      "item_display": [ 980, 439, 34 ],
+      "extra_approaches": [
+        {
+          "interaction": [ 1080, 479 ],
+          "facing": [ -1, 0 ]
+        }
+      ]
+    },
+    {
+      "id": "potArea_02",
+      "label": "中岛煮锅",
+      "kind": "potArea",
+      "bounds": [ 905, 530, 151, 125 ],
+      "interaction": [ 875, 592 ],
+      "facing": [ 1, 0 ],
+      "item_display": [ 987, 559, 33 ],
+      "extra_approaches": [
+        {
+          "interaction": [ 978, 753 ],
+          "facing": [ 0, -1 ]
+        }
+      ]
+    },
+
+    {
+      "id": "counter_island",
+      "label": "中岛空台",
+      "kind": "emptyArea",
+      "bounds": [ 1057, 530, 146, 124 ],
+      "interaction": [ 1231, 595 ],
+      "facing": [ -1, 0 ],
+      "extra_approaches": [
+        {
+          "interaction": [ 1128, 753 ],
+          "facing": [ 0, -1 ]
+
+        },
+        {
+          "interaction": [ 1128, 753 ],
+          "facing": [ 0, -1 ]
+        },
+        {
+          "interaction": [ 1128, 505 ],
+          "facing": [ 0, 1 ]
+        }
+      ]
+
+    },
+    {
+      "id": "servingArea",
+      "label": "出餐口",
+      "kind": "servingArea",
+      "bounds": [ 1400, 456, 126, 178 ],
+      "interaction": [ 1331, 548 ],
+      "facing": [ 1, 0 ],
+      "item_display": [ 1461, 532, 30 ]
+    },
+    {
+      "id": "counter_right_wall",
+      "label": "右墙空台",
+      "kind": "emptyArea",
+      "bounds": [ 1407, 652, 129, 133 ],
+      "outline": [
+        [ 1407, 652 ],
+        [ 1519, 652 ],
+        [ 1536, 785 ],
+        [ 1429, 785 ]
+      ],
+      "interaction": [ 1368, 720 ],
+      "facing": [ 1, 0 ]
+    },
+    {
+      "id": "bin",
+      "label": "前排垃圾桶",
+      "kind": "bin",
+      "bounds": [ 224, 785, 125, 130 ],
+      "interaction": [ 284, 755 ],
+      "facing": [ 0, 1 ]
+    },
+    {
+      "id": "counter_front_left",
+      "label": "前排空台",
+      "kind": "emptyArea",
+      "bounds": [ 350, 786, 129, 117 ],
+      "interaction": [ 412, 755 ],
+      "facing": [ 0, 1 ]
+    },
+    {
+      "id": "eggArea",
+      "label": "鸡蛋取料区",
+      "kind": "eggArea",
+      "bounds": [ 608, 786, 132, 117 ],
+      "interaction": [ 670, 753 ],
+      "facing": [ 0, 1 ],
+      "source_ingredient": "egg"
+    },
+    {
+      "id": "plate_02",
+      "label": "前排取盘台",
+      "kind": "plate",
+      "bounds": [ 740, 786, 141, 117 ],
+      "interaction": [ 811, 753 ],
+      "facing": [ 0, 1 ],
+      "item_display": [ 817, 844, 43 ]
+    },
+    {
+      "id": "porcelainCup",
+      "label": "空杯取用处",
+      "kind": "porcelainCup",
+      "bounds": [ 1016, 786, 149, 120 ],
+      "interaction": [ 1090, 755 ],
+      "facing": [ 0, 1 ]
+    },
+    {
+      "id": "sinkArea_02",
+      "label": "前排水槽",
+      "kind": "sinkArea",
+      "bounds": [ 1166, 786, 155, 120 ],
+      "interaction": [ 1242, 755 ],
+      "facing": [ 0, 1 ]
+    },
+    {
+      "id": "counter_front_right",
+      "label": "右前空台",
+      "kind": "emptyArea",
+      "bounds": [ 1320, 787, 103, 116 ],
+      "interaction": [ 1335, 753 ],
+      "facing": [ 0, 1 ]
+    }
+  ]
+}
