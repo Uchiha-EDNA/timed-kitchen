@@ -2,23 +2,31 @@
 
 namespace kitchen {
 namespace {
-
+// sjy是大懒虫！
 // ============================================================
-// 已确定的菜谱（目前只有日式两道）
+// 已确定的菜谱
 // 想加新国家的菜，步骤是：
 //   1. 先让 B 在 common/RecipeDefinitions.h 里加 recipeId 与配方；
 //   2. 再在这里定义一个 OrderRecipeDef；
 //   3. 最后把它加进对应关卡的 pool。
 // 在自己这边先写 id 而 B 没实现，会导致该订单永远无法交付。
 // ============================================================
+// JAPAN（第一关）
 const OrderRecipeDef kSalmon{"salmon", "三文鱼", "切配三文鱼 -> 装盘", 10};
 const OrderRecipeDef kSalmonSushi{"salmon_sushi", "三文鱼寿司",
                                   "切三文鱼 + 煮米饭 -> 装盘", 14};
 // ---- 美式（第二关）----
-const OrderRecipeDef kBurger{ "burger", "汉堡", "煎牛肉 + 面包 -> 装盘", 14 };
-const OrderRecipeDef kCola{ "cola", "可乐", "取杯 + 饮料机接满", 8 };
-const OrderRecipeDef kFriedChicken{ "fried_chicken", "炸鸡",
-                                   "鸡肉 -> 深炸锅 -> 装盘", 12 };
+const OrderRecipeDef kBurger{"burger", "汉堡", "煎牛肉 + 面包 -> 装盘", 14};
+const OrderRecipeDef kCola{"cola", "可乐", "取杯 + 饮料机接满", 8};
+const OrderRecipeDef kFriedChicken{"fried_chicken", "炸鸡",
+                                   "鸡肉 -> 深炸锅 -> 装盘", 12};
+// CHINA!!（第三关）
+const OrderRecipeDef kHerbalTea{"herbal_tea", "凉茶", "取杯 -> 饮料机接凉茶",
+                                8};
+const OrderRecipeDef kStirFriedBeef{"stir_fried_beef", "炒牛肉",
+                                    "生牛肉 -> 砧板 -> 炒锅 -> 装盘", 14};
+const OrderRecipeDef kEggRice{"scrambled_egg_rice", "滑蛋饭",
+                              "炒鸡蛋 + 煮米饭 -> 装盘", 16};
 
 } // namespace
 
@@ -59,11 +67,11 @@ std::vector<LevelDef> defaultLevels() {
   second.title = "第二关：美式厨房";
   second.cuisine = "美式";
   second.timeLimit = 150.0;
-  second.targetScore = 100;      // 三道菜平均 ~11 分，先按 100 试手感
+  second.targetScore = 100; // 三道菜平均 ~11 分，先按 100 试手感
   second.maxActiveOrders = 3;
   second.spawnInterval = 8.0;
   second.orderTimeLimit = 40.0;
-  second.pool = { kBurger, kCola, kFriedChicken };
+  second.pool = {kBurger, kCola, kFriedChicken};
   second.stage = {
       "maps/american-kitchen-no-plates.png",
       "maps/american-kitchen-layout.json",
@@ -84,6 +92,14 @@ std::vector<LevelDef> defaultLevels() {
   third.maxActiveOrders = 3;
   third.spawnInterval = 6.0;
   third.orderTimeLimit = 35.0;
+  third.pool = {kHerbalTea, kStirFriedBeef, kEggRice};
+  third.stage = {
+      "maps/chinese-kitchen-no-plates.png",
+      "maps/chinese-kitchen-layout.json",
+      {{{"characters/chinese-chef/front.png", 80, 1449, 509, 0, 79, 3},
+        {"characters/chinese-chef/back.png", 81, 1447, 511.5f, 55, 82, 0},
+        {"characters/chinese-chef/left.png", 79, 1445, 475, -41, 76, 3},
+        {"characters/chinese-chef/right.png", 72, 1445, 510.5f, 44, 76, 3}}}};
   levels.push_back(third);
 
   return levels;

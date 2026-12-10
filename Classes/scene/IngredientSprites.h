@@ -34,7 +34,20 @@ inline const char *texturePath(const Ingredient &ingredient) {
       {IngredientId::Chicken, IngredientState::Cooked,
        "ingredients/chicken-cooked.png"},
       {IngredientId::Chicken, IngredientState::Burnt,
-       "ingredients/chicken-burnt.png"}, // 【哪种食材、处于什么状态、用哪张图片】
+       "ingredients/chicken-burnt.png"},
+      {IngredientId::WokBeef, IngredientState::Raw,
+       "ingredients/wok-beef-raw.png"},
+      {IngredientId::WokBeef, IngredientState::Cut,
+       "ingredients/wok-beef-cut.png"},
+      {IngredientId::WokBeef, IngredientState::Cooked,
+       "ingredients/wok-beef-cooked.png"},
+      {IngredientId::WokBeef, IngredientState::Burnt,
+       "ingredients/wok-beef-burnt.png"},
+      {IngredientId::Egg, IngredientState::Raw, "ingredients/egg-raw.png"},
+      {IngredientId::Egg, IngredientState::Cooked,
+       "ingredients/egg-cooked.png"},
+      {IngredientId::Egg, IngredientState::Burnt, "ingredients/egg-burnt.png"},
+      // 【哪种食材、处于什么状态、用哪张图片】
   };
   for (const auto &entry : textures) {
     if (entry.id == ingredient.id && entry.state == ingredient.state)
