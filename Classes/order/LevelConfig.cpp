@@ -57,6 +57,13 @@ std::vector<LevelDef> defaultLevels() {
   first.orderTimeLimit = 45.0;
   first.pool = {kSalmon, kSalmonSushi};
   first.stage = japaneseKitchen();
+  first.stage.secondChef = {
+      {{"characters/japanese-chef-02/front.png", 135, 1467, 504.5f, 0, 79, 3},
+       {"characters/japanese-chef-02/back.png", 133, 1454, 504.5f, 55, 82, 0},
+       {"characters/japanese-chef-02/left.png", 129, 1455, 472.0f, -41, 76, 3},
+       {"characters/japanese-chef-02/right.png", 129, 1438, 510.0f, 44, 76,
+        3}}};
+  first.stage.secondSpawn = {920.0f, 605.0f};
   levels.push_back(first);
 
   // 美式厨房先提供自由练习，订单池待美式菜谱确定后配置。
@@ -79,6 +86,13 @@ std::vector<LevelDef> defaultLevels() {
         {"characters/american-chef/back.png", 99, 1465, 509, 55, 82, 0},
         {"characters/american-chef/left.png", 99, 1462, 447.5f, -41, 76, 3},
         {"characters/american-chef/right.png", 102, 1466, 515.5f, 44, 76, 3}}}};
+  second.stage.secondChef = {
+      {{"characters/american-chef-02/front.png", 124, 1475, 509.0f, 0, 79, 3},
+       {"characters/american-chef-02/back.png", 119, 1474, 508.5f, 55, 82, 0},
+       {"characters/american-chef-02/left.png", 117, 1463, 476.0f, -41, 76, 3},
+       {"characters/american-chef-02/right.png", 120, 1466, 515.0f, 44, 76,
+        3}}};
+  second.stage.secondSpawn = {764.0f, 495.0f};
   levels.push_back(second);
 
   // 第三关在配置场景资源后由同一个菜单入口加载。
@@ -100,6 +114,12 @@ std::vector<LevelDef> defaultLevels() {
         {"characters/chinese-chef/back.png", 81, 1447, 511.5f, 55, 82, 0},
         {"characters/chinese-chef/left.png", 79, 1445, 475, -41, 76, 3},
         {"characters/chinese-chef/right.png", 72, 1445, 510.5f, 44, 76, 3}}}};
+  third.stage.secondChef = {
+      {{"characters/chinese-chef-02/front.png", 111, 1488, 510.5f, 0, 79, 3},
+       {"characters/chinese-chef-02/back.png", 106, 1489, 510.0f, 55, 82, 0},
+       {"characters/chinese-chef-02/left.png", 90, 1484, 496.5f, -41, 76, 3},
+       {"characters/chinese-chef-02/right.png", 111, 1483, 494.5f, 44, 76, 3}}};
+  third.stage.secondSpawn = {864.0f, 520.0f};
   levels.push_back(third);
 
   return levels;

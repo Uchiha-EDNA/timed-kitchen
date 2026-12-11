@@ -230,6 +230,126 @@
       "bounds": [ 1320, 787, 103, 116 ],
       "interaction": [ 1335, 753 ],
       "facing": [ 0, 1 ]
-    }
-  ]
+    },
+
+      {
+        "id": "counter_back_left_01",
+        "label": "后排左空台一",
+        "kind": "emptyArea",
+        "bounds": [ 366, 215, 137, 104 ],
+        "interaction": [ 435, 415 ],
+        "facing": [ 0, -1 ]
+      },
+      {
+        "id": "counter_back_left_02",
+        "label": "后排左空台二",
+        "kind": "emptyArea",
+        "bounds": [ 504, 215, 132, 104 ],
+        "interaction": [ 570, 415 ],
+        "facing": [ 0, -1 ]
+      },
+      {
+        "id": "counter_back_middle",
+        "label": "后排中空台",
+        "kind": "emptyArea",
+        "bounds": [ 907, 215, 175, 104 ],
+        "interaction": [ 993, 415 ],
+        "facing": [ 0, -1 ]
+      },
+      {
+        "id": "counter_back_right",
+        "label": "后排右空台",
+        "kind": "emptyArea",
+        "bounds": [ 1222, 215, 126, 104 ],
+        "interaction": [ 1283, 423 ],
+        "facing": [ 0, -1 ]
+      },
+      {
+        "id": "counter_west_upper",
+        "label": "左墙上空台",
+        "kind": "emptyArea",
+        "bounds": [ 51, 320, 163, 93 ],
+        "interaction": [ 245, 430 ],
+        "facing": [ -1, 0 ],
+        "outline": [
+          [ 72, 321 ],
+          [ 214, 321 ],
+          [ 195, 411 ],
+          [ 52, 411 ]
+        ]
+      },
+      {
+        "id": "counter_west_lower",
+        "label": "左墙下空台",
+        "kind": "emptyArea",
+        "bounds": [ 2, 653, 172, 132 ],
+        "interaction": [ 207, 711 ],
+        "facing": [ -1, 0 ],
+        "outline": [
+          [ 13, 655 ],
+          [ 174, 655 ],
+          [ 151, 784 ],
+          [ 2, 784 ]
+        ]
+      },
+      {
+        "id": "counter_left_island",
+        "label": "饮料机右空台",
+        "kind": "emptyArea",
+        "bounds": [ 509, 429, 143, 103 ],
+        "interaction": [ 678, 484 ],
+        "facing": [ -1, 0 ],
+        "extra_approaches": [
+          {
+            "interaction": [ 579, 415 ],
+            "facing": [ 0, 1 ]
+          }
+        ]
+      },
+      {
+        "id": "counter_east_upper",
+        "label": "右墙上空台",
+        "kind": "emptyArea",
+        "bounds": [ 1348, 320, 78, 112 ],
+        "interaction": [ 1319, 425 ],
+        "facing": [ 1, 0 ],
+        "outline": [
+          [ 1349, 321 ],
+          [ 1422, 321 ],
+          [ 1425, 430 ],
+          [ 1368, 430 ]
+        ]
+      },
+      {
+        "id": "counter_front_far_left",
+        "label": "垃圾桶左空台",
+        "kind": "emptyArea",
+        "bounds": [ 132, 786, 99, 115 ],
+        "interaction": [ 204, 755 ],
+        "facing": [ 0, 1 ],
+        "outline": [
+          [ 145, 787 ],
+          [ 230, 787 ],
+          [ 218, 900 ],
+          [ 132, 900 ]
+        ]
+      },
+      {
+        "id": "counter_front_mid_left",
+        "label": "鸡蛋左空台",
+        "kind": "emptyArea",
+        "bounds": [ 478, 786, 130, 117 ],
+        "interaction": [ 541, 754 ],
+        "facing": [ 0, 1 ]
+      },
+      {
+        "id": "counter_front_mid_right",
+        "label": "取盘台右空台",
+        "kind": "emptyArea",
+        "bounds": [ 881, 786, 136, 117 ],
+        "interaction": [ 945, 755 ],
+        "facing": [ 0, 1 ]
+      }
+    ]
+  
 }

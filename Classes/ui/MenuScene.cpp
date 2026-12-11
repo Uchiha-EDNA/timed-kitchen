@@ -3,7 +3,7 @@
 #include "order/LevelConfig.h"
 #include "order/OrdersHUD.h"
 #include "order/RoundController.h"
-#include "scene/KitchenScene.h" // 第一关要进 A 的场景
+#include "scene/KitchenScene.h"
 #include "ui/PauseLayer.h"
 #include <string>
 
@@ -47,11 +47,21 @@ void MenuScene::showStartPage() {
   title->setPosition(Vec2(size.width * 0.5f, size.height * 0.68f));
   _page->addChild(title);
 
-  auto startItem =
-      MenuItemLabel::create(Label::createWithSystemFont("开始游戏", kFont, 40),
-                            [this](Ref *) { showLevelPage(); });
-  auto menu = Menu::create(startItem, nullptr);
-  menu->setPosition(Vec2(size.width * 0.5f, size.height * 0.36f));
+  auto *singleItem = MenuItemLabel::create(
+      Label::createWithSystemFont(u8"单人游戏", kFont, 38), [this](Ref *) {
+        _mode = kitchen::PlayMode::SinglePlayer;
+        showLevelPage();
+      });
+
+  auto *coopItem = MenuItemLabel::create(
+      Label::createWithSystemFont(u8"双人合作", kFont, 38), [this](Ref *) {
+        _mode = kitchen::PlayMode::LocalCoop;
+        showLevelPage();
+      });
+
+  auto *menu = Menu::create(singleItem, coopItem, nullptr);
+  menu->alignItemsVerticallyWithPadding(12.0f);
+  menu->setPosition(Vec2(size.width * 0.5f, size.height * 0.41f));
   _page->addChild(menu);
 
   auto quitItem =
@@ -66,7 +76,10 @@ void MenuScene::showLevelPage() {
   clearPage();
   const Size size = Director::getInstance()->getVisibleSize();
 
-  auto title = Label::createWithSystemFont("选择关卡", kFont, 52);
+  const char *titleText = _mode == kitchen::PlayMode::LocalCoop
+                              ? u8"双人合作 · 选择关卡"
+                              : u8"单人游戏 · 选择关卡";
+  auto *title = Label::createWithSystemFont(titleText, kFont, 52);
   title->setPosition(Vec2(size.width * 0.5f, size.height * 0.78f));
   _page->addChild(title);
 
@@ -106,7 +119,7 @@ void MenuScene::enterLevel(int index) {
   const auto &level = levels[index];
   if (level.stage.layout.empty() || level.stage.background.empty())
     return;
-  auto *scene = KitchenScene::createForStage(level.stage);
+  auto *scene = KitchenScene::createForStage(level.stage, _mode);
   if (!scene) {
     auto *message = Label::createWithSystemFont("关卡资源加载失败", kFont, 20);
     message->setPosition(Director::getInstance()->getVisibleSize().width * 0.5f,
