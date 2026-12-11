@@ -33,21 +33,19 @@ bool BackendHost::init(::KitchenScene *scene,
         [this]() { return _system ? _system->cleanPlateCount() : 0; });
     // 向场景提供工位状态，供进度条和完成、烧焦图标读取。
     _scene->setStationSnapshotProvider(
-        [this](const std::string& stationId)
-        -> kitchen::StationSnapshot {
-            if (!_system) {
-                return kitchen::StationSnapshot{};
-            }
+        [this](const std::string &stationId) -> kitchen::StationSnapshot {
+          if (!_system) {
+            return kitchen::StationSnapshot{};
+          }
 
-            return _system->snapshot(stationId);
+          return _system->snapshot(stationId);
         },
-        _system->settings().burnWarningSeconds
-    );
+        _system->settings().burnWarningSeconds);
     // 接入B的查询函数，读取该工位上实际存放的物品
-    _scene->setStationItemProvider([this](const std::string& stationId) {
-        return _system ? _system->snapshot(stationId).item : kitchen::Item{};
-        });
-    // A 在玩家按 E/F 时调用它；这里转给 B。
+    _scene->setStationItemProvider([this](const std::string &stationId) {
+      return _system ? _system->snapshot(stationId).item : kitchen::Item{};
+    });
+    // 场景把操作者的请求和持物交给加工系统。
     _scene->setStationInteractionHandler(
         [this](const kitchen::InteractionRequest &request,
                kitchen::Item &heldItem) {
@@ -58,6 +56,8 @@ bool BackendHost::init(::KitchenScene *scene,
             failure.message = "加工系统未就绪";
             return failure;
           }
+          // 本次按键可能刚刷新工位，先同步两人的站位。
+          update(0.0f);
           return _system->interact(request, heldItem);
         });
   }
@@ -79,11 +79,12 @@ void BackendHost::update(float dt) {
   }
 
   // 人工工位（砧板、水槽）只有在场时才累计加工进度。
-  std::string stationId;
-  const int index = _scene->selectedStation();
   const auto &stations = _scene->layout().stations;
-  if (index >= 0 && index < static_cast<int>(stations.size())) {
-    stationId = stations[index].id;
-  }
-  _system->setPlayerStation(stationId);
+  const auto stationIdFor = [&](std::size_t playerIndex) -> std::string {
+    const int index = _scene->selectedStation(playerIndex);
+    if (index < 0 || index >= static_cast<int>(stations.size()))
+      return {};
+    return stations[index].id;
+  };
+  _system->setPlayerStations(stationIdFor(0), stationIdFor(1));
 }

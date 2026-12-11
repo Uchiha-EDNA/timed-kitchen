@@ -207,6 +207,7 @@ ActionResult RecipeBook::canAddToPlate(const Item &plate,
   if (plate.dirtyPlate) {
     return makeActionResult(false, Failure::WrongItem, u8"脏盘需要清洗");
   }
+  //============为了便于玩耍，第三关允许将生牛肉装入盘子
 
   // 错误食材返回原因
   const char *error = ingredientError(ingredient);

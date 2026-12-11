@@ -28,11 +28,20 @@ struct ChefViewDef {
   int heldZ;
 };
 
+// 模式枚举
+enum class PlayMode {
+  SinglePlayer, // 单人模式。
+  LocalCoop     // 同一台电脑上的双人合作模式。
+};
+
 struct KitchenStage {
   std::string background;
   std::string layout;
+  // 四个方向的贴图依次是正面、背面、朝左、朝右
   std::array<ChefViewDef, 4> chef{};
   float chefHeight = 225.0f;
+  std::array<ChefViewDef, 4> secondChef{};
+  std::array<float, 2> secondSpawn{}; // 第二位厨师的出生点
 };
 
 const KitchenStage &japaneseKitchen();

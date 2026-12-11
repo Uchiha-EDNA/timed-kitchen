@@ -5,6 +5,7 @@
 #include "cooking/RecipeBook.h"
 #include "scene/IngredientSprites.h"
 #include "world/KitchenLayout.h"
+#include <array>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -18,7 +19,8 @@ class PlateStackView {
 public:
   // 把绘图节点挂到厨师和地图上
   void mount(cocos2d::Node *world, cocos2d::Node *heldItemAnchor,
-             const kitchen::KitchenLayout &layout) {
+             const kitchen::KitchenLayout &layout,
+             cocos2d::Node *secondHeldItemAnchor = nullptr) {
     for (const auto &station : layout.stations) {
       if (station.kind == "plate") {
         const float radius =
@@ -29,13 +31,18 @@ public:
     _stacks = cocos2d::DrawNode::create();    // 用来画地图上的两堆盘子
     _counterPlates = cocos2d::Node::create(); // 集中管理台面餐盘图形的父节点
     // 放盘子相当于把那只盘子的图形添加到这个父节点下面，同时用emptyArea的编号识别
-    _heldVisual = cocos2d::DrawNode::create(); // 用来显示厨师手上的食材或盘子
     // 父节点不同
     world->addChild(_stacks,
                     1); // 画在stack上的盘堆使用地图坐标，留在各自的台面位置
     world->addChild(_counterPlates, 1);
-    heldItemAnchor->addChild(
-        _heldVisual); // 使用角色自己的坐标，角色移动时盘子会一起移动
+    const std::array<cocos2d::Node *, 2> anchors = {heldItemAnchor,
+                                                    secondHeldItemAnchor};
+    for (std::size_t i = 0; i < anchors.size(); ++i) {
+      if (anchors[i]) {
+        _heldVisuals[i] = cocos2d::DrawNode::create();
+        anchors[i]->addChild(_heldVisuals[i]);
+      }
+    }
     // 每个节点的层级相对于各自的父节点。
   }
   // cleanPlateCount 接收加工系统提供的干净盘总数
@@ -44,8 +51,9 @@ public:
     for (int i = 0; i < count; ++i)
       _plateStacks[i].shown =
           cleanPlateCount / count + (i < cleanPlateCount % count);
-    redrawStacks();                     // 根据分好的数画盘堆
-    refreshHeldVisual(kitchen::Item{}); // 默认空物品刷新
+    redrawStacks(); // 根据分好的数画盘堆
+    for (std::size_t i = 0; i < _heldVisuals.size(); ++i)
+      refreshHeldVisual(i, kitchen::Item{});
     if (_counterPlates) {
       _counterPlates->removeAllChildren();
     }
@@ -155,8 +163,8 @@ public:
 
   // 只在实际取盘或归还后更新对应的盘堆。
   void sync(int stockPlateCount, const std::string &stationId,
-            const kitchen::Item &heldItem) {
-    refreshHeldVisual(heldItem);
+            const kitchen::Item &heldItem, std::size_t playerIndex = 0) {
+    refreshHeldVisual(playerIndex, heldItem);
     int displayed = 0;
     for (const auto &stack : _plateStacks)
       displayed += stack.shown;
@@ -323,30 +331,32 @@ private:
     }
   }
 
-  void refreshHeldVisual(const kitchen::Item &heldItem) {
-    if (!_heldVisual) // 厨师是否有持物节点
+  void refreshHeldVisual(std::size_t playerIndex,
+                         const kitchen::Item &heldItem) {
+    auto *heldVisual = _heldVisuals[playerIndex];
+    if (!heldVisual) // 厨师是否有持物节点
       return;
-    _heldVisual->clear();
-    _heldVisual->removeAllChildren();
+    heldVisual->clear();
+    heldVisual->removeAllChildren();
     if (heldItem.kind == kitchen::ItemKind::Plate) {
-      drawOccupiedPlate(_heldVisual, 26.0f, heldItem);
+      drawOccupiedPlate(heldVisual, 26.0f, heldItem);
     } else if (heldItem.kind ==
                kitchen::ItemKind::Cup) { // 判断厨师手里拿着的是否是杯子
       // 创建杯子的精灵节点，再检查返回的指针
       if (auto *cup = kitchen::ingredientSprites::createCup(heldItem))
-        _heldVisual->addChild(cup, 1);
-      // 1 是杯子在 _heldVisual 内部的绘制层级，用来决定它和其他子节点谁先画
+        heldVisual->addChild(cup, 1);
+      // 1 是杯子在 手持节点内部的绘制层级，用来决定它和其他子节点谁先画
     } else if (heldItem.kind == kitchen::ItemKind::Ingredient) {
       // 食材直接画在现有持物挂点上，沿用角色朝向和遮挡。
       auto *sprite = kitchen::ingredientSprites::createFitted(
           heldItem.ingredient, cocos2d::Size(48.0f, 36.0f));
       if (sprite)
-        _heldVisual->addChild(sprite, 1);
+        heldVisual->addChild(sprite, 1);
     }
   }
 
   cocos2d::DrawNode *_stacks = nullptr;
   cocos2d::Node *_counterPlates = nullptr;
-  cocos2d::DrawNode *_heldVisual = nullptr;
+  std::array<cocos2d::DrawNode *, 2> _heldVisuals{};
   std::vector<PlateStack> _plateStacks; // 位置与工位编号随地图加载。
 };

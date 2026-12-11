@@ -78,8 +78,14 @@ inline cocos2d::Sprite *createFitted(const Ingredient &ingredient,
 }
 
 inline const char *cupTexturePath(const Item &cup) {
-  return cup.drink == DrinkId::Cola ? "ingredients/cola-glass.png"
-                                    : "ingredients/empty-glass.png";
+  if (cup.drink == DrinkId::HerbalTea)
+    return "ingredients/herbal-tea.png";
+
+  if (cup.drink == DrinkId::Cola)
+    return "ingredients/cola-glass.png";
+
+  return cup.cupStyle == CupStyle::Porcelain ? "ingredients/porcelain-cup.png"
+                                             : "ingredients/empty-glass.png";
 }
 // 读取Ttem::drink，让手上、桌上和饮料机里的杯子共用同一尺寸
 inline cocos2d::Sprite *createCup(const Item &cup) {
