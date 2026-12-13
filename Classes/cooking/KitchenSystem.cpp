@@ -44,27 +44,29 @@ private:
 } // namespace
 
 //==================== 创建加工系统 ========================
-KitchenSystem::KitchenSystem(const CookingSettings &settings)
+KitchenSystem::KitchenSystem(const CookingSettings& settings)
     : settings_(settings) {
-  // 保存并检查整套加工配置，具体工位会在 reset() 中由工厂创建。
-  // 所有时长都必须是有限正数，避免除零、无效进度或永远无法完成。
-  if (!validDuration(settings_.cutSeconds) ||
-      !validDuration(settings_.cookSeconds) ||
-      !validDuration(settings_.washSeconds) ||
-      !validDuration(settings_.burnDelaySeconds) ||
-      !validDuration(settings_.burnWarningSeconds) ||
-      !validDuration(settings_.panCookSeconds) ||
-      !validDuration(settings_.deepFrySeconds) ||
-      !validDuration(settings_.beverageFillSeconds)) {
-    throw std::invalid_argument(
-        u8"所有加工时间、烧焦等待时间和红条持续时间都必须是有限正数");
-  }
+    //检查全部时长，防止无效数值造成错误进度或无法完成加工
+    if (!validDuration(settings_.cutSeconds) ||
+        !validDuration(settings_.cookSeconds) ||
+        !validDuration(settings_.washSeconds) ||
+        !validDuration(settings_.burnDelaySeconds) ||
+        !validDuration(settings_.burnWarningSeconds) ||
+        !validDuration(settings_.panCookSeconds) ||
+        !validDuration(settings_.deepFrySeconds) ||
+        !validDuration(settings_.beverageFillSeconds) ||
+        !validDuration(settings_.beefCutSeconds) ||
+        !validDuration(settings_.wokCookSeconds) ||
+        !validDuration(settings_.herbalTeaFillSeconds)) {
+        throw std::invalid_argument(
+            u8"所有加工时间、烧焦等待时间和红条持续时间都必须是有限正数");
+    }
 
-  // 红条属于做熟后的等待阶段，不能长于整个烧焦等待时间。
-  if (settings_.burnWarningSeconds > settings_.burnDelaySeconds) {
-    throw std::invalid_argument(
-        u8"红色警示时间不能超过做熟后到烧焦的总等待时间");
-  }
+    //红条属于做熟后的等待阶段，不能长于整个烧焦等待时间
+    if (settings_.burnWarningSeconds > settings_.burnDelaySeconds) {
+        throw std::invalid_argument(
+            u8"红色警示时间不能超过做熟后到烧焦的总等待时间");
+    }
 }
 
 //==================== E、F 交互 ===============================

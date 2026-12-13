@@ -52,7 +52,11 @@ struct LevelDef {
   std::string id;      // "level_1"
   std::string title;   // 关卡选择页显示
   std::string cuisine; // 菜系主题，例如“日式”；纯展示用
-
+  std::string country;
+  std::string difficultyText;
+  bool tutorial = false;
+  float latitude = 0.0f;
+  float longitude = 0.0f;
   double timeLimit = 180.0;     // 关卡总时长（秒）
   int targetScore = 80;         // 达标分
   int maxActiveOrders = 2;      // 同时最多几张订单
