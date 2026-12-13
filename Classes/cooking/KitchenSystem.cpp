@@ -1,4 +1,4 @@
-#include "cooking/KitchenSystem.h"
+ï»¿#include "cooking/KitchenSystem.h"
 
 #include <cmath>
 #include <stdexcept>
@@ -6,7 +6,7 @@
 
 namespace kitchen {
 namespace {
-// ¹¹ÔìÊ§°Ü½á¹û£¬ÆÕÍ¨½»»¥Ê§°ÜÍ¨¹ı·µ»ØÖµ·´À¡¸ø A
+// æ„é€ å¤±è´¥ç»“æœï¼Œæ™®é€šäº¤äº’å¤±è´¥é€šè¿‡è¿”å›å€¼åé¦ˆç»™ A
 ActionResult makeFailure(Failure failure, const std::string &message) {
   ActionResult result;
   result.success = false;
@@ -15,12 +15,12 @@ ActionResult makeFailure(Failure failure, const std::string &message) {
   return result;
 }
 
-// ÅĞ¶ÏsecondsÊÇ·ñÎªºÏ·¨µÄ¼Ó¹¤Ê±³¤£¨ÊıÖµÓĞÏŞ£¬´óÓÚÁã£©
+// åˆ¤æ–­secondsæ˜¯å¦ä¸ºåˆæ³•çš„åŠ å·¥æ—¶é•¿ï¼ˆæ•°å€¼æœ‰é™ï¼Œå¤§äºé›¶ï¼‰
 bool validDuration(double seconds) {
   return std::isfinite(seconds) && seconds > 0.0;
 }
 
-// Ö»¼ì²éÊ±¼äÊı¾İµÄ»ù±¾ºÏ·¨ĞÔ
+// åªæ£€æŸ¥æ—¶é—´æ•°æ®çš„åŸºæœ¬åˆæ³•æ€§
 bool validFrame(const GameFrame &frame) {
   return std::isfinite(frame.elapsedSeconds) &&
          std::isfinite(frame.deltaSeconds) && frame.elapsedSeconds >= 0.0 &&
@@ -28,7 +28,7 @@ bool validFrame(const GameFrame &frame) {
          (!frame.paused || frame.deltaSeconds == 0.0);
 }
 
-// ×Ô¶¯Î¬»¤¡°ÕıÔÚ½»»¥¡±±ê¼Ç
+// è‡ªåŠ¨ç»´æŠ¤â€œæ­£åœ¨äº¤äº’â€æ ‡è®°
 class InteractionGuard {
 public:
   explicit InteractionGuard(bool &flag) : flag_(flag) { flag_ = true; }
@@ -43,10 +43,10 @@ private:
 };
 } // namespace
 
-//==================== ´´½¨¼Ó¹¤ÏµÍ³ ========================
+//==================== åˆ›å»ºåŠ å·¥ç³»ç»Ÿ ========================
 KitchenSystem::KitchenSystem(const CookingSettings& settings)
     : settings_(settings) {
-    //¼ì²éÈ«²¿Ê±³¤£¬·ÀÖ¹ÎŞĞ§ÊıÖµÔì³É´íÎó½ø¶È»òÎŞ·¨Íê³É¼Ó¹¤
+    //æ£€æŸ¥å…¨éƒ¨æ—¶é•¿ï¼Œé˜²æ­¢æ— æ•ˆæ•°å€¼é€ æˆé”™è¯¯è¿›åº¦æˆ–æ— æ³•å®ŒæˆåŠ å·¥
     if (!validDuration(settings_.cutSeconds) ||
         !validDuration(settings_.cookSeconds) ||
         !validDuration(settings_.washSeconds) ||
@@ -59,51 +59,51 @@ KitchenSystem::KitchenSystem(const CookingSettings& settings)
         !validDuration(settings_.wokCookSeconds) ||
         !validDuration(settings_.herbalTeaFillSeconds)) {
         throw std::invalid_argument(
-            u8"ËùÓĞ¼Ó¹¤Ê±¼ä¡¢ÉÕ½¹µÈ´ıÊ±¼äºÍºìÌõ³ÖĞøÊ±¼ä¶¼±ØĞëÊÇÓĞÏŞÕıÊı");
+            u8"æ‰€æœ‰åŠ å·¥æ—¶é—´ã€çƒ§ç„¦ç­‰å¾…æ—¶é—´å’Œçº¢æ¡æŒç»­æ—¶é—´éƒ½å¿…é¡»æ˜¯æœ‰é™æ­£æ•°");
     }
 
-    //ºìÌõÊôÓÚ×öÊìºóµÄµÈ´ı½×¶Î£¬²»ÄÜ³¤ÓÚÕû¸öÉÕ½¹µÈ´ıÊ±¼ä
+    //çº¢æ¡å±äºåšç†Ÿåçš„ç­‰å¾…é˜¶æ®µï¼Œä¸èƒ½é•¿äºæ•´ä¸ªçƒ§ç„¦ç­‰å¾…æ—¶é—´
     if (settings_.burnWarningSeconds > settings_.burnDelaySeconds) {
         throw std::invalid_argument(
-            u8"ºìÉ«¾¯Ê¾Ê±¼ä²»ÄÜ³¬¹ı×öÊìºóµ½ÉÕ½¹µÄ×ÜµÈ´ıÊ±¼ä");
+            u8"çº¢è‰²è­¦ç¤ºæ—¶é—´ä¸èƒ½è¶…è¿‡åšç†Ÿååˆ°çƒ§ç„¦çš„æ€»ç­‰å¾…æ—¶é—´");
     }
 }
 
-//==================== E¡¢F ½»»¥ ===============================
+//==================== Eã€F äº¤äº’ ===============================
 ActionResult KitchenSystem::interact(const InteractionRequest &request,
                                      Item &heldItem) {
   if (!initialized_) {
-    return makeFailure(Failure::BackendUnavailable, "¼Ó¹¤ÏµÍ³ÉĞÎ´³õÊ¼»¯");
+    return makeFailure(Failure::BackendUnavailable, "åŠ å·¥ç³»ç»Ÿå°šæœªåˆå§‹åŒ–");
   }
 
-  // CµÄ¶©µ¥»Øµ÷²»ÄÜÔÙ´Î½øÈëBµÄ½»»¥Èë¿Ú
+  // Cçš„è®¢å•å›è°ƒä¸èƒ½å†æ¬¡è¿›å…¥Bçš„äº¤äº’å…¥å£
   if (interacting_) {
-    return makeFailure(Failure::Busy, "ÕıÔÚ´¦Àí½»»¥£¬ÇëÎğÖØ¸´½øÈë¼Ó¹¤ÏµÍ³");
+    return makeFailure(Failure::Busy, "æ­£åœ¨å¤„ç†äº¤äº’ï¼Œè¯·å‹¿é‡å¤è¿›å…¥åŠ å·¥ç³»ç»Ÿ");
   }
 
   if (request.frame.roundId != currentFrame_.roundId) {
-    return makeFailure(Failure::WrongRound, "¸Ã²Ù×÷²»ÊôÓÚµ±Ç°¹Ø¿¨");
+    return makeFailure(Failure::WrongRound, "è¯¥æ“ä½œä¸å±äºå½“å‰å…³å¡");
   }
 
   if (request.frame.paused || currentFrame_.paused) {
-    return makeFailure(Failure::Paused, "ÓÎÏ·ÒÑÔİÍ£");
+    return makeFailure(Failure::Paused, "æ¸¸æˆå·²æš‚åœ");
   }
 
   if (!validFrame(request.frame)) {
-    return makeFailure(Failure::NotReady, "½»»¥ÇëÇóÖĞµÄÓÎÏ·Ê±¼äÎŞĞ§");
+    return makeFailure(Failure::NotReady, "äº¤äº’è¯·æ±‚ä¸­çš„æ¸¸æˆæ—¶é—´æ— æ•ˆ");
   }
 
-  // ÕâÀïÖ»Ğ£Ñé¿ìÕÕ£»Í¬Ò»Ö¡ÈÔÔÊĞíÖ´ĞĞ¶à´Î¶ÀÁ¢µÄ E¡¢F ²Ù×÷
+  // è¿™é‡Œåªæ ¡éªŒå¿«ç…§ï¼›åŒä¸€å¸§ä»å…è®¸æ‰§è¡Œå¤šæ¬¡ç‹¬ç«‹çš„ Eã€F æ“ä½œ
   if (request.frame.tick != currentFrame_.tick ||
       request.frame.elapsedSeconds != currentFrame_.elapsedSeconds) {
-    return makeFailure(Failure::NotReady, "ÓÎÏ·Ê±¼äÎ´Í¬²½£¬ÇëÏÈ¸üĞÂ¼Ó¹¤ÏµÍ³");
+    return makeFailure(Failure::NotReady, "æ¸¸æˆæ—¶é—´æœªåŒæ­¥ï¼Œè¯·å…ˆæ›´æ–°åŠ å·¥ç³»ç»Ÿ");
   }
 
   const auto found = stations_.find(request.stationId);
 
   if (found == stations_.end()) {
     return makeFailure(Failure::UnknownStation,
-                       "ÕÒ²»µ½¹¤Î»£º" + request.stationId);
+                       "æ‰¾ä¸åˆ°å·¥ä½ï¼š" + request.stationId);
   }
 
   CookingStation &station = *found->second;
@@ -111,8 +111,8 @@ ActionResult KitchenSystem::interact(const InteractionRequest &request,
 
   switch (request.action) {
   case InteractionAction::PickOrPlace: {
-    // ÏÈÊ¹ÓÃ³ÖÎï¸±±¾Ö´ĞĞ²Ù×÷£¬³É¹¦ºó²ÅĞ´»ØÍæ¼ÒÕæÕıµÄ³ÖÎï
-    // ¹¤Î»ÄÚ²¿Ò²±ØĞë±£Ö¤·µ»ØÊ§°ÜÊ±²»ĞŞ¸Ä×ÔÉí×´Ì¬»ò¿â´æ
+    // å…ˆä½¿ç”¨æŒç‰©å‰¯æœ¬æ‰§è¡Œæ“ä½œï¼ŒæˆåŠŸåæ‰å†™å›ç©å®¶çœŸæ­£çš„æŒç‰©
+    // å·¥ä½å†…éƒ¨ä¹Ÿå¿…é¡»ä¿è¯è¿”å›å¤±è´¥æ—¶ä¸ä¿®æ”¹è‡ªèº«çŠ¶æ€æˆ–åº“å­˜
     Item candidate = heldItem;
 
     ActionResult result = station.pickOrPlace(candidate);
@@ -125,21 +125,21 @@ ActionResult KitchenSystem::interact(const InteractionRequest &request,
   }
 
   case InteractionAction::Process:
-    // FÖ»Æô¶¯¼Ó¹¤£»½ø¶ÈÍÆ½øÍ³Ò»½»¸øupdate
+    // Fåªå¯åŠ¨åŠ å·¥ï¼›è¿›åº¦æ¨è¿›ç»Ÿä¸€äº¤ç»™update
     return station.startProcess(currentFrame_);
 
   default:
-    return makeFailure(Failure::WrongItem, "Î´ÖªµÄ½»»¥²Ù×÷");
+    return makeFailure(Failure::WrongItem, "æœªçŸ¥çš„äº¤äº’æ“ä½œ");
   }
 }
 
-//==================== ¸üĞÂÈ«²¿¹¤Î» ==============================
+//==================== æ›´æ–°å…¨éƒ¨å·¥ä½ ==============================
 void KitchenSystem::update(const GameFrame &frame) {
   if (!initialized_ || interacting_) {
     return;
   }
 
-  // ÖØ¿ª»òÇĞ»»µØÍ¼ºó£¬ºöÂÔÉÏÒ»¾ÖÒÅÁôµÄ¸üĞÂ
+  // é‡å¼€æˆ–åˆ‡æ¢åœ°å›¾åï¼Œå¿½ç•¥ä¸Šä¸€å±€é—ç•™çš„æ›´æ–°
   if (frame.roundId != currentFrame_.roundId) {
     return;
   }
@@ -148,20 +148,20 @@ void KitchenSystem::update(const GameFrame &frame) {
     return;
   }
 
-  // ²»½ÓÊÜ¹ıÆÚ±àºÅ£¬Ò²²»ÔÊĞíÀÛ¼ÆÓÎÏ·Ê±¼äµ¹ÍË
+  // ä¸æ¥å—è¿‡æœŸç¼–å·ï¼Œä¹Ÿä¸å…è®¸ç´¯è®¡æ¸¸æˆæ—¶é—´å€’é€€
   if (frame.tick < currentFrame_.tick ||
       frame.elapsedSeconds < currentFrame_.elapsedSeconds) {
     return;
   }
 
-  // ÔİÍ£ÆÚ¼ä£¬ÀÛ¼ÆÓÎÏ·Ê±¼ä±ØĞë±£³Ö²»±ä
+  // æš‚åœæœŸé—´ï¼Œç´¯è®¡æ¸¸æˆæ—¶é—´å¿…é¡»ä¿æŒä¸å˜
   if (frame.paused && frame.elapsedSeconds != currentFrame_.elapsedSeconds) {
     return;
   }
 
   if (frame.tick == currentFrame_.tick) {
-    // ÏàÍ¬ tick Ö»ÔÊĞíÍ¬²½ÔİÍ£×´Ì¬£¬²»ÔÙ´ÎÍÆ½ø¹¤Î»
-    // ÀÛ¼ÆÊ±¼ä²»Í¬£¬ËµÃ÷²»ÊÇÍ¬Ò»·İÓĞĞ§¿ìÕÕ
+    // ç›¸åŒ tick åªå…è®¸åŒæ­¥æš‚åœçŠ¶æ€ï¼Œä¸å†æ¬¡æ¨è¿›å·¥ä½
+    // ç´¯è®¡æ—¶é—´ä¸åŒï¼Œè¯´æ˜ä¸æ˜¯åŒä¸€ä»½æœ‰æ•ˆå¿«ç…§
     if (frame.elapsedSeconds == currentFrame_.elapsedSeconds) {
       currentFrame_ = frame;
     }
@@ -174,19 +174,19 @@ void KitchenSystem::update(const GameFrame &frame) {
     return;
   }
 
-  // ÇĞ²ËºÍÏ´ÅÌÓÉ¹¤Î»¼ì²éÍæ¼ÒÊÇ·ñÔÚ³¡
-  // Öó¹ø¡¢¼å¹ø¡¢Õ¨¹øºÍÒûÁÏ»úÆô¶¯ºó¿ÉÒÔ¶ÀÁ¢ÍÆ½ø
+  // åˆ‡èœå’Œæ´—ç›˜ç”±å·¥ä½æ£€æŸ¥ç©å®¶æ˜¯å¦åœ¨åœº
+  // ç…®é”…ã€ç…é”…ã€ç‚¸é”…å’Œé¥®æ–™æœºå¯åŠ¨åå¯ä»¥ç‹¬ç«‹æ¨è¿›
   for (auto &entry : stations_) {
     entry.second->update(frame);
   }
 }
 
-//==================== ²éÑ¯¹¤Î»ºÍ²ËÆ· =======================
+//==================== æŸ¥è¯¢å·¥ä½å’Œèœå“ =======================
 StationSnapshot KitchenSystem::snapshot(const std::string &stationId) const {
   const auto found = stations_.find(stationId);
 
-  // µ±Ç°½Ó¿ÚÃ»ÓĞ²éÑ¯´íÎó×Ö¶Î£¬Òò´ËÎ´Öª¹¤Î»·µ»Ø¿Õ¿ìÕÕ¡£
-  // ¶ÔÎ´Öª¹¤Î»Ö´ĞĞ½»»¥Ê±£¬»á·µ»Ø UnknownStation¡£
+  // å½“å‰æ¥å£æ²¡æœ‰æŸ¥è¯¢é”™è¯¯å­—æ®µï¼Œå› æ­¤æœªçŸ¥å·¥ä½è¿”å›ç©ºå¿«ç…§ã€‚
+  // å¯¹æœªçŸ¥å·¥ä½æ‰§è¡Œäº¤äº’æ—¶ï¼Œä¼šè¿”å› UnknownStationã€‚
   if (found == stations_.end()) {
     return StationSnapshot{};
   }
@@ -195,48 +195,48 @@ StationSnapshot KitchenSystem::snapshot(const std::string &stationId) const {
 }
 
 DishResult KitchenSystem::inspectDish(const Item &item) const {
-  // Í³Ò»½»¸ø²ËÆ×ÏµÍ³Ê¶±ğ£º²ÍÅÌ¼ì²éÊ³²Ä×éºÏ£¬±­×Ó¼ì²éÒûÁÏ
-  // ±¾º¯ÊıÖ»²éÑ¯£¬²»ÏûºÄÎïÆ·¡¢²»ĞŞ¸Ä¹¤Î»£¬Ò²²»µ÷ÓÃ¶©µ¥Ìá½»»Øµ÷
+  // ç»Ÿä¸€äº¤ç»™èœè°±ç³»ç»Ÿè¯†åˆ«ï¼šé¤ç›˜æ£€æŸ¥é£Ÿæç»„åˆï¼Œæ¯å­æ£€æŸ¥é¥®æ–™
+  // æœ¬å‡½æ•°åªæŸ¥è¯¢ï¼Œä¸æ¶ˆè€—ç‰©å“ã€ä¸ä¿®æ”¹å·¥ä½ï¼Œä¹Ÿä¸è°ƒç”¨è®¢å•æäº¤å›è°ƒ
   return recipes_.inspect(item);
 }
 
-//==================== ³õÊ¼»¯ÓëÖØĞÂ¿ªÊ¼ ======================
+//==================== åˆå§‹åŒ–ä¸é‡æ–°å¼€å§‹ ======================
 void KitchenSystem::reset(const std::vector<StationDefinition> &definitions,
                           const GameFrame &frame) {
   if (interacting_) {
-    throw std::logic_error("²»ÄÜÔÚ½»»¥»ò¶©µ¥»Øµ÷ÖĞÖØÖÃ¼Ó¹¤ÏµÍ³");
+    throw std::logic_error("ä¸èƒ½åœ¨äº¤äº’æˆ–è®¢å•å›è°ƒä¸­é‡ç½®åŠ å·¥ç³»ç»Ÿ");
   }
 
   if (!validFrame(frame) || frame.elapsedSeconds != 0.0 ||
       frame.deltaSeconds != 0.0) {
-    throw std::invalid_argument("³õÊ¼»¯»òÖØ¿ªÊ±£¬ÀÛ¼ÆÊ±¼äºÍ±¾Ö¡Ê±¼ä±ØĞëÎªÁã");
+    throw std::invalid_argument("åˆå§‹åŒ–æˆ–é‡å¼€æ—¶ï¼Œç´¯è®¡æ—¶é—´å’Œæœ¬å¸§æ—¶é—´å¿…é¡»ä¸ºé›¶");
   }
 
   if (initialized_ && frame.roundId == currentFrame_.roundId) {
-    throw std::invalid_argument("ÖØ¿ª»òÇĞ»»µØÍ¼Ê±±ØĞëÊ¹ÓÃĞÂµÄ roundId");
+    throw std::invalid_argument("é‡å¼€æˆ–åˆ‡æ¢åœ°å›¾æ—¶å¿…é¡»ä½¿ç”¨æ–°çš„ roundId");
   }
 
-  // ÏÈ¹¹½¨ÍêÕûµÄĞÂ¹¤Î»ÁĞ±í£¬È«²¿³É¹¦ºóÔÙÌæ»»¾ÉÁĞ±í
-  // ÅäÖÃ´íÎó»ò´´½¨Ê§°ÜÊ±£¬Ô­ÓĞ¹¤Î»²»»á±»²¿·ÖÇå¿Õ
+  // å…ˆæ„å»ºå®Œæ•´çš„æ–°å·¥ä½åˆ—è¡¨ï¼Œå…¨éƒ¨æˆåŠŸåå†æ›¿æ¢æ—§åˆ—è¡¨
+  // é…ç½®é”™è¯¯æˆ–åˆ›å»ºå¤±è´¥æ—¶ï¼ŒåŸæœ‰å·¥ä½ä¸ä¼šè¢«éƒ¨åˆ†æ¸…ç©º
   StationMap rebuilt;
   rebuilt.reserve(definitions.size());
 
   for (const StationDefinition &definition : definitions) {
     if (definition.id.empty()) {
-      throw std::invalid_argument("¹¤Î»±àºÅ²»ÄÜÎª¿Õ");
+      throw std::invalid_argument("å·¥ä½ç¼–å·ä¸èƒ½ä¸ºç©º");
     }
 
     if (rebuilt.find(definition.id) != rebuilt.end()) {
-      throw std::invalid_argument("¹¤Î»±àºÅÖØ¸´£º" + definition.id);
+      throw std::invalid_argument("å·¥ä½ç¼–å·é‡å¤ï¼š" + definition.id);
     }
 
-    // ¹¤³§¡¢²ËÆ×ºÍ¹²Ïí¿â´æ¾ù¸´ÓÃÏÖÓĞÊµÏÖ
-    // Ã¿¸ö¹¤Î»±£´æ×Ô¼ºµÄÎïÆ·Óë½ø¶È£¬µ«Á½¸öÈ¡ÅÌ¿Ú¹²Ïí¿â´æ
+    // å·¥å‚ã€èœè°±å’Œå…±äº«åº“å­˜å‡å¤ç”¨ç°æœ‰å®ç°
+    // æ¯ä¸ªå·¥ä½ä¿å­˜è‡ªå·±çš„ç‰©å“ä¸è¿›åº¦ï¼Œä½†ä¸¤ä¸ªå–ç›˜å£å…±äº«åº“å­˜
     std::unique_ptr<CookingStation> station = makeStation(
         definition, recipes_, submitHandler_, cleanPlateCount_, settings_);
 
     if (!station) {
-      throw std::invalid_argument("¹¤Î»ÅäÖÃÎŞĞ§£º" + definition.id);
+      throw std::invalid_argument("å·¥ä½é…ç½®æ— æ•ˆï¼š" + definition.id);
     }
 
     station->reset();
@@ -246,29 +246,29 @@ void KitchenSystem::reset(const std::vector<StationDefinition> &definitions,
 
   stations_.swap(rebuilt);
 
-  // »Ö¸´Õû¾ÖÁù¸öÅÌ×ÓµÄ³õÊ¼¿â´æ
-  // ÕâÀïÖ»ÉèÖÃÒ»´Î£¬²»ÄÜÈÃÃ¿¸öÈ¡ÅÌ¿Ú·Ö±ğÉú³ÉÁù¸öÅÌ×Ó
+  // æ¢å¤æ•´å±€å…­ä¸ªç›˜å­çš„åˆå§‹åº“å­˜
+  // è¿™é‡Œåªè®¾ç½®ä¸€æ¬¡ï¼Œä¸èƒ½è®©æ¯ä¸ªå–ç›˜å£åˆ†åˆ«ç”Ÿæˆå…­ä¸ªç›˜å­
   cleanPlateCount_ = kTotalPlateCount;
 
   currentFrame_ = frame;
   initialized_ = true;
 
-  // Íæ¼Ò³ÖÎïÓÉ A ±£´æ£¬C »¹Ğèµ÷ÓÃ A µÄ resetRoundView Çå¿Õ³ÖÎï
-  // ¶©µ¥ºÍ·ÖÊıÓÉ C ÖØÖÃ£»¶©µ¥»Øµ÷¼ÌĞø±£Áô
+  // ç©å®¶æŒç‰©ç”± A ä¿å­˜ï¼ŒC è¿˜éœ€è°ƒç”¨ A çš„ resetRoundView æ¸…ç©ºæŒç‰©
+  // è®¢å•å’Œåˆ†æ•°ç”± C é‡ç½®ï¼›è®¢å•å›è°ƒç»§ç»­ä¿ç•™
 }
 
-//==================== ×¢²á¶©µ¥Ìá½»»Øµ÷ =======================
+//==================== æ³¨å†Œè®¢å•æäº¤å›è°ƒ =======================
 void KitchenSystem::setSubmitDishHandler(SubmitDishHandler handler) {
   if (interacting_) {
-    throw std::logic_error("²»ÄÜÔÚÖ´ĞĞ¶©µ¥»Øµ÷Ê±Ìæ»»¶©µ¥Ìá½»º¯Êı");
+    throw std::logic_error("ä¸èƒ½åœ¨æ‰§è¡Œè®¢å•å›è°ƒæ—¶æ›¿æ¢è®¢å•æäº¤å‡½æ•°");
   }
 
-  // ServingStation ³ÖÓĞÕâ¸ö³ÉÔ±µÄÒıÓÃ
-  // ¸üĞÂ»Øµ÷ÄÚÈİºó£¬ÒÑ¾­´´½¨µÄ³ö²Í¿ÚÒ²»áÊ¹ÓÃĞÂ»Øµ÷
+  // ServingStation æŒæœ‰è¿™ä¸ªæˆå‘˜çš„å¼•ç”¨
+  // æ›´æ–°å›è°ƒå†…å®¹åï¼Œå·²ç»åˆ›å»ºçš„å‡ºé¤å£ä¹Ÿä¼šä½¿ç”¨æ–°å›è°ƒ
   submitHandler_ = std::move(handler);
 }
 
-//==================== ¸üĞÂÍæ¼ÒÔÚ³¡ĞÅÏ¢ =======================
+//==================== æ›´æ–°ç©å®¶åœ¨åœºä¿¡æ¯ =======================
 void KitchenSystem::setPlayerStation(const std::string &stationId) {
   setPlayerStations(stationId, {});
 }
@@ -279,7 +279,7 @@ void KitchenSystem::setPlayerStations(const std::string &first,
     return;
   }
 
-  // Á½ÈËÍ¬Ê±¿¿½ü²»Í¬¹¤Î»Ê±£¬¸÷¹¤Î»¶ÀÁ¢±£ÁôÔÚ³¡±ê¼Ç¡£
+  // ä¸¤äººåŒæ—¶é è¿‘ä¸åŒå·¥ä½æ—¶ï¼Œå„å·¥ä½ç‹¬ç«‹ä¿ç•™åœ¨åœºæ ‡è®°ã€‚
   for (auto &entry : stations_) {
     entry.second->setPlayerPresent((!first.empty() && entry.first == first) ||
                                    (!second.empty() && entry.first == second));

@@ -1,4 +1,4 @@
-#include "ui/MenuScene.h"
+ï»¿#include "ui/MenuScene.h"
 #include "order/BackendHost.h"
 #include "order/LevelConfig.h"
 #include "order/OrdersHUD.h"
@@ -13,7 +13,7 @@ USING_NS_CC;
 
 namespace {
     const char* kFont = "Microsoft YaHei";
-    // ²Ëµ¥ÎÄ×ÖÍ³Ò»Ê¹ÓÃÏµÍ³Î¢ÈíÑÅºÚºÍÉîÇàÂÌÉ«¡£
+    // èœå•æ–‡å­—ç»Ÿä¸€ä½¿ç”¨ç³»ç»Ÿå¾®è½¯é›…é»‘å’Œæ·±é’ç»¿è‰²ã€‚
     Label* makeUiLabel(const std::string& text, float fontSize) {
         auto* label = Label::createWithSystemFont(text, kFont, fontSize);
         label->setColor(Color3B(47, 80, 68));
@@ -69,9 +69,9 @@ void MenuScene::showStartPage() {
         _page->addChild(cover, -1);
     }
 
-    // ·âÃæÍ¼Æ¬ÒÑ¾­°üº¬ÓÎÏ·±êÌâ£¬ÕâÀïÖ»´´½¨Èý¸ö²Ù×÷°´Å¥¡£
+    // å°é¢å›¾ç‰‡å·²ç»åŒ…å«æ¸¸æˆæ ‡é¢˜ï¼Œè¿™é‡Œåªåˆ›å»ºä¸‰ä¸ªæ“ä½œæŒ‰é’®ã€‚
     auto* singleItem = MenuItemLabel::create(
-        makeUiLabel(u8"µ¥ÈËÓÎÏ·", 36.0f),
+        makeUiLabel(u8"å•äººæ¸¸æˆ", 36.0f),
         [this](Ref*) {
             _mode = kitchen::PlayMode::SinglePlayer;
             showLevelPage();
@@ -79,14 +79,14 @@ void MenuScene::showStartPage() {
     );
 
     auto* coopItem = MenuItemLabel::create(
-        makeUiLabel(u8"Ë«ÈËºÏ×÷", 36.0f),
+        makeUiLabel(u8"åŒäººåˆä½œ", 36.0f),
         [this](Ref*) {
             _mode = kitchen::PlayMode::LocalCoop;
             showLevelPage();
         }
     );
 
-    auto* quitLabel = makeUiLabel(u8"ÍË³ö", 28.0f);
+    auto* quitLabel = makeUiLabel(u8"é€€å‡º", 28.0f);
     quitLabel->setColor(Color3B(166, 99, 51));
 
     auto* quitItem = MenuItemLabel::create(
@@ -105,7 +105,7 @@ void MenuScene::showStartPage() {
 
     menu->alignItemsVerticallyWithPadding(24.0f);
 
-    // Èý¸ö°´Å¥Í³Ò»·ÅÔÚ·âÃæ×óÏÂ·½µÄÁô°×ÇøÓò¡£
+    // ä¸‰ä¸ªæŒ‰é’®ç»Ÿä¸€æ”¾åœ¨å°é¢å·¦ä¸‹æ–¹çš„ç•™ç™½åŒºåŸŸã€‚
     menu->setPosition(
         size.width * 0.19f,
         size.height * 0.24f
@@ -118,7 +118,7 @@ void MenuScene::showLevelPage() {
   clearPage();
   const Size size = Director::getInstance()->getVisibleSize();
 
-  // Ñ¡¹ØÒ³Ê¹ÓÃÓë·âÃæºôÓ¦µÄÇ³ÂÌ¡¢ÄÌÓÍÉ«±³¾°¡£
+  // é€‰å…³é¡µä½¿ç”¨ä¸Žå°é¢å‘¼åº”çš„æµ…ç»¿ã€å¥¶æ²¹è‰²èƒŒæ™¯ã€‚
   auto* background = LayerGradient::create(
       Color4B(215, 235, 222, 255),
       Color4B(255, 243, 220, 255),
@@ -129,8 +129,8 @@ void MenuScene::showLevelPage() {
   _page->addChild(background, -100);
 
   const char *titleText = _mode == kitchen::PlayMode::LocalCoop
-                              ? u8"Ë«ÈËºÏ×÷ ¡¤ Ñ¡Ôñ¹Ø¿¨"
-                              : u8"µ¥ÈËÓÎÏ· ¡¤ Ñ¡Ôñ¹Ø¿¨";
+                              ? u8"åŒäººåˆä½œ Â· é€‰æ‹©å…³å¡"
+                              : u8"å•äººæ¸¸æˆ Â· é€‰æ‹©å…³å¡";
   auto* title = makeUiLabel(titleText, 48.0f);
 
   title->setPosition(
@@ -143,13 +143,13 @@ void MenuScene::showLevelPage() {
   auto* selector = GlobeSelector::create();
 
   if (!selector) {
-      CCLOG("µØÇòÑ¡¹Ø×é¼þ´´½¨Ê§°Ü");
+      CCLOG("åœ°çƒé€‰å…³ç»„ä»¶åˆ›å»ºå¤±è´¥");
       return;
   }
 
   _page->addChild(selector);
 
-  // ×é¼þ±¾Éí±£³ÖÔÚÔ­µã£¬Í¨¹ý½Ó¿Úµ÷ÕûÇòÌå¡£
+  // ç»„ä»¶æœ¬èº«ä¿æŒåœ¨åŽŸç‚¹ï¼Œé€šè¿‡æŽ¥å£è°ƒæ•´çƒä½“ã€‚
   selector->setGlobeCenter(Vec2(450.0f, 490.0f));
   selector->setGlobeRadius(300.0f);
 
@@ -205,13 +205,13 @@ void MenuScene::showLevelPage() {
           preview->addChild(image);
       }
 
-      const char* subtitle = u8"ÐÂÊÖ½ÌÑ§ ¡¤ ´ÓµÚÒ»µÀÊÙË¾¿ªÊ¼";
+      const char* subtitle = u8"æ–°æ‰‹æ•™å­¦ Â· ä»Žç¬¬ä¸€é“å¯¿å¸å¼€å§‹";
 
       if (levelIndex == 1) {
-          subtitle = u8"ÀÏÃÀ¿ì²Í£¡£¡£¡";
+          subtitle = u8"è€ç¾Žå¿«é¤ï¼ï¼ï¼";
       }
       else if (levelIndex == 2) {
-          subtitle = u8"Chinese food£¡£¡£¡";
+          subtitle = u8"Chinese foodï¼ï¼ï¼";
       }
 
       auto* hint = makeUiLabel(subtitle, 24.0f);
@@ -231,10 +231,10 @@ void MenuScene::showLevelPage() {
       enterLevel(levelIndex);
       };
 
-  // ´ò¿ªÑ¡¹ØÒ³Ê±£¬°ÑÈÕ±¾×ªµ½ÕýÃæ²¢ÏÔÊ¾Ô¤ÀÀ¡£
+  // æ‰“å¼€é€‰å…³é¡µæ—¶ï¼ŒæŠŠæ—¥æœ¬è½¬åˆ°æ­£é¢å¹¶æ˜¾ç¤ºé¢„è§ˆã€‚
   selector->focusCountry(0);
 
-  // ¿ì½ÝÈë¿ÚÖ»¸ºÔð¶¨Î»¹ú¼Ò£¬µã»÷µØÇòÉÏµÄÍ¼±êºó½øÈë¹Ø¿¨¡£
+  // å¿«æ·å…¥å£åªè´Ÿè´£å®šä½å›½å®¶ï¼Œç‚¹å‡»åœ°çƒä¸Šçš„å›¾æ ‡åŽè¿›å…¥å…³å¡ã€‚
   auto* countryMenu = Menu::create();
   countryMenu->setPosition(Vec2(size.width * 0.5f, 120.0f));
 
@@ -259,7 +259,7 @@ void MenuScene::showLevelPage() {
 
   auto backItem =
       MenuItemLabel::create(
-          makeUiLabel(u8"·µ»Ø", 24.0f),
+          makeUiLabel(u8"è¿”å›ž", 24.0f),
           [this](Ref*) {
               showStartPage();
           }
@@ -280,22 +280,22 @@ void MenuScene::enterLevel(int index) {
     return;
   auto *scene = KitchenScene::createForStage(level.stage, _mode);
   if (!scene) {
-    auto *message = Label::createWithSystemFont("¹Ø¿¨×ÊÔ´¼ÓÔØÊ§°Ü", kFont, 20);
+    auto *message = Label::createWithSystemFont("å…³å¡èµ„æºåŠ è½½å¤±è´¥", kFont, 20);
     message->setPosition(Director::getInstance()->getVisibleSize().width * 0.5f,
                          30.0f);
     _page->addChild(message);
     return;
   }
 
-  // 1) Ê±ÖÓÓë¹æÔò
+  // 1) æ—¶é’Ÿä¸Žè§„åˆ™
   auto *controller = kitchen::RoundController::create(scene, level);
   scene->addChild(controller, 900);
 
-  // 2) B µÄ¼Ó¹¤ÏµÍ³£¨±ØÐëÔçÓÚ startRound£¬ÒòÎªËüÒª±» reset£©
+  // 2) B çš„åŠ å·¥ç³»ç»Ÿï¼ˆå¿…é¡»æ—©äºŽ startRoundï¼Œå› ä¸ºå®ƒè¦è¢« resetï¼‰
   auto *backendHost = BackendHost::create(scene, controller);
   scene->addChild(backendHost, 850);
 
-  // 3) ½çÃæ
+  // 3) ç•Œé¢
   auto *hud = kitchen::OrdersHUD::create();
   hud->bind(controller);
   scene->addChild(hud, 1000);
@@ -304,7 +304,7 @@ void MenuScene::enterLevel(int index) {
   pauseLayer->bind(controller);
   scene->addChild(pauseLayer, 1100);
 
-  // 4) ¿ª¾Ö£º»áÒÀ´Î×ö reset ºó¶Ë¡¢Çå¿Õ¶©µ¥¡¢ÖØÖÃ½ÇÉ«ÊÓÍ¼
+  // 4) å¼€å±€ï¼šä¼šä¾æ¬¡åš reset åŽç«¯ã€æ¸…ç©ºè®¢å•ã€é‡ç½®è§’è‰²è§†å›¾
   controller->startRound();
 
   Director::getInstance()->replaceScene(TransitionFade::create(0.3f, scene));

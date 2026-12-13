@@ -1,4 +1,4 @@
-#include "cooking/Station.h"
+ï»¿#include "cooking/Station.h"
 
 #include <algorithm>
 #include <cmath>
@@ -7,7 +7,7 @@
 namespace kitchen {
 namespace {
 
-// Í³Ò»¹¹Ôì²Ù×÷½á¹û£¬±ÜÃâ¸÷¹¤Î»ÒÅÂ©Ê§°ÜÔ­Òò
+// ç»Ÿä¸€æ„é€ æ“ä½œç»“æœï¼Œé¿å…å„å·¥ä½é—æ¼å¤±è´¥åŸå› 
 ActionResult makeResult(bool success, Failure failure,
                         const std::string &message) {
   ActionResult result;
@@ -17,22 +17,22 @@ ActionResult makeResult(bool success, Failure failure,
   return result;
 }
 
-// ²Ù×÷³É¹¦£¬²¢·µ»ØÏàÓ¦µÄ²Ù×÷³É¹¦ÌáÊ¾ĞÅÏ¢
+// æ“ä½œæˆåŠŸï¼Œå¹¶è¿”å›ç›¸åº”çš„æ“ä½œæˆåŠŸæç¤ºä¿¡æ¯
 ActionResult succeed(const std::string &message) {
   return makeResult(true, Failure::None, message);
 }
 
-// ²Ù×÷Ê§°Ü£¬²¢·µ»ØÏàÓ¦µÄÊ§°ÜÇé¿öºÍÌáÊ¾ĞÅÏ¢
+// æ“ä½œå¤±è´¥ï¼Œå¹¶è¿”å›ç›¸åº”çš„å¤±è´¥æƒ…å†µå’Œæç¤ºä¿¡æ¯
 ActionResult fail(Failure failure, const std::string &message) {
   return makeResult(false, failure, message);
 }
 
-// ÅĞ¶ÏsecondsÊÇ·ñÎªºÏ·¨µÄ¼Ó¹¤Ê±³¤£¨ÊıÖµÓĞÏŞ£¬´óÓÚÁã£©
+// åˆ¤æ–­secondsæ˜¯å¦ä¸ºåˆæ³•çš„åŠ å·¥æ—¶é•¿ï¼ˆæ•°å€¼æœ‰é™ï¼Œå¤§äºé›¶ï¼‰
 bool validDuration(double seconds) {
   return std::isfinite(seconds) && seconds > 0.0;
 }
 
-// ÅĞ¶ÏÕâÒ»Ö¡µÄÓÎÏ·Ê±¼äÊı¾İÊÇ·ñ»ù±¾ºÏ·¨
+// åˆ¤æ–­è¿™ä¸€å¸§çš„æ¸¸æˆæ—¶é—´æ•°æ®æ˜¯å¦åŸºæœ¬åˆæ³•
 bool validFrame(const GameFrame &frame) {
   return std::isfinite(frame.elapsedSeconds) &&
          std::isfinite(frame.deltaSeconds) && frame.elapsedSeconds >= 0.0 &&
@@ -40,13 +40,13 @@ bool validFrame(const GameFrame &frame) {
          (!frame.paused || frame.deltaSeconds == 0.0);
 }
 
-// ÅĞ¶ÏÊ³ÎïÊÇ·ñÉÕ½¹
+// åˆ¤æ–­é£Ÿç‰©æ˜¯å¦çƒ§ç„¦
 bool isBurntIngredient(const Item &item) {
   return item.kind == ItemKind::Ingredient &&
          item.ingredient.state == IngredientState::Burnt;
 }
 
-// ÅĞ¶Ï·¹ÊÇ·ñÊìÁË
+// åˆ¤æ–­é¥­æ˜¯å¦ç†Ÿäº†
 bool isRawRice(const Item &item) {
   return item.kind == ItemKind::Ingredient &&
          item.ingredient.id == IngredientId::Rice &&
@@ -77,19 +77,19 @@ IngredientId sourceIngredientFor(StationKind kind) {
 const char *sourcePickupMessage(IngredientId id) {
   switch (id) {
   case IngredientId::Salmon:
-    return "ÒÑÈ¡µÃÒ»·İÉúÈıÎÄÓã";
+    return "å·²å–å¾—ä¸€ä»½ç”Ÿä¸‰æ–‡é±¼";
   case IngredientId::Rice:
-    return "ÒÑÈ¡µÃÒ»·İÉúÃ×";
+    return "å·²å–å¾—ä¸€ä»½ç”Ÿç±³";
   case IngredientId::Beef:
-    return "ÒÑÈ¡µÃÒ»·İÉúÅ£Èâ";
+    return "å·²å–å¾—ä¸€ä»½ç”Ÿç‰›è‚‰";
   case IngredientId::Chicken:
-    return "ÒÑÈ¡µÃÒ»·İÉú¼¦Èâ";
+    return "å·²å–å¾—ä¸€ä»½ç”Ÿé¸¡è‚‰";
   case IngredientId::Bread:
-    return "ÒÑÈ¡µÃÒ»·İÃæ°üÅß";
+    return "å·²å–å¾—ä¸€ä»½é¢åŒ…èƒš";
   case IngredientId::WokBeef:
-    return "ÒÑÈ¡µÃÒ»·İ´ıÇĞµÄÉúÅ£Èâ";
+    return "å·²å–å¾—ä¸€ä»½å¾…åˆ‡çš„ç”Ÿç‰›è‚‰";
   case IngredientId::Egg:
-    return "ÒÑÈ¡µÃÒ»Ã¶Éú¼¦µ°";
+    return "å·²å–å¾—ä¸€æšç”Ÿé¸¡è›‹";
   default:
     return nullptr;
   }
@@ -97,24 +97,24 @@ const char *sourcePickupMessage(IngredientId id) {
 
 } // namespace
 
-//==================== ÆÕÍ¨¹¤Î»µÄÄ¬ÈÏF¼üĞĞÎª ====================
+//==================== æ™®é€šå·¥ä½çš„é»˜è®¤Fé”®è¡Œä¸º ====================
 ActionResult CookingStation::startProcess(const GameFrame &frame) {
   if (frame.paused) {
-    return fail(Failure::Paused, "ÓÎÏ·ÒÑÔİÍ£");
+    return fail(Failure::Paused, "æ¸¸æˆå·²æš‚åœ");
   }
 
-  return fail(Failure::WrongItem, "Õâ¸ö¹¤Î»²»Ö§³Ö¼Ó¹¤£¬ÇëÊ¹ÓÃ E ½»»¥");
+  return fail(Failure::WrongItem, "è¿™ä¸ªå·¥ä½ä¸æ”¯æŒåŠ å·¥ï¼Œè¯·ä½¿ç”¨ E äº¤äº’");
 }
 
-//==================== Ê³²Ä¹©Ó¦µã(È¡Ê³²Ä) ===================================
+//==================== é£Ÿæä¾›åº”ç‚¹(å–é£Ÿæ) ===================================
 ActionResult IngredientSourceStation::pickOrPlace(Item &heldItem) {
   if (heldItem.kind != ItemKind::Empty) {
-    return fail(Failure::HandsFull, "ÊÖÀïÒÑÓĞÎïÆ·£¬ÇëÏÈ·ÅÏÂ");
+    return fail(Failure::HandsFull, "æ‰‹é‡Œå·²æœ‰ç‰©å“ï¼Œè¯·å…ˆæ”¾ä¸‹");
   }
 
   const char *message = sourcePickupMessage(ingredient_);
   if (!message) {
-    return fail(Failure::WrongItem, "È¡ÁÏ¿ÚÃ»ÓĞÅäÖÃÓĞĞ§Ê³²Ä");
+    return fail(Failure::WrongItem, "å–æ–™å£æ²¡æœ‰é…ç½®æœ‰æ•ˆé£Ÿæ");
   }
 
   Item food;
@@ -127,17 +127,17 @@ ActionResult IngredientSourceStation::pickOrPlace(Item &heldItem) {
   return succeed(message);
 }
 
-//==================== ²ÍÅÌ¹©Ó¦µã(¹é»¹»òÕßÈ¡³öÒ»¸öÅÌ×Ó)
+//==================== é¤ç›˜ä¾›åº”ç‚¹(å½’è¿˜æˆ–è€…å–å‡ºä¸€ä¸ªç›˜å­)
 //================================
 ActionResult PlateSourceStation::pickOrPlace(Item &heldItem) {
   if (cleanPlateCount_ < 0 || cleanPlateCount_ > kTotalPlateCount) {
-    return fail(Failure::BackendUnavailable, "²ÍÅÌ¿â´æ×´Ì¬Òì³£");
+    return fail(Failure::BackendUnavailable, "é¤ç›˜åº“å­˜çŠ¶æ€å¼‚å¸¸");
   }
 
-  // ¿ÕÊÖÊ±£¬´ÓÁ½¸öÈ¡ÅÌ¿Ú¹²ÓÃµÄ¿â´æÖĞÁìÈ¡Ò»¸öÅÌ×Ó
+  // ç©ºæ‰‹æ—¶ï¼Œä»ä¸¤ä¸ªå–ç›˜å£å…±ç”¨çš„åº“å­˜ä¸­é¢†å–ä¸€ä¸ªç›˜å­
   if (heldItem.kind == ItemKind::Empty) {
     if (cleanPlateCount_ == 0) {
-      return fail(Failure::NotReady, "Ã»ÓĞ¸É¾»²ÍÅÌ£¬ÇëÏÈ»ØÊÕ²¢ÇåÏ´");
+      return fail(Failure::NotReady, "æ²¡æœ‰å¹²å‡€é¤ç›˜ï¼Œè¯·å…ˆå›æ”¶å¹¶æ¸…æ´—");
     }
 
     Item plate;
@@ -147,56 +147,56 @@ ActionResult PlateSourceStation::pickOrPlace(Item &heldItem) {
     heldItem = std::move(plate);
     --cleanPlateCount_;
 
-    return succeed("ÒÑÈ¡µÃÒ»¸ö¸É¾»²ÍÅÌ");
+    return succeed("å·²å–å¾—ä¸€ä¸ªå¹²å‡€é¤ç›˜");
   }
 
-  // ¸É¾»¿ÕÅÌ¿ÉÒÔ¹é»¹ÈÎÒ»È¡ÅÌ¿Ú£¬ÖØĞÂ½øÈë¹²ÓÃ¿â´æ
+  // å¹²å‡€ç©ºç›˜å¯ä»¥å½’è¿˜ä»»ä¸€å–ç›˜å£ï¼Œé‡æ–°è¿›å…¥å…±ç”¨åº“å­˜
   if (heldItem.kind != ItemKind::Plate) {
-    return fail(Failure::WrongItem, "ÕâÀïÖ»ÄÜÁìÈ¡»ò¹é»¹²ÍÅÌ");
+    return fail(Failure::WrongItem, "è¿™é‡Œåªèƒ½é¢†å–æˆ–å½’è¿˜é¤ç›˜");
   }
 
   if (heldItem.dirtyPlate) {
-    return fail(Failure::WrongItem, "ÔàÅÌĞèÒªÏÈµ½Ë®²ÛÇåÏ´");
+    return fail(Failure::WrongItem, "è„ç›˜éœ€è¦å…ˆåˆ°æ°´æ§½æ¸…æ´—");
   }
 
   if (!heldItem.contents.empty()) {
-    return fail(Failure::WrongItem, "ÇëÏÈ½»¸¶»òÇå¿ÕÅÌÄÚÊ³Îï£¬ÔÙ¹é»¹²ÍÅÌ");
+    return fail(Failure::WrongItem, "è¯·å…ˆäº¤ä»˜æˆ–æ¸…ç©ºç›˜å†…é£Ÿç‰©ï¼Œå†å½’è¿˜é¤ç›˜");
   }
 
   if (cleanPlateCount_ >= kTotalPlateCount) {
-    return fail(Failure::Occupied, "²ÍÅÌ¿â´æÒÑÂú");
+    return fail(Failure::Occupied, "é¤ç›˜åº“å­˜å·²æ»¡");
   }
 
   ++cleanPlateCount_;
   heldItem = Item{};
 
-  return succeed("ÒÑ¹é»¹¸É¾»²ÍÅÌ");
+  return succeed("å·²å½’è¿˜å¹²å‡€é¤ç›˜");
 }
 
-//==================== ÆÕÍ¨Ì¨ÃæÓë×°ÅÌ ========================
+//==================== æ™®é€šå°é¢ä¸è£…ç›˜ ========================
 ActionResult CounterStation::pickOrPlace(Item &heldItem) {
-  // Ê³ÎïÉÕ½¹ÁË
+  // é£Ÿç‰©çƒ§ç„¦äº†
   if (isBurntIngredient(heldItem)) {
-    return fail(Failure::WrongItem, u8"ÉÕ½¹Ê³²ÄÖ»ÄÜ¶ªÈëÀ¬»øÍ°");
+    return fail(Failure::WrongItem, u8"çƒ§ç„¦é£Ÿæåªèƒ½ä¸¢å…¥åƒåœ¾æ¡¶");
   }
-  // Ì¨ÃæÎª¿Õ
+  // å°é¢ä¸ºç©º
   if (state_.item.kind == ItemKind::Empty) {
     if (heldItem.kind == ItemKind::Empty) {
-      return fail(Failure::EmptyHand, u8"Ì¨ÃæÎª¿Õ£¬ÊÖÀïÒ²Ã»ÓĞÎïÆ·");
+      return fail(Failure::EmptyHand, u8"å°é¢ä¸ºç©ºï¼Œæ‰‹é‡Œä¹Ÿæ²¡æœ‰ç‰©å“");
     }
     if (heldItem.kind != ItemKind::Ingredient &&
         heldItem.kind != ItemKind::Plate && heldItem.kind != ItemKind::Cup) {
-      return fail(Failure::WrongItem, u8"¸ÃÎïÆ·²»ÄÜ·ÅÔÚÌ¨ÃæÉÏ");
+      return fail(Failure::WrongItem, u8"è¯¥ç‰©å“ä¸èƒ½æ”¾åœ¨å°é¢ä¸Š");
     }
     state_.item = std::move(heldItem);
     heldItem = Item{};
-    return succeed(u8"ÒÑ½«ÎïÆ··Åµ½Ì¨Ãæ");
+    return succeed(u8"å·²å°†ç‰©å“æ”¾åˆ°å°é¢");
   }
 
   if (heldItem.kind == ItemKind::Empty) {
     heldItem = std::move(state_.item);
     state_ = StationSnapshot{};
-    return succeed(u8"ÒÑÈ¡×ßÌ¨ÃæÉÏµÄÎïÆ·");
+    return succeed(u8"å·²å–èµ°å°é¢ä¸Šçš„ç‰©å“");
   }
 
   if (state_.item.kind == ItemKind::Plate &&
@@ -208,42 +208,42 @@ ActionResult CounterStation::pickOrPlace(Item &heldItem) {
     }
     state_.item.contents.push_back(heldItem.ingredient);
     heldItem = Item{};
-    return succeed(u8"Ê³²ÄÒÑ¼ÓÈë²ÍÅÌ");
+    return succeed(u8"é£Ÿæå·²åŠ å…¥é¤ç›˜");
   }
 
-  return fail(Failure::Occupied, u8"Ì¨ÃæÒÑ±»Õ¼ÓÃ£¬ÇëÏÈÈ¡×ßÔ­ÎïÆ·");
+  return fail(Failure::Occupied, u8"å°é¢å·²è¢«å ç”¨ï¼Œè¯·å…ˆå–èµ°åŸç‰©å“");
 }
 
-//==================== À¬»øÍ° ========================
+//==================== åƒåœ¾æ¡¶ ========================
 ActionResult BinStation::pickOrPlace(Item &heldItem) {
   if (heldItem.kind == ItemKind::Empty) {
-    return fail(Failure::EmptyHand, u8"ÊÖÀïÃ»ÓĞ¿É¶ªÆúµÄÎïÆ·");
+    return fail(Failure::EmptyHand, u8"æ‰‹é‡Œæ²¡æœ‰å¯ä¸¢å¼ƒçš„ç‰©å“");
   }
   if (heldItem.kind == ItemKind::Plate) {
     if (heldItem.contents.empty()) {
-      return fail(Failure::NotReady, u8"²ÍÅÌÒÑ¾­Îª¿Õ");
+      return fail(Failure::NotReady, u8"é¤ç›˜å·²ç»ä¸ºç©º");
     }
     heldItem.contents.clear();
-    return succeed(heldItem.dirtyPlate ? u8"Ê³ÎïÒÑÇå¿Õ£¬²ÍÅÌÈÔĞèÇåÏ´"
-                                       : u8"ÒÑÇå¿ÕÅÌÄÚÊ³Îï");
+    return succeed(heldItem.dirtyPlate ? u8"é£Ÿç‰©å·²æ¸…ç©ºï¼Œé¤ç›˜ä»éœ€æ¸…æ´—"
+                                       : u8"å·²æ¸…ç©ºç›˜å†…é£Ÿç‰©");
   }
   if (heldItem.kind == ItemKind::Cup) {
-    // Ò»´ÎĞÔ±­×ÓÁ¬Í¬ÒûÁÏÒ»Æğ¶ªÆú
+    // ä¸€æ¬¡æ€§æ¯å­è¿åŒé¥®æ–™ä¸€èµ·ä¸¢å¼ƒ
     heldItem = Item{};
-    return succeed(u8"ÒÑ¶ªÆúÒ»´ÎĞÔ±­×Ó");
+    return succeed(u8"å·²ä¸¢å¼ƒä¸€æ¬¡æ€§æ¯å­");
   }
   if (heldItem.kind != ItemKind::Ingredient) {
-    return fail(Failure::WrongItem, u8"¸ÃÎïÆ·²»ÄÜ¶ªÆú");
+    return fail(Failure::WrongItem, u8"è¯¥ç‰©å“ä¸èƒ½ä¸¢å¼ƒ");
   }
   heldItem = Item{};
-  return succeed(u8"ÒÑ¶ªÆúÊ³²Ä");
+  return succeed(u8"å·²ä¸¢å¼ƒé£Ÿæ");
 }
 
-// ==================== ÈË¹¤¼Ó¹¤£ºÇĞ²ËºÍÏ´ÅÌ ========================
+// ==================== äººå·¥åŠ å·¥ï¼šåˆ‡èœå’Œæ´—ç›˜ ========================
 ActionResult ManualStation::pickOrPlace(Item &heldItem) {
   if (state_.item.kind == ItemKind::Empty) {
     if (heldItem.kind == ItemKind::Empty) {
-      return fail(Failure::EmptyHand, "ÇëÏÈÄÃÈ¡ĞèÒª¼Ó¹¤µÄÎïÆ·");
+      return fail(Failure::EmptyHand, "è¯·å…ˆæ‹¿å–éœ€è¦åŠ å·¥çš„ç‰©å“");
     }
 
     const ActionResult checked = validateInput(heldItem);
@@ -252,7 +252,7 @@ ActionResult ManualStation::pickOrPlace(Item &heldItem) {
       return checked;
     }
 
-    // Çå³ıÉÏÒ»·İÎïÆ·µÄ¼Ó¹¤¼ÇÂ¼£¬µ«±£Áôµ±Ç°Íæ¼ÒÔÚ³¡ĞÅÏ¢
+    // æ¸…é™¤ä¸Šä¸€ä»½ç‰©å“çš„åŠ å·¥è®°å½•ï¼Œä½†ä¿ç•™å½“å‰ç©å®¶åœ¨åœºä¿¡æ¯
     const bool present = playerPresent_;
     ManualStation::reset();
     playerPresent_ = present;
@@ -260,51 +260,51 @@ ActionResult ManualStation::pickOrPlace(Item &heldItem) {
     state_.item = std::move(heldItem);
     heldItem = Item{};
 
-    return succeed("ÒÑ·ÅÈëÎïÆ·£¬°´ F ¿ªÊ¼¼Ó¹¤");
+    return succeed("å·²æ”¾å…¥ç‰©å“ï¼ŒæŒ‰ F å¼€å§‹åŠ å·¥");
   }
 
   if (heldItem.kind != ItemKind::Empty) {
-    return fail(Failure::HandsFull, "ÇëÏÈ¿Õ³öË«ÊÖ£¬ÔÙÈ¡×ß¹¤Î»ÉÏµÄÎïÆ·");
+    return fail(Failure::HandsFull, "è¯·å…ˆç©ºå‡ºåŒæ‰‹ï¼Œå†å–èµ°å·¥ä½ä¸Šçš„ç‰©å“");
   }
 
   if (state_.phase == ProcessingPhase::Processing) {
-    return fail(Failure::NotReady, "¼Ó¹¤ÉĞÎ´Íê³É£¬ÇëµÈ´ı½ø¶ÈÌõ½áÊø");
+    return fail(Failure::NotReady, "åŠ å·¥å°šæœªå®Œæˆï¼Œè¯·ç­‰å¾…è¿›åº¦æ¡ç»“æŸ");
   }
 
-  // ÉĞÎ´°´ F Ê±¿ÉÒÔÈ¡»ØÔ­ÎïÆ·£»¼Ó¹¤Íê³Éºó¿ÉÒÔÈ¡×ß³ÉÆ·¡£
+  // å°šæœªæŒ‰ F æ—¶å¯ä»¥å–å›åŸç‰©å“ï¼›åŠ å·¥å®Œæˆåå¯ä»¥å–èµ°æˆå“ã€‚
   heldItem = std::move(state_.item);
 
   const bool present = playerPresent_;
   ManualStation::reset();
   playerPresent_ = present;
 
-  return succeed("ÒÑÈ¡×ß¹¤Î»ÉÏµÄÎïÆ·");
+  return succeed("å·²å–èµ°å·¥ä½ä¸Šçš„ç‰©å“");
 }
 
-// ¼Ó¹¤
+// åŠ å·¥
 ActionResult ManualStation::startProcess(const GameFrame &frame) {
   if (frame.paused) {
-    return fail(Failure::Paused, "ÓÎÏ·ÒÑÔİÍ£");
+    return fail(Failure::Paused, "æ¸¸æˆå·²æš‚åœ");
   }
 
   if (!validFrame(frame)) {
-    return fail(Failure::NotReady, "ÓÎÏ·Ê±¼äÎŞĞ§");
+    return fail(Failure::NotReady, "æ¸¸æˆæ—¶é—´æ— æ•ˆ");
   }
 
   if (!validDuration(duration_)) {
-    return fail(Failure::BackendUnavailable, "¼Ó¹¤Ê±³¤ÅäÖÃÎŞĞ§");
+    return fail(Failure::BackendUnavailable, "åŠ å·¥æ—¶é•¿é…ç½®æ— æ•ˆ");
   }
 
   if (state_.item.kind == ItemKind::Empty) {
-    return fail(Failure::EmptyHand, "ÇëÏÈ°´ E ·ÅÈëÎïÆ·");
+    return fail(Failure::EmptyHand, "è¯·å…ˆæŒ‰ E æ”¾å…¥ç‰©å“");
   }
 
   if (state_.phase == ProcessingPhase::Processing) {
-    return fail(Failure::Busy, "¼Ó¹¤ÒÑ¾­Æô¶¯£¬²»»áÖØÖÃÒÑÓĞ½ø¶È");
+    return fail(Failure::Busy, "åŠ å·¥å·²ç»å¯åŠ¨ï¼Œä¸ä¼šé‡ç½®å·²æœ‰è¿›åº¦");
   }
 
   if (state_.phase == ProcessingPhase::Ready) {
-    return fail(Failure::NotReady, "¼Ó¹¤ÒÑ¾­Íê³É£¬Çë°´ E È¡×ß");
+    return fail(Failure::NotReady, "åŠ å·¥å·²ç»å®Œæˆï¼Œè¯·æŒ‰ E å–èµ°");
   }
 
   const ActionResult checked = validateInput(state_.item);
@@ -314,7 +314,7 @@ ActionResult ManualStation::startProcess(const GameFrame &frame) {
   }
 
   if (!playerPresent_) {
-    return fail(Failure::NotReady, "ÇëÕ¾ÔÚ¶ÔÓ¦¹¤Î»µÄ¼Ó¹¤·¶Î§ÄÚ");
+    return fail(Failure::NotReady, "è¯·ç«™åœ¨å¯¹åº”å·¥ä½çš„åŠ å·¥èŒƒå›´å†…");
   }
 
   workedSeconds_ = 0.0;
@@ -326,10 +326,10 @@ ActionResult ManualStation::startProcess(const GameFrame &frame) {
   state_.progress = 0.0f;
   state_.secondsUntilBurnt = 0.0;
 
-  return succeed("¼Ó¹¤ÒÑÆô¶¯£¬Àë¿ª·¶Î§»áÔİÍ£½ø¶È");
+  return succeed("åŠ å·¥å·²å¯åŠ¨ï¼Œç¦»å¼€èŒƒå›´ä¼šæš‚åœè¿›åº¦");
 }
 
-// ¸üĞÂÈË¹¤¼Ó¹¤½ø¶È
+// æ›´æ–°äººå·¥åŠ å·¥è¿›åº¦
 void ManualStation::update(const GameFrame &frame) {
   if (state_.phase != ProcessingPhase::Processing) {
     return;
@@ -344,11 +344,11 @@ void ManualStation::update(const GameFrame &frame) {
     return;
   }
 
-  // Ëã³ö¾àÀëÉÏ´Î¸üĞÂ¾­¹ıÁË¶àÉÙÓÎÏ·Ê±¼ä
+  // ç®—å‡ºè·ç¦»ä¸Šæ¬¡æ›´æ–°ç»è¿‡äº†å¤šå°‘æ¸¸æˆæ—¶é—´
   const double elapsed = frame.elapsedSeconds - lastTime_;
 
-  // ¼´Ê¹Íæ¼ÒÀë¿ª£¬Ò²¸üĞÂ»ù×¼Ê±¼ä
-  // ·ñÔò·µ»Ø¹¤Î»Ê±£¬Àë¿ªÆÚ¼äµÄÊ±¼ä»á±»´íÎó²¹Ëã
+  // å³ä½¿ç©å®¶ç¦»å¼€ï¼Œä¹Ÿæ›´æ–°åŸºå‡†æ—¶é—´
+  // å¦åˆ™è¿”å›å·¥ä½æ—¶ï¼Œç¦»å¼€æœŸé—´çš„æ—¶é—´ä¼šè¢«é”™è¯¯è¡¥ç®—
   lastTime_ = frame.elapsedSeconds;
   lastTick_ = frame.tick;
 
@@ -356,15 +356,15 @@ void ManualStation::update(const GameFrame &frame) {
     return;
   }
 
-  // ÈË¹¤¼Ó¹¤Ö»ÀÛ¼Æ±¾Ö¡ÓĞĞ§Ê±¼ä£¬²»²¹ËãÂ©µôµÄÀúÊ·Ê±¼ä
+  // äººå·¥åŠ å·¥åªç´¯è®¡æœ¬å¸§æœ‰æ•ˆæ—¶é—´ï¼Œä¸è¡¥ç®—æ¼æ‰çš„å†å²æ—¶é—´
   const double step = (std::min)(frame.deltaSeconds, elapsed);
 
   workedSeconds_ = (std::min)(duration_, workedSeconds_ + step);
 
-  // ¼Ó¹¤ÁË¶àÉÙ±ÈÂÊ
+  // åŠ å·¥äº†å¤šå°‘æ¯”ç‡
   state_.progress = static_cast<float>(workedSeconds_ / duration_);
 
-  // Ğ¡Èİ²î±ÜÃâ¸¡µãÀÛ¼ÆÎó²îµ¼ÖÂ½ø¶È½Ó½üÂúÖµÈ´³Ù³Ù²»Íê³É
+  // å°å®¹å·®é¿å…æµ®ç‚¹ç´¯è®¡è¯¯å·®å¯¼è‡´è¿›åº¦æ¥è¿‘æ»¡å€¼å´è¿Ÿè¿Ÿä¸å®Œæˆ
   if (duration_ - workedSeconds_ <= 1e-9) {
     finishWork(state_.item);
 
@@ -383,47 +383,47 @@ void ManualStation::reset() {
   lastTick_ = 0;
 }
 
-//==================== Õè°å =======================================
+//==================== ç §æ¿ =======================================
 ActionResult CutStation::validateInput(const Item &item) const {
   if (item.kind != ItemKind::Ingredient ||
       item.ingredient.id != acceptedIngredient_ ||
       item.ingredient.state != IngredientState::Raw) {
     return fail(Failure::WrongItem, acceptedIngredient_ == IngredientId::WokBeef
-                                        ? "Õè°åÖ»½ÓÊÜÎ´ÇĞµÄÉúÅ£Èâ"
-                                        : "Õè°åÖ»½ÓÊÜÎ´ÇĞµÄÉúÈıÎÄÓã");
+                                        ? "ç §æ¿åªæ¥å—æœªåˆ‡çš„ç”Ÿç‰›è‚‰"
+                                        : "ç §æ¿åªæ¥å—æœªåˆ‡çš„ç”Ÿä¸‰æ–‡é±¼");
   }
 
-  return succeed("¿ÉÒÔÇĞÅä");
+  return succeed("å¯ä»¥åˆ‡é…");
 }
 
 void CutStation::finishWork(Item &item) {
   item.ingredient.state = IngredientState::Cut;
 }
 
-//==================== Ë®²Û =======================================
+//==================== æ°´æ§½ =======================================
 ActionResult SinkStation::validateInput(const Item &item) const {
   if (item.kind != ItemKind::Plate) {
-    return fail(Failure::WrongItem, "Ë®²ÛÖ»½ÓÊÜ²ÍÅÌ");
+    return fail(Failure::WrongItem, "æ°´æ§½åªæ¥å—é¤ç›˜");
   }
 
   if (!item.dirtyPlate) {
-    return fail(Failure::WrongItem, "²ÍÅÌÒÑ¾­¸É¾»£¬ÎŞĞèÇåÏ´");
+    return fail(Failure::WrongItem, "é¤ç›˜å·²ç»å¹²å‡€ï¼Œæ— éœ€æ¸…æ´—");
   }
 
   if (!item.contents.empty()) {
-    return fail(Failure::WrongItem, "ÇëÏÈÔÚÀ¬»øÍ°Çå¿ÕÅÌÄÚÊ³Îï");
+    return fail(Failure::WrongItem, "è¯·å…ˆåœ¨åƒåœ¾æ¡¶æ¸…ç©ºç›˜å†…é£Ÿç‰©");
   }
 
-  return succeed("¿ÉÒÔÇåÏ´");
+  return succeed("å¯ä»¥æ¸…æ´—");
 }
 
 void SinkStation::finishWork(Item &item) { item.dirtyPlate = false; }
 
-//==================== Öó·¹¹¤Î» =========================
+//==================== ç…®é¥­å·¥ä½ =========================
 ActionResult PotStation::pickOrPlace(Item &heldItem) {
   if (state_.item.kind == ItemKind::Empty) {
     if (!isRawRice(heldItem)) {
-      return fail(Failure::WrongItem, "¹øÀïÖ»ÄÜ·ÅÈëÉúÃ×");
+      return fail(Failure::WrongItem, "é”…é‡Œåªèƒ½æ”¾å…¥ç”Ÿç±³");
     }
 
     const bool present = playerPresent_;
@@ -433,15 +433,15 @@ ActionResult PotStation::pickOrPlace(Item &heldItem) {
     state_.item = std::move(heldItem);
     heldItem = Item{};
 
-    return succeed("ÉúÃ×ÒÑ·ÅÈë£¬°´ F ¿ªÊ¼Öó·¹");
+    return succeed("ç”Ÿç±³å·²æ”¾å…¥ï¼ŒæŒ‰ F å¼€å§‹ç…®é¥­");
   }
 
   if (heldItem.kind != ItemKind::Empty) {
-    return fail(Failure::HandsFull, "ÇëÏÈ¿Õ³öË«ÊÖ£¬ÔÙÈ¡³öÃ×·¹");
+    return fail(Failure::HandsFull, "è¯·å…ˆç©ºå‡ºåŒæ‰‹ï¼Œå†å–å‡ºç±³é¥­");
   }
 
   if (state_.phase == ProcessingPhase::Processing) {
-    return fail(Failure::NotReady, "Ã×·¹ÉĞÎ´ÖóÊì");
+    return fail(Failure::NotReady, "ç±³é¥­å°šæœªç…®ç†Ÿ");
   }
 
   const bool burnt = state_.phase == ProcessingPhase::Burnt;
@@ -452,37 +452,37 @@ ActionResult PotStation::pickOrPlace(Item &heldItem) {
   PotStation::reset();
   playerPresent_ = present;
 
-  return succeed(burnt ? "ÒÑÈ¡³öÉÕ½¹Ã×·¹£¬Ö»ÄÜ¶ªÈëÀ¬»øÍ°" : "ÒÑÈ¡³öÃ×·¹");
+  return succeed(burnt ? "å·²å–å‡ºçƒ§ç„¦ç±³é¥­ï¼Œåªèƒ½ä¸¢å…¥åƒåœ¾æ¡¶" : "å·²å–å‡ºç±³é¥­");
 }
 
 ActionResult PotStation::startProcess(const GameFrame &frame) {
   if (frame.paused) {
-    return fail(Failure::Paused, "ÓÎÏ·ÒÑÔİÍ£");
+    return fail(Failure::Paused, "æ¸¸æˆå·²æš‚åœ");
   }
 
   if (!validFrame(frame)) {
-    return fail(Failure::NotReady, "ÓÎÏ·Ê±¼äÎŞĞ§");
+    return fail(Failure::NotReady, "æ¸¸æˆæ—¶é—´æ— æ•ˆ");
   }
 
   if (!validDuration(cookSeconds_) || !validDuration(burnDelaySeconds_)) {
-    return fail(Failure::BackendUnavailable, "Öó·¹»òÉÕ½¹µÈ´ıÊ±¼äÅäÖÃÎŞĞ§");
+    return fail(Failure::BackendUnavailable, "ç…®é¥­æˆ–çƒ§ç„¦ç­‰å¾…æ—¶é—´é…ç½®æ— æ•ˆ");
   }
 
   if (state_.item.kind == ItemKind::Empty) {
-    return fail(Failure::EmptyHand, "ÇëÏÈ°´ E ·ÅÈëÉúÃ×");
+    return fail(Failure::EmptyHand, "è¯·å…ˆæŒ‰ E æ”¾å…¥ç”Ÿç±³");
   }
 
   if (state_.phase == ProcessingPhase::Processing) {
-    return fail(Failure::Busy, "Öó·¹ÒÑ¾­Æô¶¯£¬²»»áÖØĞÂ¼ÆÊ±");
+    return fail(Failure::Busy, "ç…®é¥­å·²ç»å¯åŠ¨ï¼Œä¸ä¼šé‡æ–°è®¡æ—¶");
   }
 
   if (state_.phase == ProcessingPhase::Ready ||
       state_.phase == ProcessingPhase::Burnt) {
-    return fail(Failure::NotReady, "¹øÄÚÊ³ÎïÒÑ¾­¼Ó¹¤½áÊø£¬ÇëÏÈÈ¡×ß");
+    return fail(Failure::NotReady, "é”…å†…é£Ÿç‰©å·²ç»åŠ å·¥ç»“æŸï¼Œè¯·å…ˆå–èµ°");
   }
 
   if (!isRawRice(state_.item)) {
-    return fail(Failure::WrongItem, "¹øÄÚ²»ÊÇ¿ÉÒÔ¼Ó¹¤µÄÉúÃ×");
+    return fail(Failure::WrongItem, "é”…å†…ä¸æ˜¯å¯ä»¥åŠ å·¥çš„ç”Ÿç±³");
   }
 
   startedAt_ = frame.elapsedSeconds;
@@ -494,7 +494,7 @@ ActionResult PotStation::startProcess(const GameFrame &frame) {
   state_.progress = 0.0f;
   state_.secondsUntilBurnt = 0.0;
 
-  return succeed("¿ªÊ¼Öó·¹£¬¿ÉÒÔÀë¿ª¹¤Î»");
+  return succeed("å¼€å§‹ç…®é¥­ï¼Œå¯ä»¥ç¦»å¼€å·¥ä½");
 }
 
 void PotStation::update(const GameFrame &frame) {
@@ -519,7 +519,7 @@ void PotStation::update(const GameFrame &frame) {
     return;
   }
 
-  // ×Ô¶¯¼Ó¹¤Ê¹ÓÃÀÛ¼ÆÓÎÏ·Ê±¼ä£¬ÓëÍæ¼ÒÊÇ·ñÔÚ³¡ÎŞ¹Ø
+  // è‡ªåŠ¨åŠ å·¥ä½¿ç”¨ç´¯è®¡æ¸¸æˆæ—¶é—´ï¼Œä¸ç©å®¶æ˜¯å¦åœ¨åœºæ— å…³
   const double elapsed = frame.elapsedSeconds - startedAt_;
 
   if (elapsed < cookSeconds_) {
@@ -533,7 +533,7 @@ void PotStation::update(const GameFrame &frame) {
 
   state_.progress = 1.0f;
 
-  // Ò»Ö¡¿ç¹ı¼Ó¹¤ºÍÉÕ½¹Á½¸ö½×¶ÎÊ±£¬Ò²ÄÜÖ±½ÓµÃµ½ÕıÈ·½á¹û
+  // ä¸€å¸§è·¨è¿‡åŠ å·¥å’Œçƒ§ç„¦ä¸¤ä¸ªé˜¶æ®µæ—¶ï¼Œä¹Ÿèƒ½ç›´æ¥å¾—åˆ°æ­£ç¡®ç»“æœ
   if (waiting >= burnDelaySeconds_) {
     state_.item.ingredient.state = IngredientState::Burnt;
     state_.phase = ProcessingPhase::Burnt;
@@ -554,11 +554,11 @@ void PotStation::reset() {
   lastTick_ = 0;
 }
 
-//=================== ³ö²ÍÓëÔàÅÌ»ØÊÕ ============================
+//=================== å‡ºé¤ä¸è„ç›˜å›æ”¶ ============================
 ActionResult AutoCookingStation::pickOrPlace(Item &heldItem) {
   if (state_.item.kind == ItemKind::Empty) {
     if (heldItem.kind == ItemKind::Empty) {
-      return fail(Failure::EmptyHand, u8"ÇëÏÈÄÃÈ¡Ô­ÁÏ»ò¿Õ±­");
+      return fail(Failure::EmptyHand, u8"è¯·å…ˆæ‹¿å–åŸæ–™æˆ–ç©ºæ¯");
     }
 
     const ActionResult checked = validateInput(heldItem);
@@ -572,14 +572,14 @@ ActionResult AutoCookingStation::pickOrPlace(Item &heldItem) {
     playerPresent_ = present;
     state_.item = std::move(heldItem);
     heldItem = Item{};
-    return succeed(u8"ÎïÆ·ÒÑ·ÅÈë£¬°´ F ¿ªÊ¼¼Ó¹¤");
+    return succeed(u8"ç‰©å“å·²æ”¾å…¥ï¼ŒæŒ‰ F å¼€å§‹åŠ å·¥");
   }
 
   if (heldItem.kind != ItemKind::Empty) {
-    return fail(Failure::HandsFull, u8"ÇëÏÈ¿Õ³öË«ÊÖÔÙÈ¡ÎïÆ·");
+    return fail(Failure::HandsFull, u8"è¯·å…ˆç©ºå‡ºåŒæ‰‹å†å–ç‰©å“");
   }
   if (state_.phase == ProcessingPhase::Processing) {
-    return fail(Failure::NotReady, u8"ÕıÔÚ¼Ó¹¤£¬ÇëµÈ´ıÍê³É");
+    return fail(Failure::NotReady, u8"æ­£åœ¨åŠ å·¥ï¼Œè¯·ç­‰å¾…å®Œæˆ");
   }
 
   const bool burnt = state_.phase == ProcessingPhase::Burnt;
@@ -587,29 +587,29 @@ ActionResult AutoCookingStation::pickOrPlace(Item &heldItem) {
   const bool present = playerPresent_;
   reset();
   playerPresent_ = present;
-  return succeed(burnt ? u8"ÒÑÈ¡³öÉÕ½¹Ê³Îï£¬Çë¶ªÈëÀ¬»øÍ°"
-                       : u8"ÒÑÈ¡×ß¹¤Î»ÉÏµÄÎïÆ·");
+  return succeed(burnt ? u8"å·²å–å‡ºçƒ§ç„¦é£Ÿç‰©ï¼Œè¯·ä¸¢å…¥åƒåœ¾æ¡¶"
+                       : u8"å·²å–èµ°å·¥ä½ä¸Šçš„ç‰©å“");
 }
 
 ActionResult AutoCookingStation::startProcess(const GameFrame &frame) {
   if (frame.paused) {
-    return fail(Failure::Paused, u8"ÓÎÏ·ÒÑÔİÍ£");
+    return fail(Failure::Paused, u8"æ¸¸æˆå·²æš‚åœ");
   }
   if (!validFrame(frame)) {
-    return fail(Failure::NotReady, u8"ÓÎÏ·Ê±¼äÎŞĞ§");
+    return fail(Failure::NotReady, u8"æ¸¸æˆæ—¶é—´æ— æ•ˆ");
   }
   if (!validDuration(duration_) || (canBurn_ && !validDuration(burnDelay_))) {
-    return fail(Failure::BackendUnavailable, u8"¼Ó¹¤Ê±¼äÅäÖÃÎŞĞ§");
+    return fail(Failure::BackendUnavailable, u8"åŠ å·¥æ—¶é—´é…ç½®æ— æ•ˆ");
   }
   if (state_.item.kind == ItemKind::Empty) {
-    return fail(Failure::EmptyHand, u8"ÇëÏÈ°´ E ·ÅÈëÎïÆ·");
+    return fail(Failure::EmptyHand, u8"è¯·å…ˆæŒ‰ E æ”¾å…¥ç‰©å“");
   }
   if (state_.phase == ProcessingPhase::Processing) {
-    return fail(Failure::Busy, u8"¼Ó¹¤ÒÑÆô¶¯£¬²»»áÖØĞÂ¼ÆÊ±");
+    return fail(Failure::Busy, u8"åŠ å·¥å·²å¯åŠ¨ï¼Œä¸ä¼šé‡æ–°è®¡æ—¶");
   }
   if (state_.phase == ProcessingPhase::Ready ||
       state_.phase == ProcessingPhase::Burnt) {
-    return fail(Failure::NotReady, u8"¼Ó¹¤ÒÑ½áÊø£¬ÇëÏÈÈ¡×ßÎïÆ·");
+    return fail(Failure::NotReady, u8"åŠ å·¥å·²ç»“æŸï¼Œè¯·å…ˆå–èµ°ç‰©å“");
   }
   const ActionResult checked = validateInput(state_.item);
   if (!checked.success) {
@@ -623,7 +623,7 @@ ActionResult AutoCookingStation::startProcess(const GameFrame &frame) {
   state_.phase = ProcessingPhase::Processing;
   state_.progress = 0.0f;
   state_.secondsUntilBurnt = 0.0;
-  return succeed(u8"¼Ó¹¤ÒÑÆô¶¯£¬¿ÉÒÔÀë¿ª¹¤Î»");
+  return succeed(u8"åŠ å·¥å·²å¯åŠ¨ï¼Œå¯ä»¥ç¦»å¼€å·¥ä½");
 }
 
 void AutoCookingStation::update(const GameFrame &frame) {
@@ -652,7 +652,7 @@ void AutoCookingStation::update(const GameFrame &frame) {
     return;
   }
 
-  // Íê³É×ª»»Ö»Ö´ĞĞÒ»´Î£»Ò»Ö¡¿ç¹ıÍê³ÉºÍÉÕ½¹Ê±ÈÔÄÜµÃµ½ÕıÈ·½á¹û¡£
+  // å®Œæˆè½¬æ¢åªæ‰§è¡Œä¸€æ¬¡ï¼›ä¸€å¸§è·¨è¿‡å®Œæˆå’Œçƒ§ç„¦æ—¶ä»èƒ½å¾—åˆ°æ­£ç¡®ç»“æœã€‚
   if (state_.phase == ProcessingPhase::Processing) {
     finishWork(state_.item);
   }
@@ -686,9 +686,9 @@ ActionResult FryingPanStation::validateInput(const Item &item) const {
   if (item.kind != ItemKind::Ingredient ||
       item.ingredient.id != IngredientId::Beef ||
       item.ingredient.state != IngredientState::Raw) {
-    return fail(Failure::WrongItem, u8"¼å¹øÖ»½ÓÊÜÉúÅ£Èâ±ı");
+    return fail(Failure::WrongItem, u8"ç…é”…åªæ¥å—ç”Ÿç‰›è‚‰é¥¼");
   }
-  return succeed(u8"¿ÉÒÔ¼åÅ£Èâ");
+  return succeed(u8"å¯ä»¥ç…ç‰›è‚‰");
 }
 
 void FryingPanStation::finishWork(Item &item) {
@@ -699,9 +699,9 @@ ActionResult DeepFryerStation::validateInput(const Item &item) const {
   if (item.kind != ItemKind::Ingredient ||
       item.ingredient.id != IngredientId::Chicken ||
       item.ingredient.state != IngredientState::Raw) {
-    return fail(Failure::WrongItem, u8"Õ¨¹øÖ»½ÓÊÜÉú¼¦Èâ");
+    return fail(Failure::WrongItem, u8"ç‚¸é”…åªæ¥å—ç”Ÿé¸¡è‚‰");
   }
-  return succeed(u8"¿ÉÒÔÕ¨¼¦");
+  return succeed(u8"å¯ä»¥ç‚¸é¸¡");
 }
 
 void DeepFryerStation::finishWork(Item &item) {
@@ -714,9 +714,9 @@ ActionResult WokStation::validateInput(const Item &item) const {
   const bool rawEgg = item.ingredient.id == IngredientId::Egg &&
                       item.ingredient.state == IngredientState::Raw;
   if (item.kind != ItemKind::Ingredient || (!cutBeef && !rawEgg)) {
-    return fail(Failure::WrongItem, u8"³´¹øÖ»½ÓÊÜÇĞºÃµÄÅ£Èâ»òÉú¼¦µ°");
+    return fail(Failure::WrongItem, u8"ç‚’é”…åªæ¥å—åˆ‡å¥½çš„ç‰›è‚‰æˆ–ç”Ÿé¸¡è›‹");
   }
-  return succeed(u8"¿ÉÒÔ¿ªÊ¼³´ÖÆ");
+  return succeed(u8"å¯ä»¥å¼€å§‹ç‚’åˆ¶");
 }
 
 void WokStation::finishWork(Item &item) {
@@ -725,43 +725,43 @@ void WokStation::finishWork(Item &item) {
 
 ActionResult BeverageStation::validateInput(const Item &item) const {
   if (item.kind != ItemKind::Cup || item.drink != DrinkId::None) {
-    return fail(Failure::WrongItem, u8"ÒûÁÏ»úÖ»½ÓÊÜ¿Õ±­");
+    return fail(Failure::WrongItem, u8"é¥®æ–™æœºåªæ¥å—ç©ºæ¯");
   }
-  return succeed(u8"¿ÉÒÔ½ÓÒûÁÏ");
+  return succeed(u8"å¯ä»¥æ¥é¥®æ–™");
 }
 
 void BeverageStation::finishWork(Item &item) { item.drink = drink_; }
 
 ActionResult CupSourceStation::pickOrPlace(Item &heldItem) {
   if (heldItem.kind != ItemKind::Empty) {
-    return fail(Failure::HandsFull, u8"ÇëÏÈ¿Õ³öË«ÊÖÔÙÈ¡±­×Ó");
+    return fail(Failure::HandsFull, u8"è¯·å…ˆç©ºå‡ºåŒæ‰‹å†å–æ¯å­");
   }
   heldItem = Item{};
   heldItem.kind = ItemKind::Cup;
   heldItem.cupStyle = style_;
-  return succeed(u8"ÒÑÈ¡µÃÒ»¸ö¿Õ±­");
+  return succeed(u8"å·²å–å¾—ä¸€ä¸ªç©ºæ¯");
 }
 
 ActionResult ServingStation::pickOrPlace(Item &heldItem) {
-  // ¿ÕÊÖ°´E£º»ØÊÕ³ö²ÍºóÁôÏÂµÄÔàÅÌ
+  // ç©ºæ‰‹æŒ‰Eï¼šå›æ”¶å‡ºé¤åç•™ä¸‹çš„è„ç›˜
   if (heldItem.kind == ItemKind::Empty) {
     if (state_.item.kind == ItemKind::Empty) {
-      return fail(Failure::NotReady, u8"³ö²Í¿ÚÃ»ÓĞ¿É»ØÊÕµÄÔàÅÌ");
+      return fail(Failure::NotReady, u8"å‡ºé¤å£æ²¡æœ‰å¯å›æ”¶çš„è„ç›˜");
     }
     if (state_.item.kind != ItemKind::Plate || !state_.item.dirtyPlate) {
-      return fail(Failure::BackendUnavailable, u8"³ö²Í¿ÚµÄ²ÍÅÌ×´Ì¬Òì³£");
+      return fail(Failure::BackendUnavailable, u8"å‡ºé¤å£çš„é¤ç›˜çŠ¶æ€å¼‚å¸¸");
     }
     heldItem = std::move(state_.item);
     state_ = StationSnapshot{};
-    return succeed(u8"ÒÑÈ¡»ØÔàÅÌ£¬Çëµ½Ë®²ÛÇåÏ´");
+    return succeed(u8"å·²å–å›è„ç›˜ï¼Œè¯·åˆ°æ°´æ§½æ¸…æ´—");
   }
 
-  // ÒÑÓĞÔàÅÌÊ±ÏÈ»ØÊÕ£¬·ÀÖ¹¸²¸Ç²¢¶ªÊ§²ÍÅÌ
+  // å·²æœ‰è„ç›˜æ—¶å…ˆå›æ”¶ï¼Œé˜²æ­¢è¦†ç›–å¹¶ä¸¢å¤±é¤ç›˜
   if (state_.item.kind != ItemKind::Empty) {
-    return fail(Failure::Occupied, u8"ÇëÏÈÈ¡×ß³ö²Í¿ÚÖĞµÄÔàÅÌ");
+    return fail(Failure::Occupied, u8"è¯·å…ˆå–èµ°å‡ºé¤å£ä¸­çš„è„ç›˜");
   }
   if (heldItem.kind != ItemKind::Plate && heldItem.kind != ItemKind::Cup) {
-    return fail(Failure::WrongItem, u8"ÇëÊ¹ÓÃ²ÍÅÌ»òÂú±­ÒûÁÏ³ö²Í");
+    return fail(Failure::WrongItem, u8"è¯·ä½¿ç”¨é¤ç›˜æˆ–æ»¡æ¯é¥®æ–™å‡ºé¤");
   }
 
   const DishResult dish = recipes_.inspect(heldItem);
@@ -769,7 +769,7 @@ ActionResult ServingStation::pickOrPlace(Item &heldItem) {
     return fail(Failure::InvalidDish, dish.message);
   }
   if (!submitHandler_) {
-    return fail(Failure::BackendUnavailable, u8"ÉĞÎ´Á¬½Ó¶©µ¥ÏµÍ³");
+    return fail(Failure::BackendUnavailable, u8"å°šæœªè¿æ¥è®¢å•ç³»ç»Ÿ");
   }
 
   const bool usesPlate = heldItem.kind == ItemKind::Plate;
@@ -779,10 +779,10 @@ ActionResult ServingStation::pickOrPlace(Item &heldItem) {
     returned.item.dirtyPlate = true;
   }
   ActionResult accepted =
-      succeed(usesPlate ? u8"³ö²Í³É¹¦£¬¿ÕÊÖ°´ E È¡»ØÔàÅÌ"
-                        : u8"ÒûÁÏ³ö²Í³É¹¦£¬Ò»´ÎĞÔ±­×ÓÒÑÏûºÄ");
+      succeed(usesPlate ? u8"å‡ºé¤æˆåŠŸï¼Œç©ºæ‰‹æŒ‰ E å–å›è„ç›˜"
+                        : u8"é¥®æ–™å‡ºé¤æˆåŠŸï¼Œä¸€æ¬¡æ€§æ¯å­å·²æ¶ˆè€—");
 
-  // »Øµ÷Ê§°ÜÊ±²»ĞŞ¸ÄÍæ¼ÒÎïÆ·ºÍ³ö²Í¿Ú¡£
+  // å›è°ƒå¤±è´¥æ—¶ä¸ä¿®æ”¹ç©å®¶ç‰©å“å’Œå‡ºé¤å£ã€‚
   const ActionResult decision = submitHandler_(dish);
   if (!decision.success) {
     return decision;
@@ -793,7 +793,7 @@ ActionResult ServingStation::pickOrPlace(Item &heldItem) {
   return accepted;
 }
 
-//==================== ¹¤Î»¹¤³§ ======================================
+//==================== å·¥ä½å·¥å‚ ======================================
 std::unique_ptr<CookingStation> makeStation(const StationDefinition &definition,
                                             const RecipeBook &recipes,
                                             SubmitDishHandler &submitHandler,
@@ -804,7 +804,7 @@ std::unique_ptr<CookingStation> makeStation(const StationDefinition &definition,
     return nullptr;
   }
 
-  //¼ì²éÈ«²¿¼Ó¹¤Ê±¼ä£¬ÒÔ¼°ÉÕ½¹¾¯Ê¾Ê±¼äµÄ·¶Î§
+  //æ£€æŸ¥å…¨éƒ¨åŠ å·¥æ—¶é—´ï¼Œä»¥åŠçƒ§ç„¦è­¦ç¤ºæ—¶é—´çš„èŒƒå›´
   if (!validDuration(settings.cutSeconds) ||
       !validDuration(settings.cookSeconds) ||
       !validDuration(settings.washSeconds) ||

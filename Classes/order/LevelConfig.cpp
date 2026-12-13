@@ -1,32 +1,32 @@
-#include "order/LevelConfig.h"
+ï»¿#include "order/LevelConfig.h"
 
 namespace kitchen {
 namespace {
-// sjyÊÇ´óÀÁ³æ£¡
+// sjyæ˜¯å¤§æ‡’è™«ï¼
 // ============================================================
-// ÒÑÈ·¶¨µÄ²ËÆ×
-// Ïë¼ÓĞÂ¹ú¼ÒµÄ²Ë£¬²½ÖèÊÇ£º
-//   1. ÏÈÈÃ B ÔÚ common/RecipeDefinitions.h Àï¼Ó recipeId ÓëÅä·½£»
-//   2. ÔÙÔÚÕâÀï¶¨ÒåÒ»¸ö OrderRecipeDef£»
-//   3. ×îºó°ÑËü¼Ó½ø¶ÔÓ¦¹Ø¿¨µÄ pool¡£
-// ÔÚ×Ô¼ºÕâ±ßÏÈĞ´ id ¶ø B Ã»ÊµÏÖ£¬»áµ¼ÖÂ¸Ã¶©µ¥ÓÀÔ¶ÎŞ·¨½»¸¶¡£
+// å·²ç¡®å®šçš„èœè°±
+// æƒ³åŠ æ–°å›½å®¶çš„èœï¼Œæ­¥éª¤æ˜¯ï¼š
+//   1. å…ˆè®© B åœ¨ common/RecipeDefinitions.h é‡ŒåŠ  recipeId ä¸é…æ–¹ï¼›
+//   2. å†åœ¨è¿™é‡Œå®šä¹‰ä¸€ä¸ª OrderRecipeDefï¼›
+//   3. æœ€åæŠŠå®ƒåŠ è¿›å¯¹åº”å…³å¡çš„ poolã€‚
+// åœ¨è‡ªå·±è¿™è¾¹å…ˆå†™ id è€Œ B æ²¡å®ç°ï¼Œä¼šå¯¼è‡´è¯¥è®¢å•æ°¸è¿œæ— æ³•äº¤ä»˜ã€‚
 // ============================================================
-// JAPAN£¨µÚÒ»¹Ø£©
-const OrderRecipeDef kSalmon{"salmon", "ÈıÎÄÓã", "ÇĞÅäÈıÎÄÓã -> ×°ÅÌ", 10};
-const OrderRecipeDef kSalmonSushi{"salmon_sushi", "ÈıÎÄÓãÊÙË¾",
-                                  "ÇĞÈıÎÄÓã + ÖóÃ×·¹ -> ×°ÅÌ", 14};
-// ---- ÃÀÊ½£¨µÚ¶ş¹Ø£©----
-const OrderRecipeDef kBurger{"burger", "ºº±¤", "¼åÅ£Èâ + Ãæ°ü -> ×°ÅÌ", 14};
-const OrderRecipeDef kCola{"cola", "¿ÉÀÖ", "È¡±­ + ÒûÁÏ»ú½ÓÂú", 8};
-const OrderRecipeDef kFriedChicken{"fried_chicken", "Õ¨¼¦",
-                                   "¼¦Èâ -> ÉîÕ¨¹ø -> ×°ÅÌ", 12};
-// CHINA!!£¨µÚÈı¹Ø£©
-const OrderRecipeDef kHerbalTea{"herbal_tea", "Á¹²è", "È¡±­ -> ÒûÁÏ»ú½ÓÁ¹²è",
+// JAPANï¼ˆç¬¬ä¸€å…³ï¼‰
+const OrderRecipeDef kSalmon{"salmon", "ä¸‰æ–‡é±¼", "åˆ‡é…ä¸‰æ–‡é±¼ -> è£…ç›˜", 10};
+const OrderRecipeDef kSalmonSushi{"salmon_sushi", "ä¸‰æ–‡é±¼å¯¿å¸",
+                                  "åˆ‡ä¸‰æ–‡é±¼ + ç…®ç±³é¥­ -> è£…ç›˜", 14};
+// ---- ç¾å¼ï¼ˆç¬¬äºŒå…³ï¼‰----
+const OrderRecipeDef kBurger{"burger", "æ±‰å ¡", "ç…ç‰›è‚‰ + é¢åŒ… -> è£…ç›˜", 14};
+const OrderRecipeDef kCola{"cola", "å¯ä¹", "å–æ¯ + é¥®æ–™æœºæ¥æ»¡", 8};
+const OrderRecipeDef kFriedChicken{"fried_chicken", "ç‚¸é¸¡",
+                                   "é¸¡è‚‰ -> æ·±ç‚¸é”… -> è£…ç›˜", 12};
+// CHINA!!ï¼ˆç¬¬ä¸‰å…³ï¼‰
+const OrderRecipeDef kHerbalTea{"herbal_tea", "å‡‰èŒ¶", "å–æ¯ -> é¥®æ–™æœºæ¥å‡‰èŒ¶",
                                 8};
-const OrderRecipeDef kStirFriedBeef{"stir_fried_beef", "³´Å£Èâ",
-                                    "ÉúÅ£Èâ -> Õè°å -> ³´¹ø -> ×°ÅÌ", 14};
-const OrderRecipeDef kEggRice{"scrambled_egg_rice", "»¬µ°·¹",
-                              "³´¼¦µ° + ÖóÃ×·¹ -> ×°ÅÌ", 16};
+const OrderRecipeDef kStirFriedBeef{"stir_fried_beef", "ç‚’ç‰›è‚‰",
+                                    "ç”Ÿç‰›è‚‰ -> ç §æ¿ -> ç‚’é”… -> è£…ç›˜", 14};
+const OrderRecipeDef kEggRice{"scrambled_egg_rice", "æ»‘è›‹é¥­",
+                              "ç‚’é¸¡è›‹ + ç…®ç±³é¥­ -> è£…ç›˜", 16};
 
 } // namespace
 
@@ -44,12 +44,12 @@ const KitchenStage &japaneseKitchen() {
 std::vector<LevelDef> defaultLevels() {
   std::vector<LevelDef> levels;
 
-  // ---- µÚÒ»¹Ø£ºÈÕÊ½£¬Á½ÖÖ²Ë ----
+  // ---- ç¬¬ä¸€å…³ï¼šæ—¥å¼ï¼Œä¸¤ç§èœ ----
   LevelDef first;
   first.index = 0;
   first.id = "level_1";
-  first.title = "µÚÒ»¹Ø£ºÈÕÊ½³ø·¿";
-  first.cuisine = "ÈÕÊ½";
+  first.title = "ç¬¬ä¸€å…³ï¼šæ—¥å¼å¨æˆ¿";
+  first.cuisine = "æ—¥å¼";
   first.timeLimit = 120.0;
   first.targetScore = 70;
   first.maxActiveOrders = 2;
@@ -64,22 +64,22 @@ std::vector<LevelDef> defaultLevels() {
        {"characters/japanese-chef-02/right.png", 129, 1438, 510.0f, 44, 76,
         3}}};
   first.stage.secondSpawn = {920.0f, 605.0f};
-  first.country = u8"ÈÕ±¾";
-  first.difficultyText = u8"¡ï";
+  first.country = u8"æ—¥æœ¬";
+  first.difficultyText = u8"â˜…";
   first.tutorial = true;
   first.latitude = 36.0f;
   first.longitude = 138.0f;
   levels.push_back(first);
 
-  // ÃÀÊ½³ø·¿ÏÈÌá¹©×ÔÓÉÁ·Ï°£¬¶©µ¥³Ø´ıÃÀÊ½²ËÆ×È·¶¨ºóÅäÖÃ¡£
-  // ÃÀÊ½³ø·¿£ººº±¤ / ¿ÉÀÖ / Õ¨¼¦
+  // ç¾å¼å¨æˆ¿å…ˆæä¾›è‡ªç”±ç»ƒä¹ ï¼Œè®¢å•æ± å¾…ç¾å¼èœè°±ç¡®å®šåé…ç½®ã€‚
+  // ç¾å¼å¨æˆ¿ï¼šæ±‰å ¡ / å¯ä¹ / ç‚¸é¸¡
   LevelDef second;
   second.index = 1;
   second.id = "level_2";
-  second.title = "µÚ¶ş¹Ø£ºÃÀÊ½³ø·¿";
-  second.cuisine = "ÃÀÊ½";
+  second.title = "ç¬¬äºŒå…³ï¼šç¾å¼å¨æˆ¿";
+  second.cuisine = "ç¾å¼";
   second.timeLimit = 150.0;
-  second.targetScore = 100; // ÈıµÀ²ËÆ½¾ù ~11 ·Ö£¬ÏÈ°´ 100 ÊÔÊÖ¸Ğ
+  second.targetScore = 100; // ä¸‰é“èœå¹³å‡ ~11 åˆ†ï¼Œå…ˆæŒ‰ 100 è¯•æ‰‹æ„Ÿ
   second.maxActiveOrders = 3;
   second.spawnInterval = 8.0;
   second.orderTimeLimit = 40.0;
@@ -98,19 +98,19 @@ std::vector<LevelDef> defaultLevels() {
        {"characters/american-chef-02/right.png", 120, 1466, 515.0f, 44, 76,
         3}}};
   second.stage.secondSpawn = {764.0f, 495.0f};
-  second.country = u8"ÃÀ¹ú";
-  second.difficultyText = u8"¡ï¡ï";
+  second.country = u8"ç¾å›½";
+  second.difficultyText = u8"â˜…â˜…";
   second.latitude = 39.0f;
   second.longitude = -98.0f;
 
   levels.push_back(second);
 
-  // µÚÈı¹ØÔÚÅäÖÃ³¡¾°×ÊÔ´ºóÓÉÍ¬Ò»¸ö²Ëµ¥Èë¿Ú¼ÓÔØ¡£
+  // ç¬¬ä¸‰å…³åœ¨é…ç½®åœºæ™¯èµ„æºåç”±åŒä¸€ä¸ªèœå•å…¥å£åŠ è½½ã€‚
   LevelDef third;
   third.index = 2;
   third.id = "level_3";
-  third.title = "µÚÈı¹Ø£ºÖĞÊ½³ø·¿";
-  third.cuisine = "ÖĞÊ½";
+  third.title = "ç¬¬ä¸‰å…³ï¼šä¸­å¼å¨æˆ¿";
+  third.cuisine = "ä¸­å¼";
   third.timeLimit = 180.0;
   third.targetScore = 160;
   third.maxActiveOrders = 3;
@@ -130,8 +130,8 @@ std::vector<LevelDef> defaultLevels() {
        {"characters/chinese-chef-02/left.png", 90, 1484, 496.5f, -41, 76, 3},
        {"characters/chinese-chef-02/right.png", 111, 1483, 494.5f, 44, 76, 3}}};
   third.stage.secondSpawn = {864.0f, 520.0f};
-  third.country = u8"ÖĞ¹ú";
-  third.difficultyText = u8"¡ï¡ï¡ï";
+  third.country = u8"ä¸­å›½";
+  third.difficultyText = u8"â˜…â˜…â˜…";
   third.latitude = 35.0f;
   third.longitude = 104.0f;
   levels.push_back(third);
