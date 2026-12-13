@@ -11,14 +11,17 @@ constexpr int kTotalPlateCount = 6;
 
 // 加工时长参数统一放在这里，单位为秒=========================================================
 struct CookingSettings {
-  double cutSeconds = 3.0;          // 切菜时间。
-  double cookSeconds = 6.0;         // 煮饭时间。
-  double washSeconds = 4.0;         // 洗盘时间。
-  double burnDelaySeconds = 10.0;   // 做熟后到烧焦的总等待时间。
-  double burnWarningSeconds = 5.0;  // 烧焦前显示红条的时间。
-  double panCookSeconds = 8.0;      // 煎牛肉时间，可根据试玩调整。
-  double deepFrySeconds = 10.0;     // 炸鸡时间，可根据试玩调整。
-  double beverageFillSeconds = 3.0; // 接饮料时间。
+  double cutSeconds = 3.0;          // 切菜时间
+  double cookSeconds = 6.0;         // 煮饭时间
+  double washSeconds = 4.0;         // 洗盘时间
+  double burnDelaySeconds = 10.0;   // 做熟后到烧焦的总等待时间
+  double burnWarningSeconds = 5.0;  // 烧焦前显示红条的时间
+  double panCookSeconds = 8.0;      // 煎牛肉时间，可根据试玩调整
+  double deepFrySeconds = 10.0;     // 炸鸡时间，可根据试玩调整
+  double beverageFillSeconds = 3.0; // 接饮料时间
+  double beefCutSeconds = 3.0;       // 牛肉砧板切配时间
+  double wokCookSeconds = 8.0;       // 炒锅加工时间，炒牛肉和炒鸡蛋共用
+  double herbalTeaFillSeconds = 3.0; // 凉茶机接满一杯凉茶的时间
 };
 
 // 所有工位的共同父类，只处理物品和加工规则=================================================
@@ -240,7 +243,7 @@ protected:
   void finishWork(Item &item) override;
 };
 
-// 炒锅接受切好的中式牛肉或生鸡蛋，完成后未及时取走会烧焦。
+// 炒锅接受切好的中式牛肉或生鸡蛋，完成后未及时取走会烧焦
 class WokStation final : public AutoCookingStation {
 public:
   WokStation(const StationDefinition &definition, double duration,

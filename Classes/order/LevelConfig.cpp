@@ -64,6 +64,11 @@ std::vector<LevelDef> defaultLevels() {
        {"characters/japanese-chef-02/right.png", 129, 1438, 510.0f, 44, 76,
         3}}};
   first.stage.secondSpawn = {920.0f, 605.0f};
+  first.country = u8"日本";
+  first.difficultyText = u8"★";
+  first.tutorial = true;
+  first.latitude = 36.0f;
+  first.longitude = 138.0f;
   levels.push_back(first);
 
   // 美式厨房先提供自由练习，订单池待美式菜谱确定后配置。
@@ -93,6 +98,11 @@ std::vector<LevelDef> defaultLevels() {
        {"characters/american-chef-02/right.png", 120, 1466, 515.0f, 44, 76,
         3}}};
   second.stage.secondSpawn = {764.0f, 495.0f};
+  second.country = u8"美国";
+  second.difficultyText = u8"★★";
+  second.latitude = 39.0f;
+  second.longitude = -98.0f;
+
   levels.push_back(second);
 
   // 第三关在配置场景资源后由同一个菜单入口加载。
@@ -120,6 +130,10 @@ std::vector<LevelDef> defaultLevels() {
        {"characters/chinese-chef-02/left.png", 90, 1484, 496.5f, -41, 76, 3},
        {"characters/chinese-chef-02/right.png", 111, 1483, 494.5f, 44, 76, 3}}};
   third.stage.secondSpawn = {864.0f, 520.0f};
+  third.country = u8"中国";
+  third.difficultyText = u8"★★★";
+  third.latitude = 35.0f;
+  third.longitude = 104.0f;
   levels.push_back(third);
 
   return levels;

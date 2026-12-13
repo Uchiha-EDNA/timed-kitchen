@@ -1,4 +1,4 @@
-﻿#include "ui/PauseLayer.h"
+#include "ui/PauseLayer.h"
 
 #include <functional>
 #include <string>
@@ -70,6 +70,10 @@ bool PauseLayer::init() {
     auto* keyboard = EventListenerKeyboard::create();
     keyboard->onKeyPressed = [this](EventKeyboard::KeyCode code, Event*) {
         if (code == EventKeyboard::KeyCode::KEY_ESCAPE) {
+            // 已结算时 ESC 不响应，避免弹出暂停面板。
+            if (_controller != nullptr && !_controller->isPlaying() && !_paused) {
+                return;
+            }
             if (_paused) {
                 hidePausePanel();
             }
@@ -93,6 +97,10 @@ KitchenScene* PauseLayer::kitchenScene() const {
 
 void PauseLayer::showPausePanel() {
     if (_paused) {
+        return;
+    }
+    // 结算中（或尚未开局）不允许打开暂停面板。
+    if (_controller != nullptr && !_controller->isPlaying()) {
         return;
     }
     _paused = true;

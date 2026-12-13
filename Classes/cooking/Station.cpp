@@ -804,6 +804,7 @@ std::unique_ptr<CookingStation> makeStation(const StationDefinition &definition,
     return nullptr;
   }
 
+  //检查全部加工时间，以及烧焦警示时间的范围
   if (!validDuration(settings.cutSeconds) ||
       !validDuration(settings.cookSeconds) ||
       !validDuration(settings.washSeconds) ||
@@ -812,8 +813,11 @@ std::unique_ptr<CookingStation> makeStation(const StationDefinition &definition,
       !validDuration(settings.panCookSeconds) ||
       !validDuration(settings.deepFrySeconds) ||
       !validDuration(settings.beverageFillSeconds) ||
+      !validDuration(settings.beefCutSeconds) ||
+      !validDuration(settings.wokCookSeconds) ||
+      !validDuration(settings.herbalTeaFillSeconds) ||
       settings.burnWarningSeconds > settings.burnDelaySeconds) {
-    return nullptr;
+      return nullptr;
   }
 
   const IngredientId source = sourceIngredientFor(definition.kind);
@@ -859,14 +863,17 @@ std::unique_ptr<CookingStation> makeStation(const StationDefinition &definition,
     return std::unique_ptr<CookingStation>(
         new BeverageStation(definition, settings.beverageFillSeconds));
   case StationKind::beefCutArea:
-    return std::unique_ptr<CookingStation>(
-        new CutStation(definition, settings.cutSeconds, IngredientId::WokBeef));
+      return std::unique_ptr<CookingStation>(
+          new CutStation(definition, settings.beefCutSeconds,
+              IngredientId::WokBeef));
   case StationKind::wokArea:
-    return std::unique_ptr<CookingStation>(new WokStation(
-        definition, settings.panCookSeconds, settings.burnDelaySeconds));
+      return std::unique_ptr<CookingStation>(
+          new WokStation(definition, settings.wokCookSeconds,
+              settings.burnDelaySeconds));
   case StationKind::herbalTeaArea:
-    return std::unique_ptr<CookingStation>(new BeverageStation(
-        definition, settings.beverageFillSeconds, DrinkId::HerbalTea));
+      return std::unique_ptr<CookingStation>(
+          new BeverageStation(definition, settings.herbalTeaFillSeconds,
+              DrinkId::HerbalTea));
   case StationKind::porcelainCup:
     return std::unique_ptr<CookingStation>(
         new CupSourceStation(definition, CupStyle::Porcelain));

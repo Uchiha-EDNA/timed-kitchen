@@ -72,3 +72,5 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+# 保留地球三维模型。
+!Resources/ui/globe.obj

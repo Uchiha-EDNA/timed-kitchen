@@ -40,6 +40,7 @@ list(APPEND GAME_SOURCE
      Classes/scene/KitchenScene.cpp
      Classes/cooking/RecipeBook.cpp
      Classes/ui/MenuScene.cpp
+     Classes/ui/GlobeSelector.cpp
      Classes/ui/PauseLayer.cpp
      Classes/order/LevelConfig.cpp
      Classes/order/Order.cpp
@@ -62,6 +63,7 @@ list(APPEND GAME_HEADER
      Classes/common/KitchenBridge.h
      Classes/common/RecipeDefinitions.h # 菜谱函数在头文件内定义，不需要对应的 .cpp。
      Classes/ui/MenuScene.h
+     Classes/ui/GlobeSelector.h
      Classes/ui/PauseLayer.h
      Classes/order/LevelConfig.h
      Classes/order/Order.h
@@ -158,6 +160,7 @@ if(MSVC)
             Classes/world/KitchenLayout.cpp
             Classes/scene/KitchenScene.cpp
             Classes/ui/MenuScene.cpp
+            Classes/ui/GlobeSelector.cpp
             Classes/ui/PauseLayer.cpp
             Classes/order/LevelConfig.cpp
             Classes/order/Order.cpp

@@ -1,4 +1,4 @@
-﻿#include "order/OrdersHUD.h"
+#include "order/OrdersHUD.h"
 
 #include <algorithm>
 #include <vector>
@@ -139,7 +139,7 @@ OrdersHUD::CardWidgets OrdersHUD::createCard(const Order &order) {
   card.root = Node::create();
 
   auto *bg =
-      LayerColor::create(Color4B(28, 34, 48, 220), kCardWidth, kCardHeight);
+      LayerColor::create(Color4B(28, 34, 48, 140), kCardWidth, kCardHeight);
   bg->setPosition(Vec2(-kCardWidth * 0.5f, -kCardHeight * 0.5f));
   card.root->addChild(bg, 0);
 

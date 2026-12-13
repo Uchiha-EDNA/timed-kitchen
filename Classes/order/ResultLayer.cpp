@@ -1,4 +1,4 @@
-﻿#include "order/ResultLayer.h"
+#include "order/ResultLayer.h"
 
 #include <string>
 
@@ -32,6 +32,12 @@ namespace kitchen {
 
         auto* mask = LayerColor::create(Color4B(0, 0, 0, 205), size.width, size.height);
         addChild(mask, 0);
+
+        // 结算面板必须吞掉触摸，否则点击会穿透到下面的暂停按钮。
+        auto* blocker = EventListenerTouchOneByOne::create();
+        blocker->setSwallowTouches(true);
+        blocker->onTouchBegan = [](Touch*, Event*) { return true; };
+        _eventDispatcher->addEventListenerWithSceneGraphPriority(blocker, mask);
 
         int score = 0;
         int target = 0;

@@ -5,12 +5,20 @@
 #include "order/RoundController.h"
 #include "scene/KitchenScene.h"
 #include "ui/PauseLayer.h"
+#include "ui/GlobeSelector.h"
 #include <string>
+#include <algorithm>
 
 USING_NS_CC;
 
 namespace {
-const char *kFont = "Microsoft YaHei";
+    const char* kFont = "Microsoft YaHei";
+    // 菜单文字统一使用系统微软雅黑和深青绿色。
+    Label* makeUiLabel(const std::string& text, float fontSize) {
+        auto* label = Label::createWithSystemFont(text, kFont, fontSize);
+        label->setColor(Color3B(47, 80, 68));
+        return label;
+    }
 }
 
 Scene *MenuScene::createScene() {
@@ -40,71 +48,222 @@ void MenuScene::clearPage() {
 }
 
 void MenuScene::showStartPage() {
-  clearPage();
-  const Size size = Director::getInstance()->getVisibleSize();
+    clearPage();
 
-  auto title = Label::createWithSystemFont("限时餐厅", kFont, 72);
-  title->setPosition(Vec2(size.width * 0.5f, size.height * 0.68f));
-  _page->addChild(title);
+    const Size size = Director::getInstance()->getVisibleSize();
 
-  auto *singleItem = MenuItemLabel::create(
-      Label::createWithSystemFont(u8"单人游戏", kFont, 38), [this](Ref *) {
-        _mode = kitchen::PlayMode::SinglePlayer;
-        showLevelPage();
-      });
+    auto* cover = Sprite::create("ui/menu-cover.png");
+    if (cover) {
+        const auto imageSize = cover->getContentSize();
 
-  auto *coopItem = MenuItemLabel::create(
-      Label::createWithSystemFont(u8"双人合作", kFont, 38), [this](Ref *) {
-        _mode = kitchen::PlayMode::LocalCoop;
-        showLevelPage();
-      });
+        cover->setScale(std::max(
+            size.width / imageSize.width,
+            size.height / imageSize.height
+        ));
 
-  auto *menu = Menu::create(singleItem, coopItem, nullptr);
-  menu->alignItemsVerticallyWithPadding(12.0f);
-  menu->setPosition(Vec2(size.width * 0.5f, size.height * 0.41f));
-  _page->addChild(menu);
+        cover->setPosition(
+            size.width * 0.5f,
+            size.height * 0.5f
+        );
 
-  auto quitItem =
-      MenuItemLabel::create(Label::createWithSystemFont("退出", kFont, 24),
-                            [](Ref *) { Director::getInstance()->end(); });
-  auto quitMenu = Menu::create(quitItem, nullptr);
-  quitMenu->setPosition(Vec2(size.width * 0.5f, size.height * 0.20f));
-  _page->addChild(quitMenu);
+        _page->addChild(cover, -1);
+    }
+
+    // 封面图片已经包含游戏标题，这里只创建三个操作按钮。
+    auto* singleItem = MenuItemLabel::create(
+        makeUiLabel(u8"单人游戏", 36.0f),
+        [this](Ref*) {
+            _mode = kitchen::PlayMode::SinglePlayer;
+            showLevelPage();
+        }
+    );
+
+    auto* coopItem = MenuItemLabel::create(
+        makeUiLabel(u8"双人合作", 36.0f),
+        [this](Ref*) {
+            _mode = kitchen::PlayMode::LocalCoop;
+            showLevelPage();
+        }
+    );
+
+    auto* quitLabel = makeUiLabel(u8"退出", 28.0f);
+    quitLabel->setColor(Color3B(166, 99, 51));
+
+    auto* quitItem = MenuItemLabel::create(
+        quitLabel,
+        [](Ref*) {
+            Director::getInstance()->end();
+        }
+    );
+
+    auto* menu = Menu::create(
+        singleItem,
+        coopItem,
+        quitItem,
+        nullptr
+    );
+
+    menu->alignItemsVerticallyWithPadding(24.0f);
+
+    // 三个按钮统一放在封面左下方的留白区域。
+    menu->setPosition(
+        size.width * 0.19f,
+        size.height * 0.24f
+    );
+
+    _page->addChild(menu, 10);
 }
 
 void MenuScene::showLevelPage() {
   clearPage();
   const Size size = Director::getInstance()->getVisibleSize();
 
+  // 选关页使用与封面呼应的浅绿、奶油色背景。
+  auto* background = LayerGradient::create(
+      Color4B(215, 235, 222, 255),
+      Color4B(255, 243, 220, 255),
+      Vec2(0.0f, -1.0f)
+  );
+
+  background->setContentSize(size);
+  _page->addChild(background, -100);
+
   const char *titleText = _mode == kitchen::PlayMode::LocalCoop
                               ? u8"双人合作 · 选择关卡"
                               : u8"单人游戏 · 选择关卡";
-  auto *title = Label::createWithSystemFont(titleText, kFont, 52);
-  title->setPosition(Vec2(size.width * 0.5f, size.height * 0.78f));
-  _page->addChild(title);
+  auto* title = makeUiLabel(titleText, 48.0f);
 
-  Menu *menu = Menu::create();
-  menu->setPosition(Vec2(size.width * 0.5f, size.height * 0.50f));
-  const auto levels = kitchen::defaultLevels();
-  for (const auto &level : levels) {
-    std::string text = level.title;
-    if (level.stage.layout.empty())
-      text += "（地图待配置）";
-    else if (level.pool.empty())
-      text += "（练习）";
-    auto label = Label::createWithSystemFont(text, kFont, 32);
-    const int index = level.index;
-    auto item = MenuItemLabel::create(
-        label, [this, index](Ref *) { enterLevel(index); });
-    item->setEnabled(!level.stage.layout.empty());
-    menu->addChild(item);
+  title->setPosition(
+      size.width * 0.5f,
+      size.height * 0.925f
+  );
+
+  _page->addChild(title, 20);
+
+  auto* selector = GlobeSelector::create();
+
+  if (!selector) {
+      CCLOG("地球选关组件创建失败");
+      return;
   }
-  menu->alignItemsVerticallyWithPadding(18.f);
-  _page->addChild(menu);
+
+  _page->addChild(selector);
+
+  // 组件本身保持在原点，通过接口调整球体。
+  selector->setGlobeCenter(Vec2(450.0f, 490.0f));
+  selector->setGlobeRadius(300.0f);
+
+  auto* preview = Node::create();
+  preview->setPosition(Vec2(1110.0f, 490.0f));
+  _page->addChild(preview, 10);
+
+  selector->onPreview = [preview](int levelIndex) {
+      const auto* info =
+          GlobeSelector::getCountryInfo(levelIndex);
+
+      if (!info) {
+          return;
+      }
+
+      preview->stopAllActions();
+      preview->removeAllChildren();
+
+      auto* card = LayerColor::create(
+          Color4B(255, 250, 236, 245),
+          470.0f,
+          540.0f
+      );
+
+      card->setPosition(Vec2(-235.0f, -270.0f));
+      preview->addChild(card, -1);
+
+      auto* title = makeUiLabel(info->name, 38.0f);
+      title->setPosition(Vec2(0.0f, 185.0f));
+      preview->addChild(title);
+
+      auto* difficulty = Label::createWithSystemFont(
+          info->difficulty,
+          "Microsoft YaHei",
+          32.0f
+      );
+      difficulty->setColor(Color3B(222, 147, 53));
+      difficulty->setPosition(Vec2(0.0f, 130.0f));
+      preview->addChild(difficulty);
+
+      auto* image = Sprite::create(info->previewImage);
+
+      if (image) {
+          const auto imageSize = image->getContentSize();
+
+          const float scale = std::min(
+              390.0f / imageSize.width,
+              260.0f / imageSize.height
+          );
+
+          image->setScale(scale);
+          image->setPosition(Vec2(0.0f, -35.0f));
+          preview->addChild(image);
+      }
+
+      const char* subtitle = u8"新手教学 · 从第一道寿司开始";
+
+      if (levelIndex == 1) {
+          subtitle = u8"老美快餐！！！";
+      }
+      else if (levelIndex == 2) {
+          subtitle = u8"Chinese food！！！";
+      }
+
+      auto* hint = makeUiLabel(subtitle, 24.0f);
+      hint->setColor(Color3B(150, 94, 48));
+      hint->setPosition(Vec2(0.0f, -210.0f));
+      preview->addChild(hint);
+
+      preview->setScale(0.92f);
+      preview->runAction(
+          EaseBackOut::create(
+              ScaleTo::create(0.20f, 1.0f)
+          )
+      );
+      };
+
+  selector->onChosen = [this](int levelIndex) {
+      enterLevel(levelIndex);
+      };
+
+  // 打开选关页时，把日本转到正面并显示预览。
+  selector->focusCountry(0);
+
+  // 快捷入口只负责定位国家，点击地球上的图标后进入关卡。
+  auto* countryMenu = Menu::create();
+  countryMenu->setPosition(Vec2(size.width * 0.5f, 120.0f));
+
+  for (int levelIndex = 0; levelIndex < 3; ++levelIndex) {
+      const auto* info = GlobeSelector::getCountryInfo(levelIndex);
+      if (!info) {
+          continue;
+      }
+
+      auto* label = makeUiLabel(info->name, 32.0f);
+      auto* item = MenuItemLabel::create(
+          label,
+          [selector, levelIndex](Ref*) {
+              selector->focusCountry(levelIndex);
+          }
+      );
+      countryMenu->addChild(item);
+  }
+
+  countryMenu->alignItemsHorizontallyWithPadding(70.0f);
+  _page->addChild(countryMenu, 10);
 
   auto backItem =
-      MenuItemLabel::create(Label::createWithSystemFont("返回", kFont, 22),
-                            [this](Ref *) { showStartPage(); });
+      MenuItemLabel::create(
+          makeUiLabel(u8"返回", 24.0f),
+          [this](Ref*) {
+              showStartPage();
+          }
+      );
   auto backMenu = Menu::create(backItem, nullptr);
   backMenu->setPosition(Vec2(80.f, 40.f));
   _page->addChild(backMenu);
