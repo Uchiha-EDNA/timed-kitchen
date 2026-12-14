@@ -73,6 +73,10 @@
         {
           "interaction": [ 432, 637 ],
           "facing": [ 0, -1 ]
+        },
+        {
+          "interaction": [ 438, 415 ],
+          "facing": [ 0, 1 ]
         }
       ]
     },
@@ -107,6 +111,10 @@
         {
           "interaction": [ 1080, 479 ],
           "facing": [ -1, 0 ]
+        },
+        {
+          "interaction": [ 976, 415 ],
+          "facing": [ 0, 1 ]
         }
       ]
     },

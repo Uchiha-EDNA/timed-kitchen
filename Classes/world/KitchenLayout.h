@@ -49,13 +49,16 @@ public:
   bool parse(const std::string &json, std::string &error);
   bool canStand(Point position, float radius) const;
   Point move(Point position, Point direction, float speed, float dt,
-             float radius) const;
+             float radius, const Point *otherPlayer = nullptr)
+      const; // otherPlayer为另一位玩家的位置，默认为单人模式
   int findStation(Point position, Point facing, float range,
                   Point *selectedInteraction = nullptr) const;
 
   float width = 0; // 地图原始的尺寸
   float height = 0;
+  // 以下数值单位均为数值像素点
   float playerRadius = 18;       // 玩家脚底产生碰撞的圆半径
+  float playerBodyRadius = 38;   // 两名厨师之间的碰撞半径
   float playerSpeed = 320;       // 移动速度，/个地图单位
   Point spawn;                   // 玩家出生点
   std::vector<Point> floor;      // 可行走区域的多边形顶点

@@ -53,6 +53,10 @@ private:
   bool initForStage(const kitchen::KitchenStage &stage, kitchen::PlayMode mode);
   void onKeyPressed(cocos2d::EventKeyboard::KeyCode key);
   void refreshTarget(std::size_t playerIndex);
+  // 根据两位玩家脚底的位置更新绘制层级。
+  void
+  refreshPlayerDepth(); // 人物脚底的Y坐标越小，人物越靠近玩家的视角，绘制的层级越高
+
   void refreshDebug();
   void interact(std::size_t playerIndex, kitchen::InteractionAction action);
   void setPlayerHint(std::size_t playerIndex, const std::string &message);

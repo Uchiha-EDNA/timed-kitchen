@@ -248,15 +248,45 @@ void KitchenScene::update(float dt) {
       continue;
 
     node->setFacing(direction);
-    const auto next =
-        _layout.move(pointOf(node->getPosition()), pointOf(direction),
-                     _layout.playerSpeed, dt, _layout.playerRadius);
+    // 根据当前玩家的下标找到另一位玩家。
+    const auto *other = _players[1 - i].node;
+
+    // 获取另一位玩家的脚底位置。
+    const auto otherFeet =
+        other ? pointOf(other->getPosition()) : kitchen::Point{};
+
+    // 将另一位玩家的位置传入移动碰撞检测。
+    const auto next = _layout.move(
+        pointOf(node->getPosition()), pointOf(direction), _layout.playerSpeed,
+        dt, _layout.playerRadius, other ? &otherFeet : nullptr);
     node->setPosition(vectorOf(next));
     refreshTarget(i);
     updatedPosition = true;
   }
-  if (updatedPosition)
+  if (updatedPosition) {
+    // 两位玩家移动结束后重新判断前后关系
+    refreshPlayerDepth();
+    // 更新调试辅助线
     refreshDebug();
+  }
+}
+// 根据玩家脚底的纵坐标决定人物遮挡关系。
+void KitchenScene::refreshPlayerDepth() {
+
+  // 分别取得两位玩家。
+  auto *first = _players[0].node;
+  auto *second = _players[1].node;
+
+  // 单人模式下直接返回。
+  if (!first || !second)
+    return;
+
+  // 游戏坐标中，脚底越靠下，Y 坐标越小。
+  const bool firstInFront = first->getPositionY() <= second->getPositionY();
+
+  // 靠前的人物使用第6层，靠后的人物使用第5层。
+  first->setLocalZOrder(firstInFront ? 6 : 5);
+  second->setLocalZOrder(firstInFront ? 5 : 6);
 }
 
 void KitchenScene::setPlayerHint(std::size_t playerIndex,
@@ -301,10 +331,11 @@ void KitchenScene::refreshDebug() {
     return;
   std::vector<Vec2> vertices;
   /*
-    绿色	    可行走地板边界
-    红色	    障碍物矩形
-    蓝色	    所有工位轮廓及交互点
-    白色圆圈	玩家脚底碰撞范围*/
+| 绿色线       | 地板可行走边界 |
+| 红色线       | 柜台障碍物 |
+| 蓝色线及点   | 工位轮廓、主交互点和额外交互点 |
+| 白色圆圈     | 玩家与地图的碰撞范围 |
+| 橙色圆圈     | 玩家与玩家的碰撞范围 |*/
   for (const auto &point : _layout.floor)
     vertices.push_back(vectorOf(point));
   _debug->drawPoly(vertices.data(), static_cast<unsigned int>(vertices.size()),
@@ -315,11 +346,25 @@ void KitchenScene::refreshDebug() {
     drawStationOutline(_debug, station, Color4F(0.2f, 0.75f, 1, 0.8f));
     _debug->drawDot(vectorOf(station.interaction), 5,
                     Color4F(0.2f, 0.75f, 1, 1));
+    // 显示工位的所有额外交互点。
+    for (const auto &approach : station.extraApproaches) {
+      _debug->drawDot(vectorOf(approach.interaction), 5,
+                      Color4F(0.2f, 0.75f, 1, 1));
+    }
   }
+  //=========增加碰撞范围的显示======
   for (const auto &player : _players) {
-    if (player.node)
-      _debug->drawCircle(player.node->getPosition(), _layout.playerRadius, 0,
-                         32, false, Color4F(1, 1, 1, 1));
+    if (!player.node)
+      continue;
+    // 白色圆圈表示人物与地图之间的碰撞范围
+    _debug->drawCircle(player.node->getPosition(), _layout.playerRadius, 0, 32,
+                       false, Color4F(1, 1, 1, 1));
+
+    // 橙色圆圈表示两个玩家之间的碰撞范围
+    if (_players[1].node) {
+      _debug->drawCircle(player.node->getPosition(), _layout.playerBodyRadius,
+                         0, 32, false, Color4F(1, 0.55f, 0.1f, 1));
+    }
   }
 }
 
@@ -338,11 +383,12 @@ void KitchenScene::interact(std::size_t playerIndex,
   CCLOG("Station interaction: %s (%s)", station.id.c_str(),
         station.kind.c_str());
   if (!_interactionHandler) {
-    setPlayerHint(playerIndex,
-                  u8"已定位「" + station.label +
-                      u8"」；尚未接入 B 的加工系统。"); // 没有 B
-                                                        // 的交互回调时，显示“尚未接入
-                                                        // B 的加工系统”
+    setPlayerHint(
+        playerIndex,
+        u8"已定位「" + station.label +
+            u8"」；尚未接入 B 的加工系统。"); // 没有 B
+                                              // 的交互回调时，显示“尚未接入
+                                              // B 的加工系统”
     return;
   }
   if (!_frameProvider) { // 没有 C 的时间提供器时，显示“尚未连接 C 的游戏时间“
@@ -402,7 +448,8 @@ void KitchenScene::resetPlayer() {
     player.selected = -2; // 即使两人都没选中，也会更新当前提示。
     refreshTarget(i);
   }
-  refreshDebug(); // 刷新高亮和辅助线
+  refreshPlayerDepth(); // 玩家归位时调整图层的上下层级关系
+  refreshDebug();       // 刷新高亮和辅助线
 }
 
 // 设置 _paused，并清空当前按键：不会自动暂停 B 的锅、C 的订单或分数系统

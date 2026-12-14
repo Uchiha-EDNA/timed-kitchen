@@ -296,7 +296,8 @@ move 函数
 */
 // 计算一次移动后合法的位置
 Point KitchenLayout::move(Point position, Point direction, float speed,
-                          float dt, float radius) const {
+                          float dt, float radius,
+                          const Point *otherPlayer) const {
   const float length =
       std::sqrt(direction.x * direction.x + direction.y * direction.y);
   if (!std::isfinite(length) || length < 0.001f || !std::isfinite(dt) ||
@@ -316,6 +317,16 @@ Point KitchenLayout::move(Point position, Point direction, float speed,
       std::ceil(distance / maxStep)); // 把较长的移动拆成多个小步
   const float dx = direction.x * distance / steps;
   const float dy = direction.y * distance / steps;
+  // 两名玩家脚底中心之间允许的最小距离。
+  const float separation = 2.0f * playerBodyRadius;
+
+  // 判断玩家能否移动到候选位置。
+  const auto canStep =
+      [&](Point candidate) { // candidate为两个玩家准备移动到的位置
+        return canStand(candidate, radius) &&
+               (!otherPlayer || squaredDistance(candidate, *otherPlayer) >=
+                                    separation * separation);
+      };
   // 地板内侧方向计算
   float area = 0; // floor 保存地板边界的顶点
   for (size_t i = 0; i < floor.size();
@@ -331,7 +342,7 @@ Point KitchenLayout::move(Point position, Point direction, float speed,
                        position.y + dy); // 先计算这一步原本想走的位置
 
     // 完整位移能够通过碰撞检查时，直接移动
-    if (canStand(wanted, radius)) {
+    if (canStep(wanted)) {
       position = wanted;
       continue;
     }
@@ -344,12 +355,36 @@ Point KitchenLayout::move(Point position, Point direction, float speed,
       const float progress =
           (candidate.x - position.x) * dx + (candidate.y - position.y) * dy;
 
-      // 只记录前进量更大、并且没有发生碰撞的位置。
-      if (progress > bestProgress + 0.000001f && canStand(candidate, radius)) {
+      // 只记录前进量更大、并且没有发生碰撞的位置
+      if (progress > bestProgress + 0.000001f && canStep(candidate)) {
         best = candidate;
         bestProgress = progress;
       }
     };
+    // 斜着撞到队友时，允许沿着碰撞圆的边缘移动
+    if (otherPlayer &&
+        squaredDistance(wanted, *otherPlayer) < separation * separation) {
+
+      // 计算从队友指向当前玩家的向量
+      const float rx = position.x - otherPlayer->x;
+      const float ry = position.y - otherPlayer->y;
+
+      // 两名玩家当前的实际距离
+      const float gap = std::hypot(rx, ry);
+
+      if (gap > 0.001f) {
+
+        // 计算碰撞圆的单位切线方向。
+        const float tx = -ry / gap;
+        const float ty = rx / gap;
+
+        // 保留沿切线方向的移动量。
+        const float along = dx * tx + dy * ty;
+
+        // 将绕行位置交给原有候选位置判断。
+        consider(Point(position.x + tx * along, position.y + ty * along));
+      }
+    }
     // 遍历每一条地板边，寻找挡住本次移动的边界。
     for (size_t i = 0; i < floor.size(); ++i) {
       // 一条边的两个端点
