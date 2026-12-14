@@ -58,7 +58,7 @@ public:
   float height = 0;
   // 以下数值单位均为数值像素点
   float playerRadius = 18;       // 玩家脚底产生碰撞的圆半径
-  float playerBodyRadius = 38;   // 两名厨师之间的碰撞半径
+  float playerBodyRadius = 10;   // 两名厨师之间的碰撞半径
   float playerSpeed = 320;       // 移动速度，/个地图单位
   Point spawn;                   // 玩家出生点
   std::vector<Point> floor;      // 可行走区域的多边形顶点
