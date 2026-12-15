@@ -1,4 +1,4 @@
-#include "order/OrdersHUD.h"
+﻿#include "order/OrdersHUD.h"
 
 #include <algorithm>
 #include <vector>
@@ -27,8 +27,8 @@ bool OrdersHUD::init() {
   const Size size = Director::getInstance()->getVisibleSize();
 
   _scoreLabel = Label::createWithSystemFont("分数 0", kFont, 22);
-  _scoreLabel->setAnchorPoint(Vec2(0.0f, 1.0f));
-  _scoreLabel->setPosition(Vec2(20.0f, size.height - 20.0f));
+  _scoreLabel->setAnchorPoint(Vec2(1.0f, 1.0f));                 // 右对齐
+  _scoreLabel->setPosition(Vec2(size.width - 130.0f, size.height - 10.0f));
   addChild(_scoreLabel, 10);
 
   _timeLabel = Label::createWithSystemFont("剩余 0 s", kFont, 22);
@@ -53,9 +53,8 @@ void OrdersHUD::bind(RoundController *controller) {
 
   const bool practice = _controller->level().pool.empty();
   const Size size = Director::getInstance()->getVisibleSize();
-  _scoreLabel->setAnchorPoint(Vec2(practice ? 1.0f : 0.0f, 1.0f));
-  _scoreLabel->setPosition(
-      Vec2(practice ? size.width - 120.0f : 20.0f, size.height - 20.0f));
+  _scoreLabel->setAnchorPoint(Vec2(1.0f, 1.0f));
+  _scoreLabel->setPosition(Vec2(size.width - 130.0f, size.height - 10.0f));
   _timeLabel->setVisible(!practice);
   updateStatus();
 
