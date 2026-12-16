@@ -31,12 +31,7 @@ public:
   void setStationInteractionHandler(kitchen::InteractionHandler handler);
   void setGameFrameProvider(kitchen::GameFrameProvider provider);
 
-  void setCleanPlateCountProvider(std::function<int()> provider);
-  // 读取工位物品的接口
-  using StationItemProvider = std::function<kitchen::Item(const std::string &)>;
-  void setStationItemProvider(StationItemProvider provider);
-
-  // 由后台提供工位状态查询函数，以及红条持续时间。
+  // 同一份后台快照提供工位物品、盘数和加工进度。
   void setStationSnapshotProvider(
       kitchen::CookingProgressView::SnapshotProvider provider,
       double burnWarningSeconds);
@@ -70,8 +65,6 @@ private:
   double _burnWarningSeconds = 5.0;
 
   PlateStackView _plateView;
-  std::function<int()> _cleanPlateCountProvider;
-  StationItemProvider _stationItemProvider;
 
   kitchen::KitchenLayout _layout; // 当前地图数据
   struct LocalPlayer {

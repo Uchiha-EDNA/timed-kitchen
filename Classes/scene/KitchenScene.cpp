@@ -116,8 +116,7 @@ bool KitchenScene::initForStage(const kitchen::KitchenStage &stage,
 
   auto *secondAnchor =
       _players[1].node ? _players[1].node->getHeldItemAnchor() : nullptr;
-  _plateView.mount(_world, _players[0].node->getHeldItemAnchor(), _layout,
-                   secondAnchor);
+  _plateView.mount(_world, _players[0].node->getHeldItemAnchor(), secondAnchor);
 
   _debug = DrawNode::create(); // 辅助线
   _world->addChild(_debug, 10);
@@ -410,23 +409,16 @@ void KitchenScene::interact(std::size_t playerIndex,
     - “玩家真正拿着的那个物品”。
     一起交给 B。
   */
-  if (request.action == kitchen::InteractionAction::PickOrPlace &&
-      player.node->heldItem().kind == kitchen::ItemKind::Empty &&
-      _plateView.isEmptySource(request.stationId)) {
-    setPlayerHint(playerIndex, u8"这摞盘子已取完。");
-    return;
-  }
   const auto result = _interactionHandler(request, player.node->heldItem());
-  // 只刷新操作者的手持图层，两人仍共用同一个盘堆库存。
-  if (result.success && _cleanPlateCountProvider) {
-    _plateView.sync(_cleanPlateCountProvider(), request.stationId,
-                    player.node->heldItem(), playerIndex);
-  }
-  // 出餐成功后读取出餐口的脏盘
-  const bool showsStationPlate =
-      station.kind == "emptyArea" || station.kind == "servingArea";
-  if (result.success && showsStationPlate && _stationItemProvider) {
-    _plateView.syncCounterPlate(station, _stationItemProvider(station.id));
+  // 后台决定能否取放。成功后只更新操作人和被操作的工位。
+  if (result.success && action == kitchen::InteractionAction::PickOrPlace) {
+    _plateView.refreshHeldVisual(playerIndex, player.node->heldItem());
+    if (_stationSnapshotProvider &&
+        (station.kind == "emptyArea" || station.kind == "servingArea" ||
+         station.kind == "plate")) {
+      _plateView.syncCounterPlate(station,
+                                  _stationSnapshotProvider(station.id));
+    }
   }
   setPlayerHint(playerIndex,
                 result.message.empty()
@@ -465,7 +457,14 @@ void KitchenScene::resetRoundView() {
       player.node->clearHeldItem();
   }
 
-  _plateView.reset(_cleanPlateCountProvider ? _cleanPlateCountProvider() : 0);
+  _plateView.reset();
+  if (_stationSnapshotProvider) {
+    for (const auto &station : _layout.stations) {
+      if (station.kind == "plate")
+        _plateView.syncCounterPlate(station,
+                                    _stationSnapshotProvider(station.id));
+    }
+  }
 
   resetPlayer();
   // 后台重置完成后，清除上一局留下的进度条和图标。
@@ -478,15 +477,6 @@ void KitchenScene::setStationInteractionHandler(
   _interactionHandler = std::move(handler);
 } // 保存回调，并没有立即执行它
 // 以后玩家按 E/F，才会在 interact() 中调用
-
-void KitchenScene::setCleanPlateCountProvider(std::function<int()> provider) {
-  _cleanPlateCountProvider = std::move(provider);
-}
-
-// 刷新台面
-void KitchenScene::setStationItemProvider(StationItemProvider provider) {
-  _stationItemProvider = std::move(provider);
-}
 
 // 保存 C 提供的时间读取函数
 void KitchenScene::setGameFrameProvider(kitchen::GameFrameProvider provider) {

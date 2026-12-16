@@ -46,6 +46,7 @@ USING_NS_CC;
 
 static cocos2d::Size designResolutionSize =
     cocos2d::Size(1440, 960); // 游戏设计的分辨率（满足3:2）
+// cocos-2dx默认的资源缩放参考数据
 static cocos2d::Size smallResolutionSize =
     cocos2d::Size(480, 320); // 小尺寸资源缩放参考
 static cocos2d::Size mediumResolutionSize =

@@ -28,10 +28,7 @@ bool BackendHost::init(::KitchenScene *scene,
   _system.reset(new kitchen::KitchenSystem());
 
   if (_scene != nullptr) {
-    // 向场景提供当前共用的干净餐盘库存。
-    _scene->setCleanPlateCountProvider(
-        [this]() { return _system ? _system->cleanPlateCount() : 0; });
-    // 向场景提供工位状态，供进度条和完成、烧焦图标读取。
+    // 用同一个查询接口读取工位上的盘堆、物品和加工进度。
     _scene->setStationSnapshotProvider(
         [this](const std::string &stationId) -> kitchen::StationSnapshot {
           if (!_system) {
@@ -41,10 +38,6 @@ bool BackendHost::init(::KitchenScene *scene,
           return _system->snapshot(stationId);
         },
         _system->settings().burnWarningSeconds);
-    // 接入B的查询函数，读取该工位上实际存放的物品
-    _scene->setStationItemProvider([this](const std::string &stationId) {
-      return _system ? _system->snapshot(stationId).item : kitchen::Item{};
-    });
     // 场景把操作者的请求和持物交给加工系统。
     _scene->setStationInteractionHandler(
         [this](const kitchen::InteractionRequest &request,

@@ -53,6 +53,47 @@ bool isRawRice(const Item &item) {
          item.ingredient.state == IngredientState::Raw;
 }
 
+// 空盘指没有食物的盘子，干净和脏的都可以形成各自的盘堆。
+bool isEmptyPlate(const Item &item) {
+  return item.kind == ItemKind::Plate && item.contents.empty();
+}
+
+// 只供普通台面和取盘台使用，出餐口和水槽仍然一次处理一只盘子。
+ActionResult stackPlate(StationSnapshot &state, Item &hand) {
+  if (!isEmptyPlate(hand))
+    return fail(Failure::WrongItem, u8"这里只能叠放没有食物的餐盘");
+
+  if (state.item.kind == ItemKind::Empty) {
+    state.item = std::move(hand);
+    state.extraPlates = 0;
+  } else {
+    if (!isEmptyPlate(state.item))
+      return fail(Failure::Occupied, u8"请先取走台面上的物品");
+    if (state.item.dirtyPlate != hand.dirtyPlate)
+      return fail(Failure::WrongItem, u8"干净盘和脏盘不能混放");
+    if (state.plateCount() >= kTotalPlateCount)
+      return fail(Failure::Occupied, u8"这摞盘子已经满了");
+    ++state.extraPlates;
+  }
+  hand = Item{};
+  return succeed(state.item.dirtyPlate ? u8"已放下脏盘" : u8"已放下干净空盘");
+}
+
+// 额外盘数只保存在工位上，交给玩家的始终是单只盘子。
+ActionResult takePlate(StationSnapshot &state, Item &hand) {
+  if (state.plateCount() == 0)
+    return fail(Failure::NotReady, u8"这摞盘子已取完");
+  if (state.extraPlates > 0) {
+    hand = state.item;
+    --state.extraPlates;
+  } else {
+    hand = std::move(state.item);
+    state = StationSnapshot{};
+  }
+  return succeed(hand.dirtyPlate ? u8"已取走一只脏盘，请到水槽清洗"
+                                 : u8"已取走一只餐盘");
+}
+
 IngredientId sourceIngredientFor(StationKind kind) {
   switch (kind) {
   case StationKind::salmonArea:
@@ -127,50 +168,19 @@ ActionResult IngredientSourceStation::pickOrPlace(Item &heldItem) {
   return succeed(message);
 }
 
-//==================== 餐盘供应点(归还或者取出一个盘子)
-//================================
+// 取盘台初始只有干净盘，取空后可改放脏盘。
+void PlateSourceStation::reset() {
+  CookingStation::reset();
+  if (initialPlateCount_ > 0) {
+    state_.item.kind = ItemKind::Plate;
+    state_.extraPlates = initialPlateCount_ - 1;
+  }
+}
+
 ActionResult PlateSourceStation::pickOrPlace(Item &heldItem) {
-  if (cleanPlateCount_ < 0 || cleanPlateCount_ > kTotalPlateCount) {
-    return fail(Failure::BackendUnavailable, "餐盘库存状态异常");
-  }
-
-  // 空手时，从两个取盘口共用的库存中领取一个盘子
-  if (heldItem.kind == ItemKind::Empty) {
-    if (cleanPlateCount_ == 0) {
-      return fail(Failure::NotReady, "没有干净餐盘，请先回收并清洗");
-    }
-
-    Item plate;
-    plate.kind = ItemKind::Plate;
-    plate.dirtyPlate = false;
-
-    heldItem = std::move(plate);
-    --cleanPlateCount_;
-
-    return succeed("已取得一个干净餐盘");
-  }
-
-  // 干净空盘可以归还任一取盘口，重新进入共用库存
-  if (heldItem.kind != ItemKind::Plate) {
-    return fail(Failure::WrongItem, "这里只能领取或归还餐盘");
-  }
-
-  if (heldItem.dirtyPlate) {
-    return fail(Failure::WrongItem, "脏盘需要先到水槽清洗");
-  }
-
-  if (!heldItem.contents.empty()) {
-    return fail(Failure::WrongItem, "请先交付或清空盘内食物，再归还餐盘");
-  }
-
-  if (cleanPlateCount_ >= kTotalPlateCount) {
-    return fail(Failure::Occupied, "餐盘库存已满");
-  }
-
-  ++cleanPlateCount_;
-  heldItem = Item{};
-
-  return succeed("已归还干净餐盘");
+  if (heldItem.kind == ItemKind::Empty)
+    return takePlate(state_, heldItem);
+  return stackPlate(state_, heldItem);
 }
 
 //==================== 普通台面与装盘 ========================
@@ -194,13 +204,33 @@ ActionResult CounterStation::pickOrPlace(Item &heldItem) {
   }
 
   if (heldItem.kind == ItemKind::Empty) {
+    if (state_.item.kind == ItemKind::Plate)
+      return takePlate(state_, heldItem);
     heldItem = std::move(state_.item);
     state_ = StationSnapshot{};
     return succeed(u8"已取走台面上的物品");
   }
 
+  if (state_.item.kind == ItemKind::Plate && heldItem.kind == ItemKind::Plate)
+    return stackPlate(state_, heldItem);
+
+  // 桌上是散装食材，手里是盘子。校验通过后把装好的盘子留在桌上。
+  if (state_.item.kind == ItemKind::Ingredient &&
+      heldItem.kind == ItemKind::Plate) {
+    const auto checked =
+        recipes_.canAddToPlate(heldItem, state_.item.ingredient);
+    if (!checked.success)
+      return checked;
+    heldItem.contents.push_back(state_.item.ingredient);
+    state_.item = std::move(heldItem);
+    heldItem = Item{};
+    return succeed(u8"桌上的食材已装盘");
+  }
+
   if (state_.item.kind == ItemKind::Plate &&
       heldItem.kind == ItemKind::Ingredient) {
+    if (state_.extraPlates > 0)
+      return fail(Failure::WrongItem, u8"请取出单只干净盘再装盘");
     const ActionResult checked =
         recipes_.canAddToPlate(state_.item, heldItem.ingredient);
     if (!checked.success) {
@@ -797,14 +827,14 @@ ActionResult ServingStation::pickOrPlace(Item &heldItem) {
 std::unique_ptr<CookingStation> makeStation(const StationDefinition &definition,
                                             const RecipeBook &recipes,
                                             SubmitDishHandler &submitHandler,
-                                            int &cleanPlateCount,
+                                            int initialPlateCount,
                                             const CookingSettings &settings) {
-  if (definition.id.empty() || cleanPlateCount < 0 ||
-      cleanPlateCount > kTotalPlateCount) {
+  if (definition.id.empty() || initialPlateCount < 0 ||
+      initialPlateCount > kTotalPlateCount) {
     return nullptr;
   }
 
-  //检查全部加工时间，以及烧焦警示时间的范围
+  // 检查全部加工时间，以及烧焦警示时间的范围
   if (!validDuration(settings.cutSeconds) ||
       !validDuration(settings.cookSeconds) ||
       !validDuration(settings.washSeconds) ||
@@ -817,7 +847,7 @@ std::unique_ptr<CookingStation> makeStation(const StationDefinition &definition,
       !validDuration(settings.wokCookSeconds) ||
       !validDuration(settings.herbalTeaFillSeconds) ||
       settings.burnWarningSeconds > settings.burnDelaySeconds) {
-      return nullptr;
+    return nullptr;
   }
 
   const IngredientId source = sourceIngredientFor(definition.kind);
@@ -847,7 +877,7 @@ std::unique_ptr<CookingStation> makeStation(const StationDefinition &definition,
         new CutStation(definition, settings.cutSeconds));
   case StationKind::plate:
     return std::unique_ptr<CookingStation>(
-        new PlateSourceStation(definition, cleanPlateCount));
+        new PlateSourceStation(definition, initialPlateCount));
   case StationKind::potArea:
     return std::unique_ptr<CookingStation>(new PotStation(
         definition, settings.cookSeconds, settings.burnDelaySeconds));
@@ -863,17 +893,14 @@ std::unique_ptr<CookingStation> makeStation(const StationDefinition &definition,
     return std::unique_ptr<CookingStation>(
         new BeverageStation(definition, settings.beverageFillSeconds));
   case StationKind::beefCutArea:
-      return std::unique_ptr<CookingStation>(
-          new CutStation(definition, settings.beefCutSeconds,
-              IngredientId::WokBeef));
+    return std::unique_ptr<CookingStation>(new CutStation(
+        definition, settings.beefCutSeconds, IngredientId::WokBeef));
   case StationKind::wokArea:
-      return std::unique_ptr<CookingStation>(
-          new WokStation(definition, settings.wokCookSeconds,
-              settings.burnDelaySeconds));
+    return std::unique_ptr<CookingStation>(new WokStation(
+        definition, settings.wokCookSeconds, settings.burnDelaySeconds));
   case StationKind::herbalTeaArea:
-      return std::unique_ptr<CookingStation>(
-          new BeverageStation(definition, settings.herbalTeaFillSeconds,
-              DrinkId::HerbalTea));
+    return std::unique_ptr<CookingStation>(new BeverageStation(
+        definition, settings.herbalTeaFillSeconds, DrinkId::HerbalTea));
   case StationKind::porcelainCup:
     return std::unique_ptr<CookingStation>(
         new CupSourceStation(definition, CupStyle::Porcelain));

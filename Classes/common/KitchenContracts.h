@@ -46,8 +46,8 @@ struct Item {
   ItemKind kind = ItemKind::Empty; // 判断当前面对空位/单份食材/餐盘
   Ingredient ingredient;           // 仅当 kind 为 Ingredient 时使用。
   std::vector<Ingredient>
-      contents;            // 仅当 kind 为 Plate 时使用，记录盘内各份食材
-  bool dirtyPlate = false; // 仅餐盘使用，true 为脏盘，false 为干净盘。
+      contents;                  // 仅当 kind 为 Plate 时使用，记录盘内各份食材
+  bool dirtyPlate = false;       // 仅餐盘使用，true 为脏盘，false 为干净盘。
   DrinkId drink = DrinkId::None; // 仅当 kind 为 Cup 时使用,None 表示空杯，Cola
                                  // 表示已经接满可乐
   CupStyle cupStyle = CupStyle::Glass; // 仅餐杯使用
@@ -171,6 +171,12 @@ struct StationSnapshot {
   ProcessingPhase phase = ProcessingPhase::Idle; // 当前加工阶段。
   float progress = 0; // 加工进度，进度范围为 0～1，例如 0.5 表示完成一半。
   double secondsUntilBurnt = 0; // 到烧焦还剩多少游戏秒
+
+  // item 代表最上面的一只盘子。下面只允许叠放同样清洁状态的空盘。
+  int extraPlates = 0;
+  int plateCount() const {
+    return item.kind == ItemKind::Plate ? 1 + extraPlates : 0;
+  }
 };
 
 // C 提供订单提交回调：接受一道已识别的菜品，并且只结算一次订单与分数。

@@ -1,5 +1,6 @@
 ﻿#include "cooking/KitchenSystem.h"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 #include <utility>
@@ -44,29 +45,29 @@ private:
 } // namespace
 
 //==================== 创建加工系统 ========================
-KitchenSystem::KitchenSystem(const CookingSettings& settings)
+KitchenSystem::KitchenSystem(const CookingSettings &settings)
     : settings_(settings) {
-    //检查全部时长，防止无效数值造成错误进度或无法完成加工
-    if (!validDuration(settings_.cutSeconds) ||
-        !validDuration(settings_.cookSeconds) ||
-        !validDuration(settings_.washSeconds) ||
-        !validDuration(settings_.burnDelaySeconds) ||
-        !validDuration(settings_.burnWarningSeconds) ||
-        !validDuration(settings_.panCookSeconds) ||
-        !validDuration(settings_.deepFrySeconds) ||
-        !validDuration(settings_.beverageFillSeconds) ||
-        !validDuration(settings_.beefCutSeconds) ||
-        !validDuration(settings_.wokCookSeconds) ||
-        !validDuration(settings_.herbalTeaFillSeconds)) {
-        throw std::invalid_argument(
-            u8"所有加工时间、烧焦等待时间和红条持续时间都必须是有限正数");
-    }
+  // 检查全部时长，防止无效数值造成错误进度或无法完成加工
+  if (!validDuration(settings_.cutSeconds) ||
+      !validDuration(settings_.cookSeconds) ||
+      !validDuration(settings_.washSeconds) ||
+      !validDuration(settings_.burnDelaySeconds) ||
+      !validDuration(settings_.burnWarningSeconds) ||
+      !validDuration(settings_.panCookSeconds) ||
+      !validDuration(settings_.deepFrySeconds) ||
+      !validDuration(settings_.beverageFillSeconds) ||
+      !validDuration(settings_.beefCutSeconds) ||
+      !validDuration(settings_.wokCookSeconds) ||
+      !validDuration(settings_.herbalTeaFillSeconds)) {
+    throw std::invalid_argument(
+        u8"所有加工时间、烧焦等待时间和红条持续时间都必须是有限正数");
+  }
 
-    //红条属于做熟后的等待阶段，不能长于整个烧焦等待时间
-    if (settings_.burnWarningSeconds > settings_.burnDelaySeconds) {
-        throw std::invalid_argument(
-            u8"红色警示时间不能超过做熟后到烧焦的总等待时间");
-    }
+  // 红条属于做熟后的等待阶段，不能长于整个烧焦等待时间
+  if (settings_.burnWarningSeconds > settings_.burnDelaySeconds) {
+    throw std::invalid_argument(
+        u8"红色警示时间不能超过做熟后到烧焦的总等待时间");
+  }
 }
 
 //==================== E、F 交互 ===============================
@@ -194,6 +195,18 @@ StationSnapshot KitchenSystem::snapshot(const std::string &stationId) const {
   return found->second->snapshot();
 }
 
+int KitchenSystem::cleanPlateCount() const {
+  int total = 0;
+  for (const auto &entry : stations_) {
+    if (entry.second->definition().kind != StationKind::plate)
+      continue;
+    const auto stack = entry.second->snapshot();
+    if (!stack.item.dirtyPlate)
+      total += stack.plateCount();
+  }
+  return total;
+}
+
 DishResult KitchenSystem::inspectDish(const Item &item) const {
   // 统一交给菜谱系统识别：餐盘检查食材组合，杯子检查饮料
   // 本函数只查询，不消耗物品、不修改工位，也不调用订单提交回调
@@ -221,6 +234,11 @@ void KitchenSystem::reset(const std::vector<StationDefinition> &definitions,
   StationMap rebuilt;
   rebuilt.reserve(definitions.size());
 
+  // 只在开局和重开时分盘。之后取走、放回都只改变被操作的工位。
+  const int sources = static_cast<int>(std::count_if(
+      definitions.begin(), definitions.end(),
+      [](const StationDefinition &s) { return s.kind == StationKind::plate; }));
+  int sourceIndex = 0;
   for (const StationDefinition &definition : definitions) {
     if (definition.id.empty()) {
       throw std::invalid_argument("工位编号不能为空");
@@ -230,10 +248,15 @@ void KitchenSystem::reset(const std::vector<StationDefinition> &definitions,
       throw std::invalid_argument("工位编号重复：" + definition.id);
     }
 
-    // 工厂、菜谱和共享库存均复用现有实现
-    // 每个工位保存自己的物品与进度，但两个取盘口共享库存
+    int initialPlateCount = 0;
+    if (definition.kind == StationKind::plate) {
+      initialPlateCount = kTotalPlateCount / sources;
+      if (sourceIndex < kTotalPlateCount % sources)
+        ++initialPlateCount;
+      ++sourceIndex;
+    }
     std::unique_ptr<CookingStation> station = makeStation(
-        definition, recipes_, submitHandler_, cleanPlateCount_, settings_);
+        definition, recipes_, submitHandler_, initialPlateCount, settings_);
 
     if (!station) {
       throw std::invalid_argument("工位配置无效：" + definition.id);
@@ -245,10 +268,6 @@ void KitchenSystem::reset(const std::vector<StationDefinition> &definitions,
   }
 
   stations_.swap(rebuilt);
-
-  // 恢复整局六个盘子的初始库存
-  // 这里只设置一次，不能让每个取盘口分别生成六个盘子
-  cleanPlateCount_ = kTotalPlateCount;
 
   currentFrame_ = frame;
   initialized_ = true;

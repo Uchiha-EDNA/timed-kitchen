@@ -11,14 +11,14 @@ constexpr int kTotalPlateCount = 6;
 
 // 加工时长参数统一放在这里，单位为秒=========================================================
 struct CookingSettings {
-  double cutSeconds = 3.0;          // 切菜时间
-  double cookSeconds = 6.0;         // 煮饭时间
-  double washSeconds = 4.0;         // 洗盘时间
-  double burnDelaySeconds = 10.0;   // 做熟后到烧焦的总等待时间
-  double burnWarningSeconds = 5.0;  // 烧焦前显示红条的时间
-  double panCookSeconds = 8.0;      // 煎牛肉时间，可根据试玩调整
-  double deepFrySeconds = 10.0;     // 炸鸡时间，可根据试玩调整
-  double beverageFillSeconds = 3.0; // 接饮料时间
+  double cutSeconds = 3.0;           // 切菜时间
+  double cookSeconds = 6.0;          // 煮饭时间
+  double washSeconds = 4.0;          // 洗盘时间
+  double burnDelaySeconds = 10.0;    // 做熟后到烧焦的总等待时间
+  double burnWarningSeconds = 5.0;   // 烧焦前显示红条的时间
+  double panCookSeconds = 8.0;       // 煎牛肉时间，可根据试玩调整
+  double deepFrySeconds = 10.0;      // 炸鸡时间，可根据试玩调整
+  double beverageFillSeconds = 3.0;  // 接饮料时间
   double beefCutSeconds = 3.0;       // 牛肉砧板切配时间
   double wokCookSeconds = 8.0;       // 炒锅加工时间，炒牛肉和炒鸡蛋共用
   double herbalTeaFillSeconds = 3.0; // 凉茶机接满一杯凉茶的时间
@@ -75,19 +75,20 @@ private:
   IngredientId ingredient_;
 };
 
-// 有限6个餐盘供应=======================================================================
+// 每个取盘台只管理自己这一摞，开局时由加工系统分配盘子。
 class PlateSourceStation final : public CookingStation {
 public:
-  PlateSourceStation(const StationDefinition &definition, int &cleanPlateCount)
-      : CookingStation(definition), cleanPlateCount_(cleanPlateCount) {}
+  PlateSourceStation(const StationDefinition &definition, int initialPlateCount)
+      : CookingStation(definition), initialPlateCount_(initialPlateCount) {}
 
+  void reset() override;
   ActionResult pickOrPlace(Item &heldItem) override;
 
 private:
-  int &cleanPlateCount_;
+  int initialPlateCount_;
 };
 
-// 普通台面保存一个物品,台面有餐盘时，可以向其中添加食材======================================
+// 普通台面存放一件物品或一摞同类空盘，单只干净盘支持双向装盘。
 class CounterStation final : public CookingStation {
 public:
   CounterStation(const StationDefinition &definition, const RecipeBook &recipes)
@@ -301,9 +302,9 @@ private:
 };
 
 // 按地图定义创建工位，配置无效时返回 nullptr
-// recipes、submitHandler、cleanPlateCount 必须比工位存活得更久
+// 菜谱和回调须比工位存活得更久，初始盘数按值传入。
 std::unique_ptr<CookingStation>
 makeStation(const StationDefinition &definition, const RecipeBook &recipes,
-            SubmitDishHandler &submitHandler, int &cleanPlateCount,
+            SubmitDishHandler &submitHandler, int initialPlateCount,
             const CookingSettings &settings = CookingSettings());
 } // namespace kitchen

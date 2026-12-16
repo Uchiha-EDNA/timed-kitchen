@@ -46,8 +46,8 @@ public:
   void setPlayerStation(const std::string &stationId);
   void setPlayerStations(const std::string &first, const std::string &second);
 
-  // 这里只返回库存中的干净盘数量
-  int cleanPlateCount() const { return cleanPlateCount_; }
+  // 只统计取盘台上的干净空盘，不包括手持、桌上、水槽和脏盘。
+  int cleanPlateCount() const;
 
   const CookingSettings &settings() const { return settings_; }
 
@@ -59,7 +59,6 @@ private:
   CookingSettings settings_;
   RecipeBook recipes_;
   SubmitDishHandler submitHandler_;
-  int cleanPlateCount_ = kTotalPlateCount;
 
   // 按唯一编号保存工位
   StationMap stations_;
