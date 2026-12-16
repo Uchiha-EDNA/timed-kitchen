@@ -51,7 +51,7 @@ std::vector<LevelDef> defaultLevels() {
   first.title = "第一关：日式厨房";
   first.cuisine = "日式";
   first.timeLimit = 120.0;
-  first.targetScore = 70;
+  first.targetScore = 40;
   first.maxActiveOrders = 2;
   first.spawnInterval = 10.0;
   first.orderTimeLimit = 45.0;
@@ -79,7 +79,7 @@ std::vector<LevelDef> defaultLevels() {
   second.title = "第二关：美式厨房";
   second.cuisine = "美式";
   second.timeLimit = 150.0;
-  second.targetScore = 100; // 三道菜平均 ~11 分，先按 100 试手感
+  second.targetScore = 60;
   second.maxActiveOrders = 3;
   second.spawnInterval = 8.0;
   second.orderTimeLimit = 40.0;
@@ -112,7 +112,7 @@ std::vector<LevelDef> defaultLevels() {
   third.title = "第三关：中式厨房";
   third.cuisine = "中式";
   third.timeLimit = 180.0;
-  third.targetScore = 160;
+  third.targetScore = 80;
   third.maxActiveOrders = 3;
   third.spawnInterval = 6.0;
   third.orderTimeLimit = 35.0;
