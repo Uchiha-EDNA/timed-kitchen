@@ -85,12 +85,19 @@ bool AppDelegate::applicationDidFinishLaunching() {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32) ||                               \
     (CC_TARGET_PLATFORM == CC_PLATFORM_MAC) ||                                 \
     (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX)
-    glview = GLViewImpl::createWithRect(
-        "KitchenGame", cocos2d::Rect(0, 0, designResolutionSize.width,
-                                     designResolutionSize.height));
+    // 根据当前电脑主显示器的实际分辨率创建全屏游戏窗口
+    glview = GLViewImpl::createWithFullScreen("KitchenGame");
+    // 如果全屏窗口创建失败，则尝试使用普通窗口
+    if (!glview) {
+      glview = GLViewImpl::createWithRect("KitchenGame",
+                                          cocos2d::Rect(0, 0, 960, 640));
+    }
 #else
     glview = GLViewImpl::create("KitchenGame");
 #endif
+    // 两种窗口创建方式都失败时，终止游戏初始化
+    if (!glview)
+      return false;
     director->setOpenGLView(glview);
   }
 
@@ -99,24 +106,15 @@ bool AppDelegate::applicationDidFinishLaunching() {
   // 帧率设置为每秒60帧
   director->setAnimationInterval(1.0f / 60);
 
-  glview->setDesignResolutionSize(
-      designResolutionSize.width, designResolutionSize.height,
-      ResolutionPolicy::NO_BORDER); // 按比例填满画面
+  glview->setDesignResolutionSize(designResolutionSize.width,
+                                  designResolutionSize.height,
+                                  ResolutionPolicy::SHOW_ALL); // 按比例填满画面
   auto frameSize = glview->getFrameSize();
-  // 如果窗口和设计分辨率的宽高比不一致，部分设计区域会被裁剪
-  if (frameSize.height > mediumResolutionSize.height) {
-    director->setContentScaleFactor(
-        MIN(largeResolutionSize.height / designResolutionSize.height,
-            largeResolutionSize.width / designResolutionSize.width));
-  } else if (frameSize.height > smallResolutionSize.height) {
-    director->setContentScaleFactor(
-        MIN(mediumResolutionSize.height / designResolutionSize.height,
-            mediumResolutionSize.width / designResolutionSize.width));
-  } else {
-    director->setContentScaleFactor(
-        MIN(smallResolutionSize.height / designResolutionSize.height,
-            smallResolutionSize.width / designResolutionSize.width));
-  }
+  // 所有关卡和电脑使用统一的资源缩放比例
+  // 保持原来1440×960窗口运行时的资源显示效果
+  director->setContentScaleFactor(
+      MIN(largeResolutionSize.height / designResolutionSize.height,
+          largeResolutionSize.width / designResolutionSize.width));
 
   register_all_packages();
 
