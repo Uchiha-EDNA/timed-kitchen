@@ -65,7 +65,19 @@ inline bool makeStationDefinitions(const KitchenLayout &layout,
       error = "取料类型与工位不匹配：" + station.id;
       return false;
     }
-    definitions.push_back({station.id, type->kind, type->ingredient});
+    // 初始盘数属于地图配置，传给后台用于开局和重开。
+    if (station.initialPlateCount < 0 ||
+        (station.initialPlateCount > 0 &&
+            type->kind != StationKind::emptyArea)) {
+        error = "初始盘堆必须配置在普通台面上：" + station.id;
+        return false;
+    }
+    StationDefinition definition;
+    definition.id = station.id;
+    definition.kind = type->kind;
+    definition.sourceIngredient = type->ingredient;
+    definition.initialPlateCount = station.initialPlateCount;
+    definitions.push_back(std::move(definition));
   }
   output = std::move(definitions);
   return true;

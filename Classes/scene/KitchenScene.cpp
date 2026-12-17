@@ -414,10 +414,9 @@ void KitchenScene::interact(std::size_t playerIndex,
   if (result.success && action == kitchen::InteractionAction::PickOrPlace) {
     _plateView.refreshHeldVisual(playerIndex, player.node->heldItem());
     if (_stationSnapshotProvider &&
-        (station.kind == "emptyArea" || station.kind == "servingArea" ||
-         station.kind == "plate")) {
-      _plateView.syncCounterPlate(station,
-                                  _stationSnapshotProvider(station.id));
+        (station.kind == "emptyArea" || station.kind == "servingArea")) {
+        _plateView.syncCounterPlate(
+            station, _stationSnapshotProvider(station.id));
     }
   }
   setPlayerHint(playerIndex,
@@ -452,24 +451,25 @@ void KitchenScene::setGameplayPaused(bool paused) {
 
 // 重开时先清空两人的手持物，再让厨师归位。
 void KitchenScene::resetRoundView() {
-  for (auto &player : _players) {
-    if (player.node)
-      player.node->clearHeldItem();
-  }
-
-  _plateView.reset();
-  if (_stationSnapshotProvider) {
-    for (const auto &station : _layout.stations) {
-      if (station.kind == "plate")
-        _plateView.syncCounterPlate(station,
-                                    _stationSnapshotProvider(station.id));
+    for (auto& player : _players) {
+        if (player.node)
+            player.node->clearHeldItem();
     }
-  }
 
-  resetPlayer();
-  // 后台重置完成后，清除上一局留下的进度条和图标。
-  refreshCookingProgress();
-} // 只处理 A 这部分视图和玩家状态
+    _plateView.reset();
+    if (_stationSnapshotProvider) {
+        // 开局盘堆和出餐口都按后台快照绘制。
+        for (const auto& station : _layout.stations) {
+            if (station.kind == "emptyArea" || station.kind == "servingArea") {
+                _plateView.syncCounterPlate(
+                    station, _stationSnapshotProvider(station.id));
+            }
+        }
+    }
+
+    resetPlayer();
+    refreshCookingProgress();
+}
 
 // 保存 B 提供的交互函数
 void KitchenScene::setStationInteractionHandler(

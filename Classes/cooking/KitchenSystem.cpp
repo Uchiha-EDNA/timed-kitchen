@@ -196,15 +196,15 @@ StationSnapshot KitchenSystem::snapshot(const std::string &stationId) const {
 }
 
 int KitchenSystem::cleanPlateCount() const {
-  int total = 0;
-  for (const auto &entry : stations_) {
-    if (entry.second->definition().kind != StationKind::plate)
-      continue;
-    const auto stack = entry.second->snapshot();
-    if (!stack.item.dirtyPlate)
-      total += stack.plateCount();
-  }
-  return total;
+    int total = 0;
+    for (const auto& entry : stations_) {
+        const auto state = entry.second->snapshot();
+        if (state.item.kind == ItemKind::Plate &&
+            !state.item.dirtyPlate && state.item.contents.empty()) {
+            total += state.plateCount();
+        }
+    }
+    return total;
 }
 
 DishResult KitchenSystem::inspectDish(const Item &item) const {
@@ -214,66 +214,61 @@ DishResult KitchenSystem::inspectDish(const Item &item) const {
 }
 
 //==================== 初始化与重新开始 ======================
-void KitchenSystem::reset(const std::vector<StationDefinition> &definitions,
-                          const GameFrame &frame) {
-  if (interacting_) {
-    throw std::logic_error("不能在交互或订单回调中重置加工系统");
-  }
-
-  if (!validFrame(frame) || frame.elapsedSeconds != 0.0 ||
-      frame.deltaSeconds != 0.0) {
-    throw std::invalid_argument("初始化或重开时，累计时间和本帧时间必须为零");
-  }
-
-  if (initialized_ && frame.roundId == currentFrame_.roundId) {
-    throw std::invalid_argument("重开或切换地图时必须使用新的 roundId");
-  }
-
-  // 先构建完整的新工位列表，全部成功后再替换旧列表
-  // 配置错误或创建失败时，原有工位不会被部分清空
-  StationMap rebuilt;
-  rebuilt.reserve(definitions.size());
-
-  // 只在开局和重开时分盘。之后取走、放回都只改变被操作的工位。
-  const int sources = static_cast<int>(std::count_if(
-      definitions.begin(), definitions.end(),
-      [](const StationDefinition &s) { return s.kind == StationKind::plate; }));
-  int sourceIndex = 0;
-  for (const StationDefinition &definition : definitions) {
-    if (definition.id.empty()) {
-      throw std::invalid_argument("工位编号不能为空");
+void KitchenSystem::reset(const std::vector<StationDefinition>& definitions,
+    const GameFrame& frame) {
+    if (interacting_) {
+        throw std::logic_error("不能在交互或订单回调中重置加工系统");
+    }
+    if (!validFrame(frame) || frame.elapsedSeconds != 0.0 ||
+        frame.deltaSeconds != 0.0) {
+        throw std::invalid_argument("初始化或重开时，累计时间和本帧时间必须为零");
+    }
+    if (initialized_ && frame.roundId == currentFrame_.roundId) {
+        throw std::invalid_argument("重开或切换地图时必须使用新的 roundId");
     }
 
-    if (rebuilt.find(definition.id) != rebuilt.end()) {
-      throw std::invalid_argument("工位编号重复：" + definition.id);
+    // 六只盘子初始放在两个普通台面上，防止配置错误增加或减少盘子。
+    int total = 0;
+    int initialStacks = 0;
+    for (const auto& definition : definitions) {
+        const int count = definition.initialPlateCount;
+        if (count < 0 || count > kTotalPlateCount ||
+            (count > 0 && definition.kind != StationKind::emptyArea)) {
+            throw std::invalid_argument("初始盘堆配置无效：" + definition.id);
+        }
+        if (count > kTotalPlateCount - total) {
+            throw std::invalid_argument("初始盘子总数超过六只");
+        }
+        total += count;
+        if (count > 0) {
+            ++initialStacks;
+        }
+    }
+    if (total != kTotalPlateCount || initialStacks != 2) {
+        throw std::invalid_argument("请在两个普通台面上配置总共六只初始干净盘");
     }
 
-    int initialPlateCount = 0;
-    if (definition.kind == StationKind::plate) {
-      initialPlateCount = kTotalPlateCount / sources;
-      if (sourceIndex < kTotalPlateCount % sources)
-        ++initialPlateCount;
-      ++sourceIndex;
+    // 先完整创建新工位，全部成功后才替换上一局状态。
+    StationMap rebuilt;
+    rebuilt.reserve(definitions.size());
+    for (const auto& definition : definitions) {
+        if (definition.id.empty() ||
+            rebuilt.find(definition.id) != rebuilt.end()) {
+            throw std::invalid_argument("工位编号为空或重复：" + definition.id);
+        }
+        auto station = makeStation(definition, recipes_, submitHandler_,
+            definition.initialPlateCount, settings_);
+        if (!station) {
+            throw std::invalid_argument("工位配置无效：" + definition.id);
+        }
+        station->reset();
+        rebuilt.emplace(definition.id, std::move(station));
     }
-    std::unique_ptr<CookingStation> station = makeStation(
-        definition, recipes_, submitHandler_, initialPlateCount, settings_);
 
-    if (!station) {
-      throw std::invalid_argument("工位配置无效：" + definition.id);
-    }
-
-    station->reset();
-
-    rebuilt.emplace(definition.id, std::move(station));
-  }
-
-  stations_.swap(rebuilt);
-
-  currentFrame_ = frame;
-  initialized_ = true;
-
-  // 玩家持物由 A 保存，C 还需调用 A 的 resetRoundView 清空持物
-  // 订单和分数由 C 重置；订单回调继续保留
+    stations_.swap(rebuilt);
+    currentFrame_ = frame;
+    initialized_ = true;
+    // 玩家持物由场景清空，订单、分数和计时由流程控制器重置。
 }
 
 //==================== 注册订单提交回调 =======================

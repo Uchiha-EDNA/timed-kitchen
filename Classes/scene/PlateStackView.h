@@ -70,12 +70,11 @@ public:
     if (item.kind != kitchen::ItemKind::Plate)
       return;
 
-    const float fallback = station.kind == "plate" ? 34.0f : 28.0f;
-    const float radius = station.itemRadius > 0 ? station.itemRadius : fallback;
+    const float radius = station.itemRadius > 0 ? station.itemRadius : 28.0f;
     auto *plate = cocos2d::DrawNode::create();
     plate->setName(station.id);
     plate->setPosition(center);
-    if (station.kind == "plate" || snapshot.plateCount() > 1) {
+    if (snapshot.plateCount() > 1) {
       // 自下往上画同类空盘，整摞共用一个按工位编号命名的节点。
       plate->drawSolidCircle(cocos2d::Vec2(0, -4), radius + 2.0f, 0, 32, 1.0f,
                              0.55f,

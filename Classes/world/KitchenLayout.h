@@ -34,6 +34,7 @@ struct Station {
   std::string
       kind; // 工位类型的字符串，区分是哪一类工位，比如plate_01和02都是plate
   std::string sourceIngredient; // 取材区提供的食材
+  int initialPlateCount = 0; // 普通台面开局摆放的干净空盘数量。
   Box bounds;                   // 基础矩形的范围
   std::vector<Point>
       outline; // 与台面透视形状对应的多边形轮廓（收集点连成线），用来画选框的

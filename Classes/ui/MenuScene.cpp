@@ -287,15 +287,15 @@ void MenuScene::enterLevel(int index) {
     return;
   }
 
-  // 1) 时钟与规则
+  // 时钟与规则
   auto *controller = kitchen::RoundController::create(scene, level);
   scene->addChild(controller, 900);
 
-  // 2) B 的加工系统（必须早于 startRound，因为它要被 reset）
+  // B 的加工系统（必须早于 startRound，因为它要被 reset）
   auto *backendHost = BackendHost::create(scene, controller);
   scene->addChild(backendHost, 850);
 
-  // 3) 界面
+  // 界面
   auto *hud = kitchen::OrdersHUD::create();
   hud->bind(controller);
   scene->addChild(hud, 1000);
@@ -304,7 +304,7 @@ void MenuScene::enterLevel(int index) {
   pauseLayer->bind(controller);
   scene->addChild(pauseLayer, 1100);
 
-  // 4) 开局：会依次做 reset 后端、清空订单、重置角色视图
+  // 开局：会依次做 reset 后端、清空订单、重置角色视图
   controller->startRound();
 
   Director::getInstance()->replaceScene(TransitionFade::create(0.3f, scene));
