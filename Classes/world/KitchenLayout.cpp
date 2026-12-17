@@ -123,6 +123,15 @@ bool KitchenLayout::parse(const std::string &json, std::string &error) {
     station.id = value["id"].GetString();
     station.label = value["label"].GetString();
     station.kind = value["kind"].GetString();
+    // 未配置时为零，只有普通台面能设置初始盘堆。
+    if (value.HasMember("initial_plates")) {
+        const auto& count = value["initial_plates"];
+        if (!count.IsInt() || count.GetInt() < 0)
+            return fail("初始盘数必须是非负整数");
+        if (count.GetInt() > 0 && station.kind != "emptyArea")
+            return fail("初始盘堆只能放在普通台面上");
+        station.initialPlateCount = count.GetInt();
+    }
     if (value.HasMember("source_ingredient")) {
       if (!value["source_ingredient"].IsString())
         return fail("取材区食材名必须是一个字符串");

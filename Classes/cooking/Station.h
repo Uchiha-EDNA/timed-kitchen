@@ -88,16 +88,21 @@ private:
   int initialPlateCount_;
 };
 
-// 普通台面存放一件物品或一摞同类空盘，单只干净盘支持双向装盘。
+// 普通台面可放物品、装盘或叠放同样清洁状态的空盘。
 class CounterStation final : public CookingStation {
 public:
-  CounterStation(const StationDefinition &definition, const RecipeBook &recipes)
-      : CookingStation(definition), recipes_(recipes) {}
+    CounterStation(const StationDefinition& definition, const RecipeBook& recipes,
+        int initialPlateCount = 0)
+        : CookingStation(definition), recipes_(recipes),
+        initialPlateCount_(initialPlateCount) {
+    }
 
-  ActionResult pickOrPlace(Item &heldItem) override;
+    void reset() override;
+    ActionResult pickOrPlace(Item& heldItem) override;
 
 private:
-  const RecipeBook &recipes_;
+    const RecipeBook& recipes_;
+    int initialPlateCount_;
 };
 
 // 垃圾桶丢弃食材,对餐盘只清空内容，保留盘子=====================================================

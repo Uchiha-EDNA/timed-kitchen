@@ -46,7 +46,7 @@ public:
   void setPlayerStation(const std::string &stationId);
   void setPlayerStations(const std::string &first, const std::string &second);
 
-  // 只统计取盘台上的干净空盘，不包括手持、桌上、水槽和脏盘。
+  // 统计所有工位上的干净空盘，不包括手持、装有食物的盘子和脏盘。
   int cleanPlateCount() const;
 
   const CookingSettings &settings() const { return settings_; }

@@ -29,7 +29,8 @@
     {
       "id": "plate_01",
       "label": "后排取盘台",
-      "kind": "plate",
+      "kind": "emptyArea",
+      "initial_plates": 3,
       "bounds": [ 769, 215, 137, 104 ],
       "interaction": [ 838, 423 ],
       "facing": [ 0, -1 ],
@@ -209,7 +210,8 @@
     {
       "id": "plate_02",
       "label": "前排取盘台",
-      "kind": "plate",
+      "kind": "emptyArea",
+      "initial_plates": 3,
       "bounds": [ 740, 786, 141, 117 ],
       "interaction": [ 811, 753 ],
       "facing": [ 0, 1 ],

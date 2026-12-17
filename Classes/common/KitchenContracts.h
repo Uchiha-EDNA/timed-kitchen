@@ -83,12 +83,12 @@ enum class StationKind {
 };
 
 // A->B的工位定义
+// 工位的后台定义，初始盘子只在开局或重开时生成。
 struct StationDefinition {
-  std::string id;             // 工位唯一编号
-  StationKind kind =          // 工位类型的枚举
-      StationKind::emptyArea; // 多个空台可有相同类型，但 id 必须各不相同
-  IngredientId sourceIngredient =
-      IngredientId::None; // 取材区提供的食材；其他工位通常为 None。
+    std::string id;
+    StationKind kind = StationKind::emptyArea;
+    IngredientId sourceIngredient = IngredientId::None;
+    int initialPlateCount = 0; // 普通台面开局摆放的干净空盘数量。
 };
 
 // 拾取/放置、请求加工

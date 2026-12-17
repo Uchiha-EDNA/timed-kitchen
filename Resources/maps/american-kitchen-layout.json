@@ -363,7 +363,8 @@
     {
       "id": "plate_01",
       "label": "北侧取盘台",
-      "kind": "plate",
+      "kind": "emptyArea",
+      "initial_plates": 3,
       "bounds": [
         493,
         415,
@@ -397,7 +398,8 @@
     {
       "id": "plate_02",
       "label": "南侧取盘台",
-      "kind": "plate",
+      "kind": "emptyArea",
+      "initial_plates": 3,
       "bounds": [
         873,
         573,
