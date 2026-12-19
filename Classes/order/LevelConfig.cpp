@@ -71,7 +71,7 @@ std::vector<LevelDef> defaultLevels() {
   first.longitude = 138.0f;
   levels.push_back(first);
 
-  // 美式厨房先提供自由练习，订单池待美式菜谱确定后配置。
+
   // 美式厨房：汉堡 / 可乐 / 炸鸡
   LevelDef second;
   second.index = 1;

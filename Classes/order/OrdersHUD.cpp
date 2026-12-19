@@ -231,4 +231,4 @@ void OrdersHUD::showToast(const std::string &text) {
   _toastLeft = 1.7f;
 }
 
-} // namespace kitchen
+}

@@ -1,4 +1,4 @@
-#include "order/ResultLayer.h"
+﻿#include "order/ResultLayer.h"
 
 #include <string>
 
@@ -92,4 +92,4 @@ namespace kitchen {
             TransitionFade::create(0.3f, MenuScene::createScene()));
     }
 
-}  // namespace kitchen
+}

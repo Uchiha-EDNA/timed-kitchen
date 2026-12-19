@@ -1,4 +1,4 @@
-#include "order/OrderManager.h"
+﻿#include "order/OrderManager.h"
 
 #include <algorithm>
 #include <cmath>
@@ -209,4 +209,4 @@ namespace kitchen {
         return _score >= _level.targetScore;
     }
 
-}  // namespace kitchen
+}

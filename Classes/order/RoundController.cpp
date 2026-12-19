@@ -180,4 +180,4 @@ ActionResult RoundController::submitDish(const DishResult &dish) {
   return result;
 }
 
-} // namespace kitchen
+}
