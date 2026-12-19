@@ -118,7 +118,7 @@ void MenuScene::showLevelPage() {
   clearPage();
   const Size size = Director::getInstance()->getVisibleSize();
 
-  // 选关页使用与封面呼应的浅绿、奶油色背景。
+  // 选关页背景创建
   auto* background = LayerGradient::create(
       Color4B(215, 235, 222, 255),
       Color4B(255, 243, 220, 255),
