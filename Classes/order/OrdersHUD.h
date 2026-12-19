@@ -44,6 +44,6 @@ namespace kitchen {
         bool _resultShown = false;
     };
 
-}  // namespace kitchen
+}
 
 #endif

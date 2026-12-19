@@ -73,6 +73,6 @@ namespace kitchen {
         int _combo = 0;        // 连续成功出餐次数（超时清零）
     };
 
-}  // namespace kitchen
+}
 
 #endif

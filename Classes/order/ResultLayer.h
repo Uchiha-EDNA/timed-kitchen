@@ -21,6 +21,6 @@ namespace kitchen {
         RoundController* _controller = nullptr;
     };
 
-}  // namespace kitchen
+}
 
 #endif

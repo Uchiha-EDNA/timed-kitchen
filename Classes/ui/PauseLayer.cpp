@@ -1,4 +1,4 @@
-#include "ui/PauseLayer.h"
+﻿#include "ui/PauseLayer.h"
 
 #include <functional>
 #include <string>
@@ -21,7 +21,7 @@ namespace {
             }
             });
     }
-}  // namespace
+}
 
 bool PauseLayer::init() {
     if (!Layer::init()) {
