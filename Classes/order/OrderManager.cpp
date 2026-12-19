@@ -1,4 +1,4 @@
-﻿#include "order/OrderManager.h"
+#include "order/OrderManager.h"
 
 #include <algorithm>
 #include <cmath>
@@ -24,6 +24,7 @@ namespace kitchen {
         _score = 0;
         _completed = 0;
         _failed = 0;
+        _combo = 0;
         _started = false;
         _lastElapsed = 0.0;
         _nextSpawnAt = 0.0;  // 开局第一帧就出单
@@ -93,13 +94,21 @@ namespace kitchen {
             if (order.remaining() <= 0.0) {
                 order.fail("超时");
                 ++_failed;
+                _combo = 0;                 // 超时打断连击
                 if (onOrderFailed) {
                     onOrderFailed(order);
                 }
             }
         }
 
-        // 2) 按间隔补单（数量有上限）
+        // 2) 池子空了：立即补一单（不用等间隔），连击不清零
+        if (activeCount() == 0) {
+            spawn();
+            _nextSpawnAt = now + _level.spawnInterval;
+            return;
+        }
+
+        // 3) 按间隔补单（数量有上限）
         if (now >= _nextSpawnAt) {
             if (activeCount() < _level.maxActiveOrders) {
                 spawn();
@@ -155,15 +164,25 @@ namespace kitchen {
             return outcome;
         }
 
-        const int gained = scoreFor(*best);
+        const int baseGain = scoreFor(*best);
         best->complete();
+
+        ++_combo;                                   // 成功交付 → 连击 +1（空池不清零）
+        const int comboBonus = (_combo >= 2) ? (_combo - 1) * 2 : 0;
+        const int gained = baseGain + comboBonus;
+
         _score += gained;
         ++_completed;
 
         outcome.accepted = true;
         outcome.orderId = best->id();
         outcome.score = gained;
+        outcome.combo = _combo;
         outcome.message = "交付成功 +" + std::to_string(gained);
+        if (comboBonus > 0) {
+            outcome.message += "（连击 x" + std::to_string(_combo) + " +"
+                             + std::to_string(comboBonus) + "）";
+        }
         if (onOrderCompleted) {
             onOrderCompleted(*best);
         }

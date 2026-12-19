@@ -18,6 +18,7 @@ namespace kitchen {
         bool accepted = false;
         int orderId = -1;
         int score = 0;
+        int combo = 0;        // 本次结算后的连击数
         std::string recipeId;
         Failure failure = Failure::None;
         std::string message;  // 中文提示，直接显示
@@ -40,6 +41,7 @@ namespace kitchen {
         int activeCount() const;
 
         int score() const { return _score; }
+        int combo() const { return _combo; }   // 当前连击数（超时清零）
         int completedCount() const { return _completed; }
         int failedCount() const { return _failed; }
         const LevelDef& level() const { return _level; }
@@ -68,6 +70,7 @@ namespace kitchen {
         int _score = 0;
         int _completed = 0;
         int _failed = 0;
+        int _combo = 0;        // 连续成功出餐次数（超时清零）
     };
 
 }  // namespace kitchen
