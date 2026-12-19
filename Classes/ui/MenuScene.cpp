@@ -12,11 +12,12 @@
 USING_NS_CC;
 
 namespace {
-    const char* kFont = "Microsoft YaHei";
+    const char* kFont = "Microsoft YaHei";//字体
     // 菜单文字统一使用系统微软雅黑和深青绿色。
-    Label* makeUiLabel(const std::string& text, float fontSize) {
+    Label* makeUiLabel(const std::string& text, float fontSize) //文字内容，大小
+    {
         auto* label = Label::createWithSystemFont(text, kFont, fontSize);
-        label->setColor(Color3B(47, 80, 68));
+        label->setColor(Color3B(47, 80, 68));//颜色
         return label;
     }
 }
@@ -25,7 +26,7 @@ Scene *MenuScene::createScene() {
   auto scene = Scene::create();
   scene->addChild(MenuScene::create());
   return scene;
-}
+}//创建一个scene类，创建一个layer类，把layer类的menuscene挂到scene上面，返回scene指针
 
 bool MenuScene::init() {
   if (!Layer::init())
@@ -69,7 +70,7 @@ void MenuScene::showStartPage() {
         _page->addChild(cover, -1);
     }
 
-    // 封面图片已经包含游戏标题，这里只创建三个操作按钮。
+    // 创建三个操作按钮
     auto* singleItem = MenuItemLabel::create(
         makeUiLabel(u8"单人游戏", 36.0f),
         [this](Ref*) {
@@ -79,10 +80,10 @@ void MenuScene::showStartPage() {
     );
 
     auto* coopItem = MenuItemLabel::create(
-        makeUiLabel(u8"双人合作", 36.0f),
+        makeUiLabel(u8"双人合作", 36.0f),//文字
         [this](Ref*) {
             _mode = kitchen::PlayMode::LocalCoop;
-            showLevelPage();
+            showLevelPage();//回调
         }
     );
 
@@ -101,11 +102,11 @@ void MenuScene::showStartPage() {
         coopItem,
         quitItem,
         nullptr
-    );
+    );//菜单创建
 
-    menu->alignItemsVerticallyWithPadding(24.0f);
+    menu->alignItemsVerticallyWithPadding(24.0f);//排版为竖直，参数是间隔
 
-    // 三个按钮统一放在封面左下方的留白区域。
+    // 三个按钮统一放在封面左下方的留白区域
     menu->setPosition(
         size.width * 0.19f,
         size.height * 0.24f
@@ -269,7 +270,8 @@ void MenuScene::showLevelPage() {
   _page->addChild(backMenu);
 }
 
-void MenuScene::enterLevel(int index) {
+void MenuScene::enterLevel(int index) 
+{
   const std::vector<kitchen::LevelDef> levels = kitchen::defaultLevels();
   if (index < 0 || index >= static_cast<int>(levels.size())) {
     return;
@@ -278,7 +280,9 @@ void MenuScene::enterLevel(int index) {
   const auto &level = levels[index];
   if (level.stage.layout.empty() || level.stage.background.empty())
     return;
-  auto *scene = KitchenScene::createForStage(level.stage, _mode);
+  //取配置并检查关卡是否可进入
+
+  auto *scene = KitchenScene::createForStage(level.stage, _mode);//用A的函数创建关卡场景，参数为一关的配置还有模式
   if (!scene) {
     auto *message = Label::createWithSystemFont("关卡资源加载失败", kFont, 20);
     message->setPosition(Director::getInstance()->getVisibleSize().width * 0.5f,
@@ -287,7 +291,7 @@ void MenuScene::enterLevel(int index) {
     return;
   }
 
-  // 时钟与规则
+  // 把时钟挂到游戏场景上
   auto *controller = kitchen::RoundController::create(scene, level);
   scene->addChild(controller, 900);
 
@@ -307,5 +311,6 @@ void MenuScene::enterLevel(int index) {
   // 开局：会依次做 reset 后端、清空订单、重置角色视图
   controller->startRound();
 
+  //从当前scene切换到新scene，并播放一个 0.3 秒的淡入淡出转场效果
   Director::getInstance()->replaceScene(TransitionFade::create(0.3f, scene));
 }

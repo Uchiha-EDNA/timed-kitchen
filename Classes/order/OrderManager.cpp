@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <chrono>
 
 namespace kitchen {
     namespace {
@@ -28,7 +29,13 @@ namespace kitchen {
         _started = false;
         _lastElapsed = 0.0;
         _nextSpawnAt = 0.0;  // 开局第一帧就出单
-        _rngState = 2026u ^ static_cast<std::uint32_t>(_level.index + 1) * 2654435761u;
+        // 用当前时间作种子：每次开局/重开的出单顺序都不同
+        const auto ticks = std::chrono::steady_clock::now().time_since_epoch().count();
+        _rngState = static_cast<std::uint32_t>(ticks) ^
+                    static_cast<std::uint32_t>(_level.index + 1) * 2654435761u;
+        if (_rngState == 0) {
+            _rngState = 2026u;
+        }
     }
 
     std::uint32_t OrderManager::nextRandom() {
