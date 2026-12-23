@@ -549,8 +549,10 @@
     },
     {
       "id": "plate_01",
+      "item_display": [ 1340, 367, 35 ],
       "label": "盘子一（右侧上方）",
-      "kind": "plate",
+      "kind": "emptyArea",
+      "initial_plates": 3,
       "bounds": [
         1275,
         309,
@@ -586,6 +588,7 @@
     },
     {
       "id": "servingArea",
+      "item_display": [1450, 487, 23],
       "label": "出餐口",
       "kind": "servingArea",
       "bounds": [
@@ -623,8 +626,10 @@
     },
     {
       "id": "plate_02",
+      "item_display": [ 1451, 707, 42 ],
       "label": "盘子二（右侧下方）",
-      "kind": "plate",
+      "kind": "emptyArea",
+      "initial_plates": 3,
       "bounds": [
         1355,
         623,

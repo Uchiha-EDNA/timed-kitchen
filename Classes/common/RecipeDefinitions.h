@@ -4,76 +4,107 @@
 #include <string>
 #include <vector>
 
-// B、C 共同读取这份菜谱：B 用来识别餐盘，C 用同一个 recipeId 生成和匹配订单。
-// 本文件提供菜谱数据和按编号查询的函数，不包含餐盘匹配算法或订单界面。
 namespace kitchen {
 
-    // 一道菜对某一种食材的要求，例如“已切三文鱼，需要 1 份”。
-    // 这里的 Request 表示配方要求，不是 A 发出的工位交互请求。
-    struct IngredientRequest {
-        IngredientId id;          // 要求的食材种类。
-        IngredientState state;    // 要求的加工状态，原料和熟食不能混为一谈。
-        int count;                // 要求份数；构造配方时需要提供一个有效的正整数。
-    };
+// 一道菜对某一种食材的要求
+struct IngredientRequest {
+  IngredientId id;       // 要求的食材种类
+  IngredientState state; // 要求的加工状态
+  int count;             // 要求份数，必须为正整数
+};
 
-    // 一道菜的完整配方说明。
-    // 本结构的字段没有另外设置默认值，新增菜谱时应像下方示例一样完整填写。
-    struct RecipeDefinition {
-        std::string recipeId;                       // 程序使用的唯一编号，不翻译、不随显示名称改变。
-        std::string displayName;                    // 玩家看到的 UTF-8 中文菜名。
-        std::vector<IngredientRequest> ingredients; // 所需食材、加工状态和数量的列表。
-        bool allowExtraIngredients;                 // false 表示不允许配方以外的食材或多余份数。
-    };
+// 一道菜或饮料的完整配方
+struct RecipeDefinition {
+  std::string recipeId;    // 程序使用的唯一编号
+  std::string displayName; // 玩家看到的 UTF-8 中文名称
 
-    // 获取日式关卡的全部菜谱，返回只读引用，因此调用者不能改动共用菜谱。
-    // static 使菜谱只初始化一次；本函数不需要另写同名 .cpp 文件。
-    inline const std::vector<RecipeDefinition>&getRecipeDefinition() {
-        static const std::vector<RecipeDefinition> recipes = {
-            {
-                "salmon",                           // 交给 B、C 匹配的菜品编号。
-                "三文鱼",                           // 显示名称。
-                {
-                    {
-                        IngredientId::Salmon,         // 需要三文鱼。
-                        IngredientState::Cut,         // 必须已经切配。
-                        1                            // 需要 1 份。
-                    }
-                },
-                false                               // 不允许多余食材或份数。
-            },
-            {
-                "salmon_sushi",                     // 第二道菜的唯一编号。
-                "三文鱼寿司",                       // 显示名称。
-                {
-                    {
-                        IngredientId::Salmon,         // 第一项食材为三文鱼。
-                        IngredientState::Cut,         // 需要已切配状态。
-                        1
-                    },
-                    {
-                        IngredientId::Rice,           // 第二项食材为米饭。
-                        IngredientState::Cooked,      // 需要已煮熟状态，生米不满足要求。
-                        1
-                    }
-                },
-                false                               // 两项数量都应刚好满足配方要求。
-            }
-        };
+  // 餐盘配方需要的食材、状态和数量
+  // 注：杯装饮料没有固体食材，此列表为空
+  std::vector<IngredientRequest> ingredients;
 
-        return recipes;
+  // 是否允许配方以外的食材或多余份数
+  bool allowExtraIngredients;
+
+  // 要求的容器，只使用Plate或Cup
+  ItemKind container;
+
+  // 杯装饮料要求的饮料类型
+  // 餐盘配方填写 None
+  DrinkId drink;
+};
+
+// 获取全部菜谱
+// 每个关卡出现哪些订单，由关卡配置决定
+inline const std::vector<RecipeDefinition> &getRecipeDefinition() {
+  static const std::vector<RecipeDefinition> recipes = {
+      // 日式：已切三文鱼一份，使用餐盘
+      {"salmon",
+       u8"三文鱼",
+       {{IngredientId::Salmon, IngredientState::Cut, 1}},
+       false,
+       ItemKind::Plate,
+       DrinkId::None},
+
+      // 日式：已切三文鱼和熟米饭各一份，使用餐盘
+      {"salmon_sushi",
+       u8"三文鱼寿司",
+       {{IngredientId::Salmon, IngredientState::Cut, 1},
+        {IngredientId::Rice, IngredientState::Cooked, 1}},
+       false,
+       ItemKind::Plate,
+       DrinkId::None},
+
+      // 美式：炸熟的鸡肉一份，使用餐盘
+      {"fried_chicken",
+       u8"炸鸡",
+       {{IngredientId::Chicken, IngredientState::Cooked, 1}},
+       false,
+       ItemKind::Plate,
+       DrinkId::None},
+
+      // 美式：煎熟牛肉和面包各一份，使用餐盘
+      // 面包直接使用，不加工
+      {"burger",
+       u8"汉堡",
+       {{IngredientId::Beef, IngredientState::Cooked, 1},
+        {IngredientId::Bread, IngredientState::Raw, 1}},
+       false,
+       ItemKind::Plate,
+       DrinkId::None},
+
+      // 美式：装满可乐的杯子，不需要固体食材
+      {"cola", u8"可乐", {}, false, ItemKind::Cup, DrinkId::Cola},
+      // CHINA:凉茶一杯
+      {"herbal_tea", u8"凉茶", {}, false, ItemKind::Cup, DrinkId::HerbalTea},
+      // CHINA:炒牛肉，炒熟的牛肉一份
+      {"stir_fried_beef",
+       u8"炒牛肉",
+       {{IngredientId::WokBeef, IngredientState::Cooked, 1}},
+       false,
+       ItemKind::Plate,
+       DrinkId::None},
+      // CHINA：滑蛋饭：熟蛋+熟米饭
+      {"scrambled_egg_rice",
+       u8"滑蛋饭",
+       {{IngredientId::Egg, IngredientState::Cooked, 1},
+        {IngredientId::Rice, IngredientState::Cooked, 1}},
+       false,
+       ItemKind::Plate,
+       DrinkId::None}};
+
+  return recipes;
+}
+
+// 根据菜品编号查找配方
+// 找不到时返回 nullptr，调用者应先检查返回值
+inline const RecipeDefinition *findRecipe(const std::string &recipeId) {
+  for (const RecipeDefinition &recipe : getRecipeDefinition()) {
+    if (recipe.recipeId == recipeId) {
+      return &recipe;
     }
+  }
 
-    // 根据菜品编号查询配方，找不到时返回 nullptr，调用者应先判断再读取字段。
-    // 注意：此函数只比较 recipeId，不会检查某个餐盘的内容是否合格。
-    inline const RecipeDefinition* findRecipe(const std::string& recipeId
-    ) {
-        for (const RecipeDefinition& recipe : getRecipeDefinition()) {
-            if (recipe.recipeId == recipeId) {
-                return &recipe;                      // 返回只读配方指针，不转移所有权。
-            }
-        }
+  return nullptr;
+}
 
-        return nullptr;
-    }
-
-} // 命名空间 kitchen 结束。
+} // namespace kitchen
