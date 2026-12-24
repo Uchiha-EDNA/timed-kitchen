@@ -130,8 +130,8 @@ void MenuScene::showLevelPage() {
   _page->addChild(background, -100);
 
   const char *titleText = _mode == kitchen::PlayMode::LocalCoop
-                              ? u8"双人合作 · 选择关卡"
-                              : u8"单人游戏 · 选择关卡";
+                              ? u8"双人关卡选择"
+                              : u8"单人关卡选择";
   auto* title = makeUiLabel(titleText, 48.0f);
 
   title->setPosition(
@@ -206,7 +206,7 @@ void MenuScene::showLevelPage() {
           preview->addChild(image);
       }
 
-      const char* subtitle = u8"新手教学 · 从第一道寿司开始";
+      const char* subtitle = u8"新手教学";
 
       if (levelIndex == 1) {
           subtitle = u8"老美快餐！！！";
