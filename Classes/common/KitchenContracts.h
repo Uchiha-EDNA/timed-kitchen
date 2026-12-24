@@ -158,7 +158,7 @@ enum class DishStatus { EmptyPlate, Incomplete, Complete, Invalid };
 struct DishResult {
   DishStatus status = DishStatus::Invalid; // 空盘、未完成、完成、无效
   std::string recipeId;                    // 完成菜品的编号，仅 Complete
-                        // 时非空，必须与共用菜谱表中的编号一致。
+                                           // 时非空，必须与共用菜谱表中的编号一致。
   std::string message; // UTF-8 识别说明，例如缺少熟米饭或食材已烧焦。
 };
 
